@@ -49,9 +49,22 @@ partial def mergesortTo (args : List String) : IO UInt32 := do
   | [name, size, k, sticky, seed, removals, out] => mergesortTo [name, size, k, sticky, seed, removals, out, ""]
   | [_name, size, k, sticky, seed, removals, out, derivOut] =>
     let rs := (removals.splitOn ",").filterMap String.toNat?
+    -- (ADAPTON_LEAN_STORE=list runs it with the specification's storage, to compare)
+    if (← IO.getEnv "ADAPTON_LEAN_STORE") == some "list" then
+      let t0 ← IO.monoMsNow
+      match runWith ListGraph 1000000000 (MergeSort.prog size.toNat! k.toNat! sticky.toNat! seed.toNat! rs) with
+      | .error msg => IO.eprintln s!"error: {msg}"; return 1
+      | .ok (v, s) =>
+        IO.eprintln s!"list storage: run_ms={(← IO.monoMsNow) - t0}"
+        for o in outList v do
+          IO.println ("OUT [" ++ ", ".intercalate (o.map toString) ++ "]")
+        IO.FS.writeFile out s.history.json
+        return 0
+    let t0 ← IO.monoMsNow
     match runWith TreeGraph 1000000000 (MergeSort.prog size.toNat! k.toNat! sticky.toNat! seed.toNat! rs) with
     | .error msg => IO.eprintln s!"error: {msg}"; pure 1
     | .ok (v, s) =>
+      IO.eprintln s!"tree storage: run_ms={(← IO.monoMsNow) - t0}"
       for o in outList v do
         IO.println ("OUT [" ++ ", ".intercalate (o.map toString) ++ "]")
       IO.FS.writeFile out s.history.json
@@ -79,5 +92,6 @@ def main (args : List String) : IO UInt32 := do
       | .ok (_, s) =>
         if cmd == "history" then IO.println s.history.json; pure 0
         else if cmd == "derivation" then IO.println ("\n".intercalate (s.deriv.outline "")); pure 0
+        else if cmd == "derivation-engine" then IO.println ("\n".intercalate (s.deriv.engineOutlineOnto 0 [])); pure 0
         else IO.eprintln usage; pure 2
   | _ => IO.eprintln usage; pure 2
