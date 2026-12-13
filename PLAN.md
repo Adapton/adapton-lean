@@ -21,19 +21,13 @@ Today a derivation records the rules and what they log, but not the states each 
 
 The rules then read as the graphical semantics, on paper: the recipe's figures, with the history as their output.
 
-## 2. The standard experiment
+## 2. The standard experiment: done (2026-12-13)
 
-Run adapton-consensus's merge sort in the calculus. The calculus needs:
+The calculus has grown functions, recursion, pairs, lists, options, symbol levels and `peek`. Merge sort runs in it,
+and its history agrees with the standard. Next:
 
-- functions and recursion;
-- data (pairs, variants, and so lists and level trees);
-- symbols' hashes and levels, which means SipHash-1-3 over the printed form, as all three implementations compute them.
-
-Then:
-
-- port Fumola's merge sort;
-- add an `adapton-lean` driver to adapton-consensus as a fourth implementation;
-- once it agrees, propose making the standard the Lean evaluator's output, with the JSON file kept as a cache of it.
+- add an `adapton-lean` driver to adapton-consensus as the fourth implementation;
+- once it agrees there, propose making the standard the Lean evaluator's output, with the JSON file kept as a cache.
 
 ## 3. Theorems worth having
 

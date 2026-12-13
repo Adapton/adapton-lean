@@ -17,3 +17,9 @@ jobs:
             lake exe adapton-lean history "$p" | python3 -m json.tool > /dev/null
             lake exe adapton-lean derivation "$p" > /dev/null
           done
+      - name: The standard experiment runs, 21 outputs
+        run: |
+          ulimit -s unlimited
+          lake exe adapton-lean mergesort mergesort 300 3 3 10 190,162,203,106,50,175,24,12,86,209,45,131,174,183,142,68,259,6,296,245 history.json > out.txt
+          python3 -m json.tool history.json > /dev/null
+          test "$(grep -c '^OUT ' out.txt)" = 21

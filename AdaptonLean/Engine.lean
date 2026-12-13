@@ -13,6 +13,7 @@ fuel) and running out is an error, never a wrong answer.
 import AdaptonLean.Syntax
 import AdaptonLean.History
 import AdaptonLean.Deriv
+import AdaptonLean.Symbol
 import Std.Data.TreeMap
 
 namespace Adapton
@@ -403,6 +404,9 @@ def primOp : Prim → Value → Value → M σ Value
   | .lt, .nat a, .nat b => pure (.bool (a < b))
   | .le, .nat a, .nat b => pure (.bool (a ≤ b))
   | .eq, a, b => pure (.bool (a == b))
+  | .mul, .nat a, .nat b => pure (.nat (a * b))
+  | .div, .nat a, .nat b => pure (.nat (a / b))
+  | .mod, .nat a, .nat b => pure (.nat (a % b))
   | op, a, b => throw s!"{repr op} of {a.show} and {b.show}"
 
 /-- What a thunk made in `env` captures: the bindings its body names. -/
@@ -414,7 +418,8 @@ def expRule : Exp → ExpRule
   | .lett _ _ _ => .lett | .ite _ _ _ => .ifTrue | .prim _ _ _ => .prim | .put _ _ => .put | .get _ => .get
   | .force _ => .force | .thunk _ => .thunk | .poke _ _ => .poke | .within _ _ => .within | .lam _ _ => .lam
   | .app _ _ => .app | .fix _ _ _ => .fix | .pair _ _ => .pair | .fst _ => .fst | .snd _ => .snd | .nil => .nil
-  | .cons _ _ => .cons | .caseList _ _ _ _ _ => .caseNil
+  | .cons _ _ => .cons | .caseList _ _ _ _ _ => .caseNil | .none => .none | .some _ => .some
+  | .caseOpt _ _ _ _ => .caseNone | .symTag _ _ => .symTag | .symLevel _ => .symLevel | .peek _ _ => .peek | .symOf _ => .symOf
 
 def thunkNode (id : Sym) : M σ ThunkNode := do
   match getNode (← get).g id with
@@ -452,10 +457,13 @@ def eval : Nat → Env → Exp → M σ Value
       let vb ← eval f env b
       primOp op va vb
     | .put n e => do
-      let name ← toSym (← eval f env n)
+      let nv ← eval f env n
       let v ← eval f env e
       let s ← get
-      let id := resolve s name
+      -- (a put through a pointer names the node itself, unresolved, as a put through a handle does)
+      let id ← match nv with
+        | .ptr p => pure p
+        | nv => do pure (resolve s (← toSym nv))
       match v with
       | .thunk tenv body => putNode false id (.thunk ⟨tenv, body, s.space, none, []⟩)
       | v => putNode false id (.cell v)
@@ -518,6 +526,25 @@ def eval : Nat → Env → Exp → M σ Value
       | .nil => eval f env en
       | .cons vh vt => do setRule (.exp .caseCons); eval f ((t, vt) :: (h, vh) :: env) ec
       | v => throw s!"case of {v.show}"
+    | .none => pure .none
+    | .some e => do pure (.some (← eval f env e))
+    | .caseOpt e en x es => do
+      match ← eval f env e with
+      | .none => eval f env en
+      | .some v => do setRule (.exp .caseSome); eval f ((x, v) :: env) es
+      | v => throw s!"case of {v.show}"
+    | .symTag a b => do
+      let sa ← toSym (← eval f env a)
+      let sb ← toSym (← eval f env b)
+      pure (.sym (.tag sa sb))
+    | .symLevel a => do pure (.nat (← toSym (← eval f env a)).level)
+    | .symOf a => do pure (.sym (← toSym (← eval f env a)))
+    | .peek p d => do
+      let id ← toPtr (← eval f env p)
+      let dv ← eval f env d
+      match getNode (← get).g id with
+      | some (.cell v) => pure v
+      | _ => pure dv
 
 /-- Force the thunk named `id`: by a new edge from the running thunk (or the top level), or, for a repair checking one
 of its edges, by that edge (`repairing`). A cached result whose trace holds no signaled edge is the answer; one whose

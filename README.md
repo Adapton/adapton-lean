@@ -22,6 +22,8 @@ adapton-ml. A Lean version can do the same and also prove things about them.
   as it runs and keeps no other log, so a history is `Deriv.history` of a derivation, by definition.
 - `AdaptonLean/History.lean`: events, node versions and edges, with Fumola's identities (meta-times, node ids, edge
   ids from 1001). It also writes Fumola's `IntoJSON` shape, character for character as adapton-ml writes it.
+- `AdaptonLean/Symbol.lean`: a symbol's level, SipHash-1-3 over its printed form, as the other implementations compute
+  it.
 - `AdaptonLean/Tests.lean`: Fumola's pinned histories as theorems, checked by the kernel (`decide +kernel`, with no
   compiled-code axiom). They come from `crates/fumola/tests/test_adapton_graphical.rs` and the poke tests adapton-rs
   and adapton-ml share.
@@ -72,10 +74,23 @@ Force-repair 8
     ...
 ```
 
-## Agreement so far
+## The standard experiment
 
-For the four pinned programs, this evaluator's histories agree item for item with adapton-ml's, under
-adapton-consensus's comparator: events, nodes, edges and edge statuses. adapton-ml in turn agrees with the standard.
-The standard's merge sort experiment needs functions, recursion and lists in the calculus first; see [PLAN.md](PLAN.md).
+`AdaptonLean/MergeSort.lean` is adapton-consensus's merge sort, written in the calculus. It follows Fumola's program as
+adapton-ml ports it, with the same cell and thunk names and the same effects in the same order. Chunks are lists, and a
+merge accumulates cons cells and reverses them. Every memoized call is `f(arg)`, a thunk that names just the function
+and its argument.
+
+```
+lake exe adapton-lean mergesort mergesort 300 3 3 10 190,162,203,... history.json [derivation.txt]
+```
+
+Its history agrees with `standard/mergesort.json` item for item: 21,536 events, 2,772 nodes and 10,957 edges, with all
+21 outputs right. Its derivation has 4.1 million rule instances, most of them expression rules (1.6 million `E-var`).
+`examples/mergesort/derivation-engine.txt` is the graphical part: the 7,479 put, poke, signal, force, repair and
+evaluate instances with their events, nested up to 36 deep, and the expression rules between them flattened.
+
+For four smaller programs (Fumola's pinned tests), the histories also agree with adapton-ml's item for item, edge
+statuses included.
 
 [consensus]: https://github.com/Adapton/adapton-consensus

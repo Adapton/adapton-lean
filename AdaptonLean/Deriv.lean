@@ -19,6 +19,7 @@ namespace Adapton
 inductive ExpRule where
   | var | nat | bool | unit | sym | symCall | lett | ifTrue | ifFalse | prim | put | get | force | thunk | poke | within
   | lam | app | fix | pair | fst | snd | nil | cons | caseNil | caseCons
+  | none | some | caseNone | caseSome | symTag | symLevel | peek | symOf
   deriving Repr, BEq, DecidableEq, Inhabited
 
 /-- The rules: an expression form's, or the engine's (each naming the node it acts on). -/
@@ -83,15 +84,17 @@ end
 def Deriv.entries (d : Deriv) : List Entry := d.entriesOnto []
 
 mutual
-/-- The rule instances in a derivation, in order (pre-order). -/
-def Deriv.rules : Deriv → List Rule
-  | .node r body => r :: Item.rules body
+/-- The rule instances in a derivation, in order (pre-order), before `acc`. -/
+def Deriv.rulesOnto : Deriv → List Rule → List Rule
+  | .node r body, acc => r :: Item.rulesOnto body acc
 
-def Item.rules : List Item → List Rule
-  | [] => []
-  | .log _ :: rest => Item.rules rest
-  | .sub d :: rest => d.rules ++ Item.rules rest
+def Item.rulesOnto : List Item → List Rule → List Rule
+  | [], acc => acc
+  | .log _ :: rest, acc => Item.rulesOnto rest acc
+  | .sub d :: rest, acc => d.rulesOnto (Item.rulesOnto rest acc)
 end
+
+def Deriv.rules (d : Deriv) : List Rule := d.rulesOnto []
 
 def historyOfEntries (es : List Entry) : History :=
   ⟨es.filterMap (fun | .event m e => some (m, e) | _ => none),
@@ -112,7 +115,9 @@ def Rule.print : Rule → String
     | .lett => "let" | .ifTrue => "ifTrue" | .ifFalse => "ifFalse" | .prim => "prim" | .put => "put" | .get => "get"
     | .force => "force" | .thunk => "thunk" | .poke => "poke" | .within => "within" | .lam => "lam" | .app => "app"
     | .fix => "fix" | .pair => "pair" | .fst => "fst" | .snd => "snd" | .nil => "nil" | .cons => "cons"
-    | .caseNil => "caseNil" | .caseCons => "caseCons")
+    | .caseNil => "caseNil" | .caseCons => "caseCons" | .none => "none" | .some => "some" | .caseNone => "caseNone"
+    | .caseSome => "caseSome" | .symTag => "symTag" | .symLevel => "symLevel" | .peek => "peek"
+    | .symOf => "symOf")
   | .putNew n => "Put-new " ++ n.print
   | .putMatch n => "Put-match " ++ n.print
   | .pokeNew n => "Poke-new " ++ n.print
@@ -139,6 +144,31 @@ def Item.outline (indent : String) : List Item → List String
   | .log (.event m e) :: rest => (indent ++ "· " ++ toString m ++ " " ++ e.print) :: Item.outline indent rest
   | .log _ :: rest => Item.outline indent rest
   | .sub d :: rest => Deriv.outline indent d ++ Item.outline indent rest
+end
+
+end Adapton
+
+namespace Adapton
+
+def Rule.isExp : Rule → Bool
+  | .exp _ => true
+  | _ => false
+
+mutual
+/-- The graphical part of a derivation as an outline: the engine's rule instances (puts, pokes, signals, forces,
+repairs, evaluations) and their events, with the expression rules between them left out (their bodies flattened into
+the nearest engine rule), indented by engine depth, before `acc`. -/
+def Deriv.engineOutlineOnto (depth : Nat) : Deriv → List String → List String
+  | .node r body, acc =>
+    if r.isExp then Item.engineOutlineOnto depth body acc
+    else ("".pushn ' ' (2 * depth) ++ r.print) :: Item.engineOutlineOnto (depth + 1) body acc
+
+def Item.engineOutlineOnto (depth : Nat) : List Item → List String → List String
+  | [], acc => acc
+  | .log (.event m e) :: rest, acc =>
+    ("".pushn ' ' (2 * depth) ++ "· " ++ toString m ++ " " ++ e.print) :: Item.engineOutlineOnto depth rest acc
+  | .log _ :: rest, acc => Item.engineOutlineOnto depth rest acc
+  | .sub d :: rest, acc => d.engineOutlineOnto depth (Item.engineOutlineOnto depth rest acc)
 end
 
 end Adapton

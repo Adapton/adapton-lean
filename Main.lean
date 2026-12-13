@@ -1,4 +1,5 @@
 import AdaptonLean
+import Std.Data.TreeMap
 
 open Adapton
 
@@ -33,8 +34,40 @@ def stress (σ : Type) [Store σ] (n edits : Nat) (mode : String) : IO UInt32 :=
       IO.println s!"json_bytes={j.length} json_ms={t3 - t2}"
     pure 0
 
+partial def natList : Value → List Nat
+  | .cons (.nat k) t => k :: natList t
+  | _ => []
+
+partial def outList : Value → List (List Nat)
+  | .cons o t => natList o :: outList t
+  | _ => []
+
+/-- adapton-consensus's experiment: `mergesort NAME N K STICKY_ABOVE SEED p,q,... history.json`, as its other drivers
+take it. Prints one line per force of the output and writes the history. -/
+partial def mergesortTo (args : List String) : IO UInt32 := do
+  match args with
+  | [name, size, k, sticky, seed, removals, out] => mergesortTo [name, size, k, sticky, seed, removals, out, ""]
+  | [_name, size, k, sticky, seed, removals, out, derivOut] =>
+    let rs := (removals.splitOn ",").filterMap String.toNat?
+    match runWith TreeGraph 1000000000 (MergeSort.prog size.toNat! k.toNat! sticky.toNat! seed.toNat! rs) with
+    | .error msg => IO.eprintln s!"error: {msg}"; pure 1
+    | .ok (v, s) =>
+      for o in outList v do
+        IO.println ("OUT [" ++ ", ".intercalate (o.map toString) ++ "]")
+      IO.FS.writeFile out s.history.json
+      if derivOut != "" then
+        let d := s.deriv
+        IO.FS.writeFile derivOut ("\n".intercalate (d.engineOutlineOnto 0 []) ++ "\n")
+        let names := d.rules.map fun r => (r.print.splitOn " ").head!
+        let counts := names.foldl (fun (m : Std.TreeMap String Nat compare) r => m.insert r ((m.getD r 0) + 1)) {}
+        IO.eprintln s!"derivation: {names.length} rule instances, {d.entries.length} entries"
+        for (r, c) in counts.toList do IO.eprintln s!"  {r} {c}"
+      pure 0
+  | _ => IO.eprintln "usage: adapton-lean mergesort NAME N K STICKY_ABOVE SEED p,q,... history.json"; pure 2
+
 def main (args : List String) : IO UInt32 := do
   match args with
+  | "mergesort" :: rest => mergesortTo rest
   | ["stress", n, edits, mode] =>
     if mode.startsWith "list" then stress ListGraph n.toNat! edits.toNat! mode else stress TreeGraph n.toNat! edits.toNat! mode
   | [cmd, name] =>
