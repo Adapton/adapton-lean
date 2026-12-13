@@ -52,3 +52,20 @@ theorem test_poke_signals_repair :
   decide +kernel
 
 end Adapton.Tests
+
+namespace Adapton.Tests
+open Exp
+
+/-- A recursive function over a list, inside thunks: each element's double, summed, by a thunk per suffix named by
+its length. -/
+def sumDoublesProg : Exp :=
+  lett "sum" (fix "sum" "l" (caseList (var "l") (nat 0) "h" "t"
+      (prim .add (prim .add (var "h") (var "h"))
+        (force (put (symCall (sym (.text "sum")) (app (fix "len" "l" (caseList (var "l") (nat 0) "_h" "r"
+            (prim .add (nat 1) (app (var "len") (var "r"))))) (var "t")))
+          (thunk (app (var "sum") (var "t")))))))) <|
+  app (var "sum") (cons (nat 1) (cons (nat 2) (cons (nat 3) nil)))
+
+theorem sum_doubles : ((run 400 sumDoublesProg).toOption.map (·.1 == .nat 12)) = some true := by decide +kernel
+
+end Adapton.Tests

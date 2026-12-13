@@ -349,7 +349,9 @@ def capture (env : Env) (body : Exp) : Env := body.mentions.filterMap fun x => (
 def expRule : Exp → ExpRule
   | .var _ => .var | .nat _ => .nat | .bool _ => .bool | .unit => .unit | .sym _ => .sym | .symCall _ _ => .symCall
   | .lett _ _ _ => .lett | .ite _ _ _ => .ifTrue | .prim _ _ _ => .prim | .put _ _ => .put | .get _ => .get
-  | .force _ => .force | .thunk _ => .thunk | .poke _ _ => .poke | .within _ _ => .within
+  | .force _ => .force | .thunk _ => .thunk | .poke _ _ => .poke | .within _ _ => .within | .lam _ _ => .lam
+  | .app _ _ => .app | .fix _ _ _ => .fix | .pair _ _ => .pair | .fst _ => .fst | .snd _ => .snd | .nil => .nil
+  | .cons _ _ => .cons | .caseList _ _ _ _ _ => .caseNil
 
 def thunkNode (id : Sym) : M ThunkNode := do
   match alookup (← get).nodes id with
@@ -422,6 +424,37 @@ def eval : Nat → Env → Exp → M Value
       let r ← eval f env e
       modify fun s => { s with space := saved }
       pure r
+    | .lam x b => pure (.clo (capture env b) x b)
+    | .fix g x b => pure (.recClo (capture env b) g x b)
+    | .app fn a => do
+      let vf ← eval f env fn
+      let va ← eval f env a
+      match vf with
+      | .clo cenv x b => eval f ((x, va) :: cenv) b
+      | .recClo cenv g x b => eval f ((x, va) :: (g, vf) :: cenv) b
+      | v => throw s!"application of {v.show}"
+    | .pair a b => do
+      let va ← eval f env a
+      let vb ← eval f env b
+      pure (.pair va vb)
+    | .fst e => do
+      match ← eval f env e with
+      | .pair a _ => pure a
+      | v => throw s!"fst of {v.show}"
+    | .snd e => do
+      match ← eval f env e with
+      | .pair _ b => pure b
+      | v => throw s!"snd of {v.show}"
+    | .nil => pure .nil
+    | .cons h t => do
+      let vh ← eval f env h
+      let vt ← eval f env t
+      pure (.cons vh vt)
+    | .caseList e en h t ec => do
+      match ← eval f env e with
+      | .nil => eval f env en
+      | .cons vh vt => do setRule (.exp .caseCons); eval f ((t, vt) :: (h, vh) :: env) ec
+      | v => throw s!"case of {v.show}"
 
 /-- Force the thunk named `id`: by a new edge from the running thunk (or the top level), or, for a repair checking one
 of its edges, by that edge (`repairing`). A cached result whose trace holds no signaled edge is the answer; one whose

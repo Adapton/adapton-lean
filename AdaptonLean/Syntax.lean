@@ -53,6 +53,18 @@ inductive Exp where
   | thunk (e : Exp)
   | poke (p e : Exp)
   | within (s e : Exp)
+  /-- a function of `x` -/
+  | lam (x : String) (e : Exp)
+  | app (f a : Exp)
+  /-- a recursive function: `f` names itself in `e` -/
+  | fix (f x : String) (e : Exp)
+  | pair (a b : Exp)
+  | fst (e : Exp)
+  | snd (e : Exp)
+  | nil
+  | cons (h t : Exp)
+  /-- `case e of [] => enil | h :: t => econs` -/
+  | caseList (e enil : Exp) (h t : String) (econs : Exp)
   deriving Repr, BEq, Inhabited
 
 /-- Values. A thunk's environment holds the bindings its body names, in the order the body first names them. -/
@@ -63,6 +75,13 @@ inductive Value where
   | sym (s : Sym)
   | ptr (p : Sym)
   | thunk (env : List (String × Value)) (body : Exp)
+  /-- a function value: the bindings its body names, its parameter, its body -/
+  | clo (env : List (String × Value)) (x : String) (body : Exp)
+  /-- a recursive function value, `f` its own name -/
+  | recClo (env : List (String × Value)) (f x : String) (body : Exp)
+  | pair (a b : Value)
+  | nil
+  | cons (h t : Value)
   deriving Repr, Inhabited
 
 mutual
@@ -75,6 +94,11 @@ def Value.beq : Value → Value → Bool
   | .sym a, .sym b => a == b
   | .ptr a, .ptr b => a == b
   | .thunk e₁ b₁, .thunk e₂ b₂ => Value.envBeq e₁ e₂ && b₁ == b₂
+  | .clo e₁ x₁ b₁, .clo e₂ x₂ b₂ => Value.envBeq e₁ e₂ && x₁ == x₂ && b₁ == b₂
+  | .recClo e₁ f₁ x₁ b₁, .recClo e₂ f₂ x₂ b₂ => Value.envBeq e₁ e₂ && f₁ == f₂ && x₁ == x₂ && b₁ == b₂
+  | .pair a₁ b₁, .pair a₂ b₂ => Value.beq a₁ a₂ && Value.beq b₁ b₂
+  | .nil, .nil => true
+  | .cons h₁ t₁, .cons h₂ t₂ => Value.beq h₁ h₂ && Value.beq t₁ t₂
   | _, _ => false
 
 def Value.envBeq : List (String × Value) → List (String × Value) → Bool
@@ -93,7 +117,10 @@ def Exp.mentions : Exp → List String
   | .symCall f a | .prim _ f a | .put f a | .poke f a | .within f a => (f.mentions ++ a.mentions).eraseDups
   | .lett _ e₁ e₂ => (e₁.mentions ++ e₂.mentions).eraseDups
   | .ite c t e => (c.mentions ++ t.mentions ++ e.mentions).eraseDups
-  | .get p | .force p | .thunk p => p.mentions
+  | .get p | .force p | .thunk p | .lam _ p | .fix _ _ p | .fst p | .snd p => p.mentions
+  | .app f a | .pair f a | .cons f a => (f.mentions ++ a.mentions).eraseDups
+  | .nil => []
+  | .caseList e n _ _ c => (e.mentions ++ n.mentions ++ c.mentions).eraseDups
 
 mutual
 /-- A value as text, for a history: as each implementation prints its own values. -/
@@ -104,6 +131,10 @@ def Value.show : Value → String
   | .sym s => "`" ++ s.print
   | .ptr p => "@" ++ p.print
   | .thunk env _ => "thunk(" ++ Value.showEnv env ++ ")"
+  | .clo _ _ _ | .recClo _ _ _ _ => "<fun>"
+  | .pair a b => "(" ++ a.show ++ ", " ++ b.show ++ ")"
+  | .nil => "[]"
+  | .cons h t => h.show ++ " :: " ++ t.show
 
 /-- A thunk's captured bindings as text: `x = v, y = w`. -/
 def Value.showEnv : List (String × Value) → String

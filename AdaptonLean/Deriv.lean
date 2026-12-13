@@ -18,6 +18,7 @@ namespace Adapton
 /-- The rules for the expression forms. -/
 inductive ExpRule where
   | var | nat | bool | unit | sym | symCall | lett | ifTrue | ifFalse | prim | put | get | force | thunk | poke | within
+  | lam | app | fix | pair | fst | snd | nil | cons | caseNil | caseCons
   deriving Repr, BEq, DecidableEq, Inhabited
 
 /-- The rules: an expression form's, or the engine's (each naming the node it acts on). -/
@@ -106,7 +107,9 @@ def Rule.print : Rule → String
   | .exp r => "E-" ++ (match r with
     | .var => "var" | .nat => "nat" | .bool => "bool" | .unit => "unit" | .sym => "sym" | .symCall => "symCall"
     | .lett => "let" | .ifTrue => "ifTrue" | .ifFalse => "ifFalse" | .prim => "prim" | .put => "put" | .get => "get"
-    | .force => "force" | .thunk => "thunk" | .poke => "poke" | .within => "within")
+    | .force => "force" | .thunk => "thunk" | .poke => "poke" | .within => "within" | .lam => "lam" | .app => "app"
+    | .fix => "fix" | .pair => "pair" | .fst => "fst" | .snd => "snd" | .nil => "nil" | .cons => "cons"
+    | .caseNil => "caseNil" | .caseCons => "caseCons")
   | .putNew n => "Put-new " ++ n.print
   | .putMatch n => "Put-match " ++ n.print
   | .pokeNew n => "Poke-new " ++ n.print
