@@ -22,7 +22,7 @@ inductive Sym where
   | text (s : String)
   | call (f a : Sym)
   | tag (s t : Sym)
-  deriving Repr, BEq, DecidableEq, Inhabited
+  deriving Repr, BEq, DecidableEq, Ord, Inhabited
 
 /-- The printed form, as the implementations print a symbol in a history: `3`, `name`, `f(a)`, `s-t`. -/
 def Sym.print : Sym → String

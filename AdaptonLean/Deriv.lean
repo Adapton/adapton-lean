@@ -69,15 +69,18 @@ inductive Item where
 end
 
 mutual
-/-- A derivation's entries, in order. -/
-def Deriv.entries : Deriv → List Entry
-  | .node _ body => Item.entries body
+/-- A derivation's entries, in order, before `acc`. -/
+def Deriv.entriesOnto : Deriv → List Entry → List Entry
+  | .node _ body, acc => Item.entriesOnto body acc
 
-def Item.entries : List Item → List Entry
-  | [] => []
-  | .log e :: rest => e :: Item.entries rest
-  | .sub d :: rest => d.entries ++ Item.entries rest
+def Item.entriesOnto : List Item → List Entry → List Entry
+  | [], acc => acc
+  | .log e :: rest, acc => e :: Item.entriesOnto rest acc
+  | .sub d :: rest, acc => d.entriesOnto (Item.entriesOnto rest acc)
 end
+
+/-- A derivation's entries, in order. -/
+def Deriv.entries (d : Deriv) : List Entry := d.entriesOnto []
 
 mutual
 /-- The rule instances in a derivation, in order (pre-order). -/

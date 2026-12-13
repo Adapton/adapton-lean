@@ -26,6 +26,28 @@ adapton-ml. A Lean version can do the same and also prove things about them.
   compiled-code axiom). They come from `crates/fumola/tests/test_adapton_graphical.rs` and the poke tests adapton-rs
   and adapton-ml share.
 
+## Storage, and runs of real size
+
+The engine is written once, against a small storage interface (`Store`). It has two instances:
+
+- `ListGraph`, association lists: the specification, which the kernel can evaluate. The theorems use it.
+- `TreeGraph`, balanced trees with an index of each node's readers: for real runs.
+
+On every program tried, both give the same history (`adapton-lean stress N EDITS tree-same` checks it).
+
+A feasibility probe, `AdaptonLean/Stress.lean`, builds a chain of N thunks over N cells, then pokes cells and repairs
+the chain. Times are the compiled executable on 2 cores, with `TreeGraph`:
+
+| N × edits | events | derivation items | run | history from the derivation | JSON | memory |
+|---|---|---|---|---|---|---|
+| 3,000 × 20 | 32k | 191k | 0.24 s | 13 ms | 0.16 s (7.5 MB) | 85 MB |
+| 1,000 × 200 | 311k | 1.1M | 0.60 s | 0.10 s | | 173 MB |
+| 10,000 × 20 | 95k | 597k | 2.2 s | 35 ms | | 128 MB |
+
+The standard's run is 21.5k events. The derivation runs about 6 items per event. The last row grows faster than its
+size because the chain is 10,000 forces deep, and each force checks the stack for itself. Merge sort's stack is
+logarithmic.
+
 ## Running it
 
 ```
