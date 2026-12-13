@@ -7,7 +7,8 @@ def programs : List (String × Exp) :=
   [ ("test_events", Tests.testEventsProg),
     ("test_poke_events", Tests.testPokeEventsProg),
     ("test_poke_signals", Tests.testPokeSignalsProg false),
-    ("test_poke_signals_repair", Tests.testPokeSignalsProg true) ]
+    ("test_poke_signals_repair", Tests.testPokeSignalsProg true),
+    ("sum_doubles", Tests.sumDoublesProg) ]
 
 def usage : String :=
   "usage: adapton-lean (history|derivation) PROGRAM\n  programs: " ++ ", ".intercalate (programs.map (·.1))
