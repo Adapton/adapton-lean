@@ -1,0 +1,10 @@
+name = "adapton-lean"
+version = "0.1.0"
+defaultTargets = ["AdaptonLean", "adapton-lean"]
+
+[[lean_lib]]
+name = "AdaptonLean"
+
+[[lean_exe]]
+name = "adapton-lean"
+root = "Main"

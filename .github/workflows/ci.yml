@@ -1,0 +1,19 @@
+# Builds the library, which checks every theorem (Fumola's pinned histories among them), then runs the executable and
+# checks that its history is JSON. Agreement with the other implementations is adapton-consensus's job, not this one's.
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+      - name: The executable's histories are JSON
+        run: |
+          for p in test_events test_poke_events test_poke_signals test_poke_signals_repair; do
+            lake exe adapton-lean history "$p" | python3 -m json.tool > /dev/null
+            lake exe adapton-lean derivation "$p" > /dev/null
+          done

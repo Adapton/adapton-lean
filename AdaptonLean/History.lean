@@ -1,0 +1,152 @@
+/-
+The history: every event, node version and edge, as the standard records them (Adapton/adapton-consensus), with
+Fumola's identities, and the JSON Fumola's `IntoJSON` writes, as adapton-rs (src/history.rs) and adapton-ml
+(src/history.ml) write it.
+
+- A meta-time counts the engine's steps: one more at each put, poke, get, force, end of an evaluation and
+  re-evaluation. Every item carries the meta-time it was made at.
+- A node id is (space, time, meta-time): the node's full name (`none`: the top level, Fumola's `Here`), the time (always
+  `Now`: no symbolic time here) and the meta-time of the version.
+- An edge id counts from 1001.
+
+Values and thunk bodies are kept as text, as each implementation keeps them; the standard compares everything else.
+-/
+import AdaptonLean.Syntax
+
+namespace Adapton
+
+structure NodeId where
+  space : Option Sym
+  metaTime : Nat
+  deriving Repr, BEq, DecidableEq, Inhabited
+
+inductive Outcome where
+  | aligned | reevaluated
+  deriving Repr, BEq, DecidableEq, Inhabited
+
+inductive Event where
+  /-- a put made a node (a version) -/
+  | addNode (n : NodeId)
+  /-- a poke made a node: no allocation edge follows -/
+  | pokeNode (n : NodeId)
+  | addEdge (e : Nat)
+  /-- a completed force updated its edge -/
+  | updateEdge (e : Nat)
+  /-- an edge left the live graph: a re-evaluated thunk's old trace -/
+  | removeEdge (e : Nat)
+  /-- by this edge; the cached result's meta-time when it found one -/
+  | forceBegin (e : Nat) (hit : Option Nat)
+  | forceEnd (e : Nat)
+  | signalingBegin (n : NodeId)
+  | signalingEnd (n : NodeId)
+  | edgeSignaled (e : Nat)
+  | repairBegin (n : NodeId)
+  | repairEnd (n : NodeId) (o : Outcome)
+  | edgeAligned (e : Nat)
+  deriving Repr, BEq, DecidableEq, Inhabited
+
+inductive HNode where
+  | nonThunk (value : String)
+  | thunk (body : String) (trace : List Nat) (space : Option Sym) (result : Option (Nat × String))
+  deriving Repr, BEq, DecidableEq, Inhabited
+
+inductive HAction where
+  /-- a force under way: the thunk, as text -/
+  | forceBegin (thunk : String)
+  /-- a completed force: the thunk and the result seen -/
+  | force (thunk value : String)
+  /-- an allocation: what was put -/
+  | put (value : String)
+  /-- a read: the value seen -/
+  | get (value : String)
+  deriving Repr, BEq, DecidableEq, Inhabited
+
+structure HEdge where
+  source : NodeId
+  target : NodeId
+  action : HAction
+  metaTimes : Nat × Nat
+  signaled : Bool
+  deriving Repr, BEq, DecidableEq, Inhabited
+
+structure History where
+  /-- (meta-time, event), in order -/
+  events : List (Nat × Event)
+  /-- (meta-time, version, node as it stood), in order -/
+  nodes : List (Nat × NodeId × HNode)
+  /-- (meta-time, edge id, edge as it stood), in order -/
+  edges : List (Nat × Nat × HEdge)
+  deriving Repr, BEq, DecidableEq, Inhabited
+
+/-! ## JSON, as Fumola's IntoJSON writes it (and adapton-ml's `History.to_json`, character for character) -/
+
+private def hex4 (n : Nat) : String :=
+  let d := (Nat.toDigits 16 n)
+  String.mk (List.replicate (4 - d.length) '0' ++ d)
+
+def jsonString (s : String) : String :=
+  "\"" ++ String.join (s.toList.map fun c =>
+    if c == '"' then "\\\"" else if c == '\\' then "\\\\" else if c == '\n' then "\\n"
+    else if c == '\r' then "\\r" else if c == '\t' then "\\t"
+    else if c.toNat < 0x20 || c.toNat >= 0x7f then "\\u" ++ hex4 c.toNat
+    else c.toString) ++ "\""
+
+private def jarray (l : List String) : String := "[\n" ++ ",\n".intercalate l ++ "\n]"
+private def spaceText : Option Sym → String
+  | none => "Here"
+  | some s => s.print
+private def nodeIdJson (n : NodeId) : String :=
+  "[" ++ jsonString (spaceText n.space) ++ "," ++ jsonString "Now" ++ "," ++ jsonString (toString n.metaTime) ++ "]"
+private def edgeIdJson (e : Nat) : String := jsonString (toString e)
+
+def Event.json : Nat × Event → String
+  | (m, ev) =>
+    let body := match ev with
+      | .addNode n => ", \"type\": \"addNode\", \"nodeId\": " ++ nodeIdJson n
+      | .pokeNode n => ", \"type\": \"pokeNode\", \"nodeId\": " ++ nodeIdJson n
+      | .addEdge x => ", \"type\": \"addEdge\", \"edgeId\": " ++ edgeIdJson x
+      | .updateEdge x => ", \"type\": \"updateEdge\", \"edgeId\": " ++ edgeIdJson x
+      | .removeEdge x => ", \"type\": \"removeEdge\", \"edgeId\": " ++ edgeIdJson x
+      | .forceBegin x hit => ", \"type\": \"forceBegin\", \"edgeId\": " ++ edgeIdJson x ++
+          (match hit with | none => ", \"cacheMiss\": true" | some m => ", \"cacheHit\": " ++ toString m)
+      | .forceEnd x => ", \"type\": \"forceEnd\", \"edgeId\": " ++ edgeIdJson x
+      | .signalingBegin n => ", \"type\": \"signalingBegin\", \"nodeId\": " ++ nodeIdJson n
+      | .signalingEnd n => ", \"type\": \"signalingEnd\", \"nodeId\": " ++ nodeIdJson n
+      | .edgeSignaled x => ", \"type\": \"edgeSignaled\", \"edgeId\": " ++ edgeIdJson x
+      | .repairBegin n => ", \"type\": \"repairBegin\", \"nodeId\": " ++ nodeIdJson n
+      | .repairEnd n o => ", \"type\": \"repairEnd\", \"nodeId\": " ++ nodeIdJson n ++ ", \"outcome\": " ++
+          (match o with | .aligned => "\"aligned\"" | .reevaluated => "\"reevaluated\"")
+      | .edgeAligned x => ", \"type\": \"edgeAligned\", \"edgeId\": " ++ edgeIdJson x
+    "{ \"metaTime\":" ++ toString m ++ body ++ "}"
+
+def HNode.json : HNode → String
+  | .nonThunk v => "{ \"type\": \"nonThunk\" , \"value\": " ++ jsonString v ++ "}"
+  | .thunk body trace s result =>
+    "{ \"type\": \"thunk\" , \"body\": " ++ jsonString body ++ ", \"trace\": " ++ jarray (trace.map edgeIdJson) ++
+    ", \"space\": " ++ jsonString (spaceText s) ++ ", \"result\": " ++
+    (match result with | none => "null" | some (m, v) => "[" ++ jsonString (toString m) ++ ", " ++ jsonString v ++ "]") ++ "}"
+
+def HAction.json : HAction → String
+  | .force t v => "{ \"type\": \"force\" , \"thunk\": " ++ jsonString t ++ ", \"value\": " ++ jsonString v ++ "}"
+  | .forceBegin t => "{ \"type\": \"forceBegin\" , \"thunk\": " ++ jsonString t ++ "}"
+  | .put v => "{ \"type\": \"put\" , \"value\": " ++ jsonString v ++ "}"
+  | .get v => "{ \"type\": \"get\" , \"value\": " ++ jsonString v ++ "}"
+
+/-- An edge, with the status (which Fumola's `fromEdge` leaves out) last. -/
+def HEdge.json (e : HEdge) : String :=
+  let (a, z) := e.metaTimes
+  "{ \"source\":" ++ nodeIdJson e.source ++ ", \"target\": " ++ nodeIdJson e.target ++ ", \"action\": " ++
+  e.action.json ++ ", \"metaTimes\": " ++ (if a == z then toString a else "[" ++ toString a ++ ", " ++ toString z ++ "]") ++
+  ", \"status\": " ++ (if e.signaled then "\"signaled\"" else "\"aligned\"") ++ "}"
+
+/-- The whole history: `{ "events": [...], "nodes": [...], "edges": [...] }`. -/
+def History.json (h : History) : String :=
+  "{ \"events\": \n" ++ jarray (h.events.map Event.json) ++ "\n,\n\"nodes\": \n" ++
+  jarray (h.nodes.map fun (m, id, n) =>
+    "{ \"metaTime\":" ++ toString m ++ ", \"nodeId\": " ++ nodeIdJson id ++ ", \"node\": " ++ n.json ++ "}") ++
+  "\n,\n\"edges\": \n" ++
+  jarray (h.edges.map fun (m, id, e) =>
+    "{ \"metaTime\":" ++ toString m ++ ", \"edgeId\": " ++ edgeIdJson id ++ ", \"edge\": " ++ e.json ++ "}") ++
+  "\n\n}"
+
+end Adapton

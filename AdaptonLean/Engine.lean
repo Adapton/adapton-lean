@@ -1,0 +1,570 @@
+/-
+The graphical semantics, runnable: the demanded computation graph (DCG) a program builds as it runs, its change
+propagation (signal, then repair), and the history it logs.
+
+This is the engine Adapton/adapton-consensus's standard was made from, as Fumola's graphical engine in history mode
+does it and adapton-rs and adapton-ml do it too (their `put_node`, `signal`, `force_named`, `repair` and `evaluate`
+are these functions, step for step). Written to be read as a specification: association lists rather than efficient
+maps, the whole state in one structure, every step a state change in `M`.
+
+The evaluator takes fuel: every recursive call spends one, so each function is total (structurally recursive on the
+fuel) and running out is an error, never a wrong answer.
+-/
+import AdaptonLean.Syntax
+import AdaptonLean.History
+import AdaptonLean.Deriv
+
+namespace Adapton
+
+abbrev Env := List (String × Value)
+
+/-- What an allocation edge records: what was put. -/
+inductive Alloc where
+  | cell (v : Value)
+  | thunk (env : Env) (body : Exp) (space : Option Sym)
+  deriving Repr, BEq
+
+/-- What an edge records about its target. -/
+inductive Action where
+  /-- a cell read, with the value seen -/
+  | get (seen : Value)
+  /-- a thunk forced, with the result seen (`none` while the force is under way) -/
+  | force (seen : Option Value)
+  /-- an allocation: a put under this name, with what it put -/
+  | put (a : Alloc)
+  deriving Repr, BEq
+
+structure Edge where
+  /-- the thunk whose trace this edge is in; `none` for the top level -/
+  source : Option Sym
+  /-- the meta-time of that thunk's version (0 for the top level) -/
+  sourceMeta : Nat
+  target : Sym
+  /-- the meta-time of the access; for an allocation, of the version it made -/
+  targetMeta : Nat
+  action : Action
+  /-- when it began and ended: equal, but for a completed force -/
+  metaTimes : Nat × Nat
+  /-- marked by a change upstream; cleared when a repair finds what it saw still holds -/
+  signaled : Bool
+  deriving Repr, BEq
+
+structure ThunkNode where
+  env : Env
+  body : Exp
+  space : Option Sym
+  /-- the cached result, with the meta-time it was made at -/
+  result : Option (Nat × Value)
+  trace : List Nat
+  deriving Repr, BEq
+
+inductive Node where
+  | cell (v : Value)
+  | thunk (t : ThunkNode)
+  deriving Repr, BEq
+
+structure Frame where
+  node : Sym
+  /-- the meta-time of the version being evaluated -/
+  version : Nat
+  /-- the meta-time the evaluation began at -/
+  metaBegin : Nat
+  /-- newest first -/
+  ftrace : List Nat
+  savedSpace : Option Sym
+  deriving Repr
+
+structure State where
+  nodes : List (Sym × Node) := []
+  /-- in id order -/
+  edges : List (Nat × Edge) := []
+  nextEdge : Nat := 1001
+  stack : List Frame := []
+  space : Option Sym := none
+  metaTime : Nat := 0
+  /-- each name's newest version, by its meta-time -/
+  versions : List (Sym × Nat) := []
+  /-- The derivation in progress: the rule instances open now, innermost first, each with its body so far (newest
+  item first). The whole run's (`Rule.top`) is last. The state keeps no other log. -/
+  open_ : List (Rule × List Item) := [(.top, [])]
+  deriving Repr
+
+/-- Close `d` into the open rule instances around it, innermost first. -/
+def closeInto (d : Deriv) : List (Rule × List Item) → Deriv
+  | [] => d
+  | (r, items) :: rest => closeInto (.node r (.sub d :: items).reverse) rest
+
+/-- Close the open rule instances: the derivation so far. -/
+def closeAll : List (Rule × List Item) → Deriv
+  | [] => .node .top []
+  | (r, items) :: rest => closeInto (.node r items.reverse) rest
+
+def State.deriv (s : State) : Deriv := closeAll s.open_
+
+/-- The history: the derivation's. -/
+def State.history (s : State) : History := s.deriv.history
+
+abbrev M := StateT State (Except String)
+
+/-! ## Association lists -/
+
+def alookup [BEq α] (l : List (α × β)) (k : α) : Option β := (l.find? (·.1 == k)).map (·.2)
+
+def aset [BEq α] (l : List (α × β)) (k : α) (v : β) : List (α × β) :=
+  if l.any (·.1 == k) then l.map fun p => if p.1 == k then (k, v) else p else l ++ [(k, v)]
+
+/-! ## The history -/
+
+/-- An entry in the body of the innermost open rule instance. -/
+def logEntry (e : Entry) : M Unit := modify fun s =>
+  match s.open_ with
+  | (r, items) :: rest => { s with open_ := (r, .log e :: items) :: rest }
+  | [] => s
+
+/-- Run `act` as the derivation of a premise: a rule instance of its own, its body what `act` logs. -/
+def withRule (r : Rule) (act : M α) : M α := do
+  modify fun s => { s with open_ := (r, []) :: s.open_ }
+  let a ← act
+  modify fun s => match s.open_ with
+    | (r', items) :: (pr, pitems) :: rest => { s with open_ := (pr, .sub (.node r' items.reverse) :: pitems) :: rest }
+    | _ => s
+  pure a
+
+/-- The innermost open rule, decided once its step has run. -/
+def setRule (r : Rule) : M Unit := modify fun s =>
+  match s.open_ with
+  | (_, items) :: rest => { s with open_ := (r, items) :: rest }
+  | [] => s
+
+def ev (e : Event) : M Unit := do logEntry (.event (← get).metaTime e)
+def tick : M Unit := modify fun s => { s with metaTime := s.metaTime + 1 }
+def versionOf (s : State) (n : Sym) : Nat := (alookup s.versions n).getD 0
+def nodeId (s : State) (n : Sym) : NodeId := ⟨some n, versionOf s n⟩
+
+def showBody (env : Env) (body : Exp) : String := (Value.thunk env body).show
+def bodyOf (s : State) (n : Sym) : String :=
+  match alookup s.nodes n with
+  | some (.thunk t) => showBody t.env t.body
+  | _ => ""
+
+def edgeRecord (s : State) (x : Edge) : HEdge :=
+  let action : HAction := match x.action with
+    | .get v => .get v.show
+    | .force none => .forceBegin (bodyOf s x.target)
+    | .force (some v) => .force (bodyOf s x.target) v.show
+    | .put (Alloc.cell v) => .put v.show
+    | .put (Alloc.thunk env body _) => .put (showBody env body)
+  ⟨⟨x.source, x.sourceMeta⟩, ⟨some x.target, x.targetMeta⟩, action, x.metaTimes, x.signaled⟩
+
+def logEdge (id : Nat) : M Unit := do
+  let s ← get
+  match alookup s.edges id with
+  | some x => logEntry (.edge s.metaTime id (edgeRecord s x))
+  | none => pure ()
+
+def logNode (n : Sym) (ver : Nat) : M Unit := do
+  let s ← get
+  let node : Option HNode := match (alookup s.nodes n : Option Node) with
+    | some (.cell v) => some (.nonThunk v.show)
+    | some (.thunk t) => some (.thunk (showBody t.env t.body) t.trace t.space (t.result.map fun (m, r) => (m, r.show)))
+    | none => none
+  match node with
+  | some h => logEntry (.node s.metaTime ⟨some n, ver⟩ h)
+  | none => pure ()
+
+/-! ## The graph -/
+
+def resolve (s : State) (n : Sym) : Sym := match s.space with | none => n | some sp => .call sp n
+
+/-- Every live edge that reads `t`, in id order. -/
+def readers (s : State) (t : Sym) : List Nat := (s.edges.filter fun p => p.2.target == t).map (·.1)
+
+/-- An edge out of the live graph: a RemoveEdge event. -/
+def removeEdge (id : Nat) : M Unit := do
+  let s ← get
+  if s.edges.any (·.1 == id) then
+    set { s with edges := s.edges.filter (·.1 != id) }
+    ev (.removeEdge id)
+
+/-- A new edge from the running thunk (or the top level) to `target`, logged as made. -/
+def newEdge (target : Sym) (targetMeta : Nat) (action : Action) : M Nat := do
+  let s ← get
+  let id := s.nextEdge
+  let (source, sourceMeta) := match s.stack with | f :: _ => (some f.node, f.version) | [] => (none, 0)
+  let stack := match s.stack with | f :: rest => { f with ftrace := id :: f.ftrace } :: rest | [] => []
+  let edge : Edge := ⟨source, sourceMeta, target, targetMeta, action, (s.metaTime, s.metaTime), false⟩
+  set { s with stack, nextEdge := id + 1, edges := s.edges ++ [(id, edge)] }
+  logEdge id
+  pure id
+
+def allocOf : Node → Alloc
+  | .cell v => .cell v
+  | .thunk t => .thunk t.env t.body t.space
+
+def allocSame : Alloc → Node → Bool
+  | .cell x, .cell y => x == y
+  | .thunk env body sp, .thunk t => sp == t.space && env == t.env && body == t.body
+  | _, _ => false
+
+def sameNode : Node → Node → Bool
+  | .cell a, .cell b => a == b
+  | .thunk a, .thunk b => a.space == b.space && a.env == b.env && a.body == b.body
+  | _, _ => false
+
+def edgeSignaled (s : State) (id : Nat) : Bool := match alookup s.edges id with | some x => x.signaled | none => false
+def anySignaled (s : State) (trace : List Nat) : Bool := trace.any (edgeSignaled s)
+
+/-- Whether the thunk under `n` has a signaled edge in its trace. -/
+def thunkDirty (s : State) (n : Sym) : Bool :=
+  match alookup s.nodes n with
+  | some (.thunk t) => anySignaled s t.trace
+  | _ => false
+
+/-- An edge's status set, with an EdgeSignaled or EdgeAligned event and the edge as it now stands. -/
+def setSignaled (id : Nat) (b : Bool) : M Unit := do
+  let s ← get
+  match alookup s.edges id with
+  | some x =>
+    set { s with edges := aset s.edges id { x with signaled := b } }
+    ev (if b then .edgeSignaled id else .edgeAligned id)
+    logEdge id
+  | none => pure ()
+
+/-! ## Signaling
+
+From the node a put changed, mark each reader edge that is not already marked and whose recorded action is misaligned
+with the new contents, then go on through each marked edge's source. A get is misaligned only when the value it saw
+differs from the new one; a force always is; an allocation by a thunk when what it allocated is not what the name holds
+now. Past the first hop only forces are followed. The work list is a stack. -/
+
+def signalReaders (forcesOnly : Bool) (fresh : Option Value) (now : Option Node) :
+    List Nat → List (Sym × Bool) → M (List (Sym × Bool))
+  | [], work => pure work
+  | id :: ids, work => do
+    let s ← get
+    match alookup s.edges id with
+    | some edge =>
+      let misaligned := !edge.signaled && match edge.action with
+        | .get seen => !forcesOnly && (match fresh with | none => true | some n => !(seen == n))
+        | .force _ => true
+        | .put a => !forcesOnly && edge.source.isSome && (match now with | some n => !allocSame a n | none => false)
+      if misaligned then
+        setSignaled id true
+        let work := match edge.source with | some src => (src, true) :: work | none => work
+        signalReaders forcesOnly fresh now ids work
+      else signalReaders forcesOnly fresh now ids work
+    | none => signalReaders forcesOnly fresh now ids work
+
+def signalLoop (fresh : Option Value) (now : Option Node) : Nat → List (Sym × Bool) → M Unit
+  | _, [] => pure ()
+  | 0, _ => throw "signal: out of fuel"
+  | n + 1, (t, forcesOnly) :: rest => do
+    let work ← signalReaders forcesOnly fresh now (readers (← get) t) rest
+    signalLoop fresh now n work
+
+/-- Nothing unless the node has a reader that could be marked (a get, a force, or a thunk's allocation). -/
+def signal (target : Sym) (fresh : Option Value) (from_ : NodeId) : M Unit := do
+  let s ← get
+  let observed := (readers s target).any fun id =>
+    match alookup s.edges id with
+    | some { action := .put _, source, .. } => source.isSome
+    | some _ => true
+    | none => false
+  if observed then withRule (.signal target) do
+    ev (.signalingBegin from_)
+    -- each pop past the first follows an edge this walk marked, so the edges' count bounds the pops
+    signalLoop fresh (alookup s.nodes target) (s.edges.length + 2) [(target, false)]
+    ev (.signalingEnd from_)
+
+/-- Nominal Adapton's double use of one name, asked at the put: a thunk whose body is still running (that version of
+it) holds an allocation edge to this name recording something else. -/
+def checkDoubleUse (id : Sym) (node : Node) : M Unit := do
+  let s ← get
+  if s.stack.isEmpty then return
+  for eid in readers s id do
+    match alookup s.edges eid with
+    | some { action := .put a, source := some src, sourceMeta, .. } =>
+      if !allocSame a node && s.stack.any (fun f => f.node == src && f.version == sourceMeta) then
+        throw s!"double use of `{id.print}`: `{src.print}`, still running, allocated something else under it (edge {eid})"
+    | _ => pure ()
+
+/-- Put `node` under `id`: the meta-time ticks; if the same is there already (a matched put), only an allocation edge;
+else a new version, its AddNode event and allocation edge, and its readers signaled. A poke is the same with no
+allocation edge, and a PokeNode event for its version. -/
+def putNode (poke : Bool) (id : Sym) (node : Node) : M Unit := do
+  let s ← get
+  let (existed, same) := match alookup s.nodes id with
+    | none => (false, false)
+    | some old => (true, sameNode old node)
+  let rule : Rule := match poke, same with
+    | false, false => .putNew id
+    | false, true => .putMatch id
+    | true, false => .pokeNew id
+    | true, true => .pokeMatch id
+  withRule rule do
+    tick
+    if existed && !same then checkDoubleUse id node
+    if same then
+      if !poke then
+        let eid ← newEdge id (versionOf s id) (.put (allocOf node))
+        ev (.addEdge eid)
+    else
+      modify fun s => { s with nodes := aset s.nodes id node, versions := aset s.versions id s.metaTime }
+      let m := (← get).metaTime
+      logNode id m
+      let nid : NodeId := ⟨some id, m⟩
+      if poke then ev (.pokeNode nid)
+      else
+        ev (.addNode nid)
+        let eid ← newEdge id m (.put (allocOf node))
+        ev (.addEdge eid)
+      if existed then signal id (match node with | .cell v => some v | .thunk _ => none) nid
+
+/-! ## The evaluator -/
+
+def toSym : Value → M Sym
+  | .sym s => pure s
+  | .nat n => pure (.nat n)
+  | v => throw s!"not a name: {v.show}"
+
+/-- A pointer, or a name taken as one (Fumola's `A.pointer`). -/
+def toPtr : Value → M Sym
+  | .ptr p => pure p
+  | .sym s => pure s
+  | .nat n => pure (.nat n)
+  | v => throw s!"not a pointer: {v.show}"
+
+def primOp : Prim → Value → Value → M Value
+  | .add, .nat a, .nat b => pure (.nat (a + b))
+  | .sub, .nat a, .nat b => pure (.nat (a - b))
+  | .lt, .nat a, .nat b => pure (.bool (a < b))
+  | .le, .nat a, .nat b => pure (.bool (a ≤ b))
+  | .eq, a, b => pure (.bool (a == b))
+  | op, a, b => throw s!"{repr op} of {a.show} and {b.show}"
+
+/-- What a thunk made in `env` captures: the bindings its body names. -/
+def capture (env : Env) (body : Exp) : Env := body.mentions.filterMap fun x => (alookup env x).map (x, ·)
+
+/-- An expression's rule (an `if`'s is `ifTrue` until its condition says otherwise). -/
+def expRule : Exp → ExpRule
+  | .var _ => .var | .nat _ => .nat | .bool _ => .bool | .unit => .unit | .sym _ => .sym | .symCall _ _ => .symCall
+  | .lett _ _ _ => .lett | .ite _ _ _ => .ifTrue | .prim _ _ _ => .prim | .put _ _ => .put | .get _ => .get
+  | .force _ => .force | .thunk _ => .thunk | .poke _ _ => .poke | .within _ _ => .within
+
+def thunkNode (id : Sym) : M ThunkNode := do
+  match alookup (← get).nodes id with
+  | some (.thunk t) => pure t
+  | some (.cell _) => throw s!"force of `{id.print}`, a cell; get it"
+  | none => throw s!"force of `{id.print}`, which no thunk is named"
+
+mutual
+def eval : Nat → Env → Exp → M Value
+  | 0, _, _ => throw "out of fuel"
+  | f + 1, env, e =>
+    withRule (.exp (expRule e)) <|
+    match e with
+    | .var x => match alookup env x with
+      | some v => pure v
+      | none => throw s!"unbound variable {x}"
+    | .nat n => pure (.nat n)
+    | .bool b => pure (.bool b)
+    | .unit => pure .unit
+    | .sym s => pure (.sym s)
+    | .symCall a b => do
+      let sa ← toSym (← eval f env a)
+      let sb ← toSym (← eval f env b)
+      pure (.sym (.call sa sb))
+    | .lett x e₁ e₂ => do
+      let v ← eval f env e₁
+      eval f ((x, v) :: env) e₂
+    | .ite c t el => do
+      match ← eval f env c with
+      | .bool true => eval f env t
+      | .bool false => do setRule (.exp .ifFalse); eval f env el
+      | v => throw s!"if of {v.show}"
+    | .prim op a b => do
+      let va ← eval f env a
+      let vb ← eval f env b
+      primOp op va vb
+    | .put n e => do
+      let name ← toSym (← eval f env n)
+      let v ← eval f env e
+      let s ← get
+      let id := resolve s name
+      match v with
+      | .thunk tenv body => putNode false id (.thunk ⟨tenv, body, s.space, none, []⟩)
+      | v => putNode false id (.cell v)
+      pure (.ptr id)
+    | .get p => do
+      let id ← toPtr (← eval f env p)
+      tick
+      let s ← get
+      match alookup s.nodes id with
+      | some (.cell v) =>
+        let eid ← newEdge id s.metaTime (.get v)
+        ev (.addEdge eid)
+        pure v
+      | some (.thunk _) => throw s!"get of `{id.print}`, a thunk; force it"
+      | none => throw s!"get of `{id.print}`, which no cell is named"
+    | .force p => do
+      let id ← toPtr (← eval f env p)
+      forceNamed f none id
+    | .thunk b => pure (.thunk (capture env b) b)
+    | .poke p e => do
+      let id ← toPtr (← eval f env p)
+      let v ← eval f env e
+      putNode true id (.cell v)
+      pure .unit
+    | .within sp e => do
+      let sym ← toSym (← eval f env sp)
+      let saved := (← get).space
+      modify fun s => { s with space := some (match saved with | none => sym | some outer => .call outer sym) }
+      let r ← eval f env e
+      modify fun s => { s with space := saved }
+      pure r
+
+/-- Force the thunk named `id`: by a new edge from the running thunk (or the top level), or, for a repair checking one
+of its edges, by that edge (`repairing`). A cached result whose trace holds no signaled edge is the answer; one whose
+trace does is repaired first; no result, the thunk is evaluated. -/
+def forceNamed : Nat → Option Nat → Sym → M Value
+  | 0, _, _ => throw "out of fuel"
+  | f + 1, repairing, id => do
+    tick
+    let t ← thunkNode id
+    let m := (← get).metaTime
+    let dirty := thunkDirty (← get) id
+    let rule : Rule := match t.result with
+      | some _ => if dirty then .forceRepair id else .forceHit id
+      | none => .forceMiss id
+    withRule rule <|
+    match t.result with
+    | some (rm, r) => do
+      -- (the edge of a force that finds a result is made with no AddEdge event, as Fumola's)
+      let eid ← match repairing with
+        | some x => pure x
+        | none => newEdge id m (.force (some r))
+      ev (.forceBegin eid (some rm))
+      if !thunkDirty (← get) id then
+        ev (.forceEnd eid)
+        pure r
+      else
+        let nid := nodeId (← get) id
+        ev (.repairBegin nid)
+        repair f id nid eid t.trace
+    | none => do
+      let eid ← match repairing with
+        | some x => pure x
+        | none => do
+          let x ← newEdge id m (.force none)
+          ev (.addEdge x)
+          pure x
+      ev (.forceBegin eid none)
+      evaluate f id eid
+
+/-- Algorithm 1's repair: walk the trace (again, while a walk leaves an edge signaled); all aligned, the cached result
+stands; one not, the old trace leaves the graph and a new version is evaluated on the same demand edge. -/
+def repair : Nat → Sym → NodeId → Nat → List Nat → M Value
+  | 0, _, _, _, _ => throw "out of fuel"
+  | f + 1, id, nid, demand, trace => withRule (.repairAligned id) do
+    if ← repairLoop f trace then
+      ev (.repairEnd nid .aligned)
+      ev (.forceEnd demand)
+      match (← thunkNode id).result with
+      | some (_, r) => pure r
+      | none => throw "a repaired thunk's result"
+    else
+      setRule (.repairReevaluated id)
+      for eid in trace do removeEdge eid
+      tick
+      modify fun s =>
+        let nodes := match alookup s.nodes id with
+          | some (.thunk t) => aset s.nodes id (.thunk { t with trace := [], result := none })
+          | _ => s.nodes
+        { s with nodes, versions := aset s.versions id s.metaTime }
+      let m := (← get).metaTime
+      logNode id m
+      ev (.addNode ⟨some id, m⟩)
+      ev (.repairEnd nid .reevaluated)
+      evaluate f id demand
+
+def repairLoop : Nat → List Nat → M Bool
+  | 0, _ => throw "out of fuel"
+  | f + 1, trace => do
+    if !(← walk f trace) then return false
+    if anySignaled (← get) trace then repairLoop f trace else pure true
+
+/-- Each signaled edge checked in order: a get or an allocation against what the name holds now; a force by forcing
+its target on the edge's behalf and comparing results, the target all clean. One that holds is aligned again. -/
+def walk : Nat → List Nat → M Bool
+  | 0, _ => throw "out of fuel"
+  | _ + 1, [] => pure true
+  | f + 1, eid :: rest => do
+    let s ← get
+    match alookup s.edges eid with
+    | none => pure false
+    | some edge =>
+      if !edge.signaled then walk f rest
+      else
+        let holds ← match edge.action with
+          | .put a => pure (match alookup s.nodes edge.target with | some n => allocSame a n | none => false)
+          | .get seen => pure (match alookup s.nodes edge.target with | some (.cell now) => now == seen | _ => false)
+          | .force (some seen) =>
+            match alookup s.nodes edge.target with
+            | some (.thunk _) => do
+              let v ← forceNamed f (some eid) edge.target
+              pure (v == seen && !thunkDirty (← get) edge.target)
+            | _ => pure false
+          | .force none => pure false
+        if holds then
+          setSignaled eid false
+          walk f rest
+        else pure false
+
+/-- Run a thunk's body: its edges are its trace; at the end the meta-time ticks, the result is cached, and the demand
+edge completed (aligned, unless the trace ends with a signaled edge: then signaled). -/
+def evaluate : Nat → Sym → Nat → M Value
+  | 0, _, _ => throw "out of fuel"
+  | f + 1, id, demand => withRule (.evaluate id) do
+    let t ← thunkNode id
+    if (← get).stack.any (·.node == id) then throw s!"`{id.print}` forces itself"
+    for eid in t.trace do removeEdge eid
+    let s ← get
+    let frame : Frame := ⟨id, versionOf s id, s.metaTime, [], s.space⟩
+    set { s with stack := frame :: s.stack, space := t.space }
+    let v ← eval f t.env t.body
+    tick
+    let s ← get
+    let m := s.metaTime
+    match s.stack with
+    | [] => throw "the stack"
+    | fr :: rest =>
+      let trace := fr.ftrace.reverse
+      let nodes := match alookup s.nodes id with
+        | some (.thunk t') => aset s.nodes id (.thunk { t' with result := some (m, v), trace })
+        | _ => s.nodes
+      set { s with stack := rest, space := fr.savedSpace, nodes }
+      logNode id fr.version
+      ev (.forceEnd demand)
+      modify fun s => match alookup s.edges demand with
+        | some x =>
+          let x' : Edge := { x with action := .force (some v), metaTimes := (fr.metaBegin, m), signaled := false }
+          { s with edges := aset s.edges demand x' }
+        | none => s
+      if anySignaled (← get) trace then setSignaled demand true
+      ev (.updateEdge demand)
+      logEdge demand
+      pure v
+end
+
+/-- Run a program from the empty graph. -/
+def run (fuel : Nat) (e : Exp) : Except String (Value × State) := (eval fuel [] e).run {}
+
+/-- A program's history, or its error. -/
+def historyOf (e : Exp) (fuel : Nat := 100000) : Except String History := (run fuel e).map (·.2.history)
+
+def eventsOf (e : Exp) (fuel : Nat := 100000) : Option (List (Nat × Event)) :=
+  match historyOf e fuel with
+  | .ok h => some h.events
+  | .error _ => none
+
+end Adapton

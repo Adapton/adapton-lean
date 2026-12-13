@@ -1,0 +1,138 @@
+/-
+Derivations as data: a derivation tree of the graphical semantics, and the history read off it.
+
+A derivation is a rule instance: which rule, and its body -- the history entries the rule's own step logs, in order,
+interleaved with the derivations of its premises (the sub-evaluations and engine steps it depends on), in the order
+they happen. The history of a run is then a function of its derivation alone (`Deriv.history`): its entries, read in
+order. The evaluator (Engine.lean) builds the derivation as it runs and keeps no other log, so every history it
+reports is, by construction, the history of a derivation.
+
+What a derivation does not yet carry is the judgment at each node (states before and after) and a validity predicate
+checking each rule instance against them; that is the next step toward proving theorems about derivations themselves
+rather than about particular runs (see PLAN.md).
+-/
+import AdaptonLean.History
+
+namespace Adapton
+
+/-- The rules for the expression forms. -/
+inductive ExpRule where
+  | var | nat | bool | unit | sym | symCall | lett | ifTrue | ifFalse | prim | put | get | force | thunk | poke | within
+  deriving Repr, BEq, DecidableEq, Inhabited
+
+/-- The rules: an expression form's, or the engine's (each naming the node it acts on). -/
+inductive Rule where
+  /-- the whole run -/
+  | top
+  | exp (r : ExpRule)
+  /-- a put that makes a new version (and its allocation edge) -/
+  | putNew (n : Sym)
+  /-- a put of what the name already holds: an allocation edge only -/
+  | putMatch (n : Sym)
+  /-- a poke that makes a new version -/
+  | pokeNew (n : Sym)
+  /-- a poke of what the cell already holds: nothing -/
+  | pokeMatch (n : Sym)
+  /-- signaling from a node a put or poke changed -/
+  | signal (n : Sym)
+  /-- a force answered by a clean cached result -/
+  | forceHit (n : Sym)
+  /-- a force of a cached result with a signaled trace: repair -/
+  | forceRepair (n : Sym)
+  /-- a force with no cached result: evaluation -/
+  | forceMiss (n : Sym)
+  /-- a repair whose edges all realigned -/
+  | repairAligned (n : Sym)
+  /-- a repair that found an edge misaligned, and re-evaluated -/
+  | repairReevaluated (n : Sym)
+  /-- a thunk's body run -/
+  | evaluate (n : Sym)
+  deriving Repr, BEq, DecidableEq, Inhabited
+
+/-- A history entry: an event, a node as it stood, or an edge as it stood, each at its meta-time. -/
+inductive Entry where
+  | event (m : Nat) (e : Event)
+  | node (m : Nat) (id : NodeId) (n : HNode)
+  | edge (m : Nat) (id : Nat) (e : HEdge)
+  deriving Repr, BEq, DecidableEq, Inhabited
+
+mutual
+inductive Deriv where
+  | node (rule : Rule) (body : List Item)
+  deriving Repr, Inhabited
+
+inductive Item where
+  | log (e : Entry)
+  | sub (d : Deriv)
+  deriving Repr, Inhabited
+end
+
+mutual
+/-- A derivation's entries, in order. -/
+def Deriv.entries : Deriv → List Entry
+  | .node _ body => Item.entries body
+
+def Item.entries : List Item → List Entry
+  | [] => []
+  | .log e :: rest => e :: Item.entries rest
+  | .sub d :: rest => d.entries ++ Item.entries rest
+end
+
+mutual
+/-- The rule instances in a derivation, in order (pre-order). -/
+def Deriv.rules : Deriv → List Rule
+  | .node r body => r :: Item.rules body
+
+def Item.rules : List Item → List Rule
+  | [] => []
+  | .log _ :: rest => Item.rules rest
+  | .sub d :: rest => d.rules ++ Item.rules rest
+end
+
+def historyOfEntries (es : List Entry) : History :=
+  ⟨es.filterMap (fun | .event m e => some (m, e) | _ => none),
+   es.filterMap (fun | .node m id n => some (m, id, n) | _ => none),
+   es.filterMap (fun | .edge m id e => some (m, id, e) | _ => none)⟩
+
+/-- The history a derivation records. -/
+def Deriv.history (d : Deriv) : History := historyOfEntries d.entries
+
+end Adapton
+
+namespace Adapton
+
+def Rule.print : Rule → String
+  | .top => "Top"
+  | .exp r => "E-" ++ (match r with
+    | .var => "var" | .nat => "nat" | .bool => "bool" | .unit => "unit" | .sym => "sym" | .symCall => "symCall"
+    | .lett => "let" | .ifTrue => "ifTrue" | .ifFalse => "ifFalse" | .prim => "prim" | .put => "put" | .get => "get"
+    | .force => "force" | .thunk => "thunk" | .poke => "poke" | .within => "within")
+  | .putNew n => "Put-new " ++ n.print
+  | .putMatch n => "Put-match " ++ n.print
+  | .pokeNew n => "Poke-new " ++ n.print
+  | .pokeMatch n => "Poke-match " ++ n.print
+  | .signal n => "Signal " ++ n.print
+  | .forceHit n => "Force-hit " ++ n.print
+  | .forceRepair n => "Force-repair " ++ n.print
+  | .forceMiss n => "Force-miss " ++ n.print
+  | .repairAligned n => "Repair-aligned " ++ n.print
+  | .repairReevaluated n => "Repair-reevaluated " ++ n.print
+  | .evaluate n => "Evaluate " ++ n.print
+
+def Event.print : Event → String
+  | e => String.mk ((Event.json (0, e)).toList.drop 16 |>.dropLast)
+
+mutual
+/-- A derivation as an indented outline: each rule instance, then its body (events only; node and edge records are
+left out), one level in. -/
+def Deriv.outline (indent : String) : Deriv → List String
+  | .node r body => (indent ++ r.print) :: Item.outline (indent ++ "  ") body
+
+def Item.outline (indent : String) : List Item → List String
+  | [] => []
+  | .log (.event m e) :: rest => (indent ++ "· " ++ toString m ++ " " ++ e.print) :: Item.outline indent rest
+  | .log _ :: rest => Item.outline indent rest
+  | .sub d :: rest => Deriv.outline indent d ++ Item.outline indent rest
+end
+
+end Adapton
