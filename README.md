@@ -87,7 +87,7 @@ lake exe adapton-lean mergesort mergesort 300 3 3 10 190,162,203,... history.jso
 
 Its history agrees with `standard/mergesort.json` item for item: 21,536 events, 2,772 nodes and 10,957 edges, with all
 21 outputs right. Its derivation has 4.1 million rule instances, most of them expression rules (1.6 million `E-var`).
-`examples/mergesort/derivation-engine.txt` is the graphical part: the 7,479 put, poke, signal, force, repair and
+`examples/mergesort/derivation-engine.txt` is the graphical part: the 6,479 put, poke, signal, force, repair and
 evaluate instances with their events, nested up to 36 deep, and the expression rules between them flattened.
 
 For four smaller programs (Fumola's pinned tests), the histories also agree with adapton-ml's item for item, edge
