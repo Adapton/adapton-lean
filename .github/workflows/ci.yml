@@ -1,5 +1,6 @@
-# Builds the library, which checks every theorem (Fumola's pinned histories among them), then runs the executable and
-# checks that its history is JSON. Agreement with the other implementations is adapton-consensus's job, not this one's.
+# Two jobs. build: the library, which checks every theorem (Fumola's pinned histories and the projections among them),
+# the executable's tests (the hash trie, the loop, the typecheck experiment's outputs), and its histories as JSON.
+# consensus: adapton-consensus's experiments run by this executable, their histories checked against the standard.
 name: CI
 on:
   push:
@@ -23,3 +24,45 @@ jobs:
           lake exe adapton-lean mergesort mergesort 300 3 3 10 190,162,203,106,50,175,24,12,86,209,45,131,174,183,142,68,259,6,296,245 history.json > out.txt
           python3 -m json.tool history.json > /dev/null
           test "$(grep -c '^OUT ' out.txt)" = 21
+      - name: The tests of the hash trie, the loop and the typecheck experiment
+        run: |
+          ulimit -s unlimited
+          lake exe adapton-lean test
+
+  # ---- consensus: this implementation against the agreed history (Adapton/adapton-consensus, WORKFLOW.md). The standard
+  # is kept in adapton-consensus (standard/); this job runs that repository's experiments with this pull request's
+  # executable and fails if the history differs from the standard, up to how values and thunk bodies print, or if an
+  # output is wrong.
+  # - Situation 1, this implementation drifts: the job fails, naming the first differing item; make it agree again.
+  # - Situation 2, a new semantics: the proposal's branch on adapton-consensus goes in this repository's `consensus-ref`
+  #   file (normally `main`), and this job checks against the proposed standard.
+  consensus:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: self
+      - name: The standard to check against (consensus-ref)
+        id: ref
+        run: echo "ref=$(head -1 self/consensus-ref 2>/dev/null || echo main)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: Adapton/adapton-consensus
+          ref: ${{ steps.ref.outputs.ref }}
+          path: consensus
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: self
+          test: false
+      - name: Against the standard
+        run: |
+          ulimit -s unlimited
+          python3 consensus/tools/run.py --standard --out out --lean self/.lake/build/bin/adapton-lean
+      - name: The report
+        if: always()
+        run: cat out/report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: consensus
+          path: out

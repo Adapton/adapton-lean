@@ -24,6 +24,7 @@ adapton-ml. A Lean version can do the same and also prove things about them.
   ids from 1001). It also writes Fumola's `IntoJSON` shape, character for character as adapton-ml writes it.
 - `AdaptonLean/Symbol.lean`: a symbol's level, SipHash-1-3 over its printed form, as the other implementations compute
   it.
+- `AdaptonLean/HashTrie.lean`, `AdaptonLean/Loop.lean`, `AdaptonLean/Typecheck.lean`: the second experiment (below).
 - `AdaptonLean/Tests.lean`: Fumola's pinned histories as theorems, checked by the kernel (`decide +kernel`, with no
   compiled-code axiom). They come from `crates/fumola/tests/test_adapton_graphical.rs` and the poke tests adapton-rs
   and adapton-ml share.
@@ -89,6 +90,35 @@ Its history agrees with `standard/mergesort.json` item for item: 21,536 events, 
 21 outputs right. Its derivation has 4.1 million rule instances, most of them expression rules (1.6 million `E-var`).
 `examples/mergesort/derivation-engine.txt` is the graphical part: the 6,479 put, poke, signal, force, repair and
 evaluate instances with their events, nested up to 36 deep, and the expression rules between them flattened.
+
+## The second experiment: type checking (proposed)
+
+adapton-consensus's `typecheck` experiment (proposed in Adapton/adapton-consensus#2, WORKFLOW.md's situation 2) keeps
+the statics of a toy program of top-level definitions up to date across edits to one definition at a time. It needs
+three things the merge sort does not, each ported from adapton-ml (Adapton/adapton-ml#3) effect for effect:
+
+- **Projected gets** (and forces), in the calculus and the engine: `getAt p proj` is `E[get p]` for the projection
+  `proj`, a value: a path of steps (`0` the first of a pair, `1` the second, `(2, k)` the value under the key `k` in a
+  list of pairs, `(3, [p, q])` several at once). The edge records the projection and the part it saw; signaling
+  re-applies the projection to the new value and marks the edge only if that part changed, and a repair compares the
+  projected parts. A history writes an edge's projection only when it has one. The functions stay total: projections
+  recurse on fuel (`Value.project`), and the empty path, every other edge's, is answered at once, so the kernel still
+  evaluates the theorems.
+- **A hash trie** (`AdaptonLean/HashTrie.lean`): nodes are cells named by version and path, each keeping its subtree's
+  size first; the empty map is built whole to a fixed depth; lookups are projected gets.
+- **A loop** (`AdaptonLean/Loop.lean`): a level tree of thunks over the steps, chunked at whole level K, each step
+  putting its value in a destination cell.
+
+`AdaptonLean/Typecheck.lean` is the experiment, as adapton-consensus's OCaml driver runs it:
+
+```
+lake exe adapton-lean typecheck history typecheck small 8 0 0:same,0:new,0:orig,4:new,4:orig,7:same,7:new history.json
+```
+
+Its history agrees with the proposed `standard/typecheck.json` item for item (2,439 events, 290 nodes, 1,582 edges),
+and with adapton-ml's, statuses included, with all 8 outputs right. `lake exe adapton-lean test` runs the tests of the
+trie, the loop and the experiment's outputs (ported from adapton-ml's); they hash symbols, so they run compiled rather
+than as theorems.
 
 For four smaller programs (Fumola's pinned tests), the histories also agree with adapton-ml's item for item, edge
 statuses included.

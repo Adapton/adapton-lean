@@ -5,3 +5,7 @@ import AdaptonLean.Engine
 import AdaptonLean.Tests
 import AdaptonLean.Stress
 import AdaptonLean.MergeSort
+import AdaptonLean.HashTrie
+import AdaptonLean.Loop
+import AdaptonLean.Typecheck
+import AdaptonLean.LibTests

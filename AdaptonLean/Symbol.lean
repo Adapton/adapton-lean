@@ -54,4 +54,25 @@ def geometricPack (h : UInt64) : Nat :=
 
 def Sym.level (s : Sym) : Nat := geometricPack (sipHash13 s.print)
 
+/-- The hash as adapton-ml keeps it: OCaml's 63-bit int (`Int64.to_int`, the top bit dropped), signed. -/
+def Sym.h63 (s : Sym) : Int :=
+  let h : Nat := (sipHash13 s.print).toNat % (2 ^ 63)
+  if h ≥ 2 ^ 62 then (h : Int) - (2 ^ 63 : Int) else (h : Int)
+
+private def Sym.kindRank : Sym → Nat
+  | .nat _ => 0 | .text _ => 1 | .call _ _ => 2 | .tag _ _ => 3
+
+/-- adapton-ml's `Symbol.compare`: by hash, then by structure (an order for a hash trie's leaves). -/
+def Sym.mlCompare : Sym → Sym → Ordering
+  | a, b =>
+    match compare a.h63 b.h63 with
+    | .eq => match a, b with
+      | .nat x, .nat y => compare x y
+      | .text x, .text y => compare x y
+      | .call f x, .call g y | .tag f x, .tag g y => match Sym.mlCompare f g with
+        | .eq => Sym.mlCompare x y
+        | c => c
+      | a, b => compare a.kindRank b.kindRank
+    | c => c
+
 end Adapton

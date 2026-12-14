@@ -28,10 +28,10 @@ inductive Alloc where
 
 /-- What an edge records about its target. -/
 inductive Action where
-  /-- a cell read, with the value seen -/
-  | get (seen : Value)
-  /-- a thunk forced, with the result seen (`none` while the force is under way) -/
-  | force (seen : Option Value)
+  /-- a cell read, with the value seen, projected by `proj` (`[]`: all of it) -/
+  | get (seen : Value) (proj : Value)
+  /-- a thunk forced, with the result seen, projected (`none` while the force is under way) -/
+  | force (seen : Option Value) (proj : Value)
   /-- an allocation: a put under this name, with what it put -/
   | put (a : Alloc)
   deriving Repr, BEq
@@ -212,10 +212,11 @@ def bodyOf (s : State σ) (n : Sym) : String :=
   | _ => ""
 
 def edgeRecord (s : State σ) (x : Edge) : HEdge :=
+  let projText (p : Value) : Option String := match p with | .nil => none | p => some p.projText
   let action : HAction := match x.action with
-    | .get v => .get v.show
-    | .force none => .forceBegin (bodyOf s x.target)
-    | .force (some v) => .force (bodyOf s x.target) v.show
+    | .get v p => .get v.show (projText p)
+    | .force none p => .forceBegin (bodyOf s x.target) (projText p)
+    | .force (some v) p => .force (bodyOf s x.target) v.show (projText p)
     | .put (Alloc.cell v) => .put v.show
     | .put (Alloc.thunk env body _) => .put (showBody env body)
   ⟨⟨x.source, x.sourceMeta⟩, ⟨some x.target, x.targetMeta⟩, action, x.metaTimes, x.signaled⟩
@@ -298,7 +299,8 @@ def setSignaled (id : Nat) (b : Bool) : M σ Unit := do
 
 From the node a put changed, mark each reader edge that is not already marked and whose recorded action is misaligned
 with the new contents, then go on through each marked edge's source. A get is misaligned only when the value it saw
-differs from the new one; a force always is; an allocation by a thunk when what it allocated is not what the name holds
+differs from the new one (a projected get: the projection re-applied to the new one, and no part counts as changed); a
+force always is; an allocation by a thunk when what it allocated is not what the name holds
 now. Past the first hop only forces are followed. The work list is a stack. -/
 
 def signalReaders (forcesOnly : Bool) (fresh : Option Value) (now : Option Node) :
@@ -309,8 +311,8 @@ def signalReaders (forcesOnly : Bool) (fresh : Option Value) (now : Option Node)
     match getEdge s.g id with
     | some edge =>
       let misaligned := !edge.signaled && match edge.action with
-        | .get seen => !forcesOnly && (match fresh with | none => true | some n => !(seen == n))
-        | .force _ => true
+        | .get seen p => !forcesOnly && (match fresh.bind (Value.part p) with | none => true | some n => !(seen == n))
+        | .force _ _ => true
         | .put a => !forcesOnly && edge.source.isSome && (match now with | some n => !allocSame a n | none => false)
       if misaligned then
         setSignaled id true
@@ -407,6 +409,9 @@ def primOp : Prim → Value → Value → M σ Value
   | .mul, .nat a, .nat b => pure (.nat (a * b))
   | .div, .nat a, .nat b => pure (.nat (a / b))
   | .mod, .nat a, .nat b => pure (.nat (a % b))
+  | .symLt, a, b => do pure (.bool ((← toSym a).mlCompare (← toSym b) == .lt))
+  | .textCat, a, b => do pure (.sym (.text ((← toSym a).print ++ (← toSym b).print)))
+  | .hashBit, a, .nat i => do pure (.nat ((sipHash13 (← toSym a).print >>> i.toUInt64) &&& 1).toNat)
   | op, a, b => throw s!"{repr op} of {a.show} and {b.show}"
 
 /-- What a thunk made in `env` captures: the bindings its body names. -/
@@ -420,12 +425,29 @@ def expRule : Exp → ExpRule
   | .app _ _ => .app | .fix _ _ _ => .fix | .pair _ _ => .pair | .fst _ => .fst | .snd _ => .snd | .nil => .nil
   | .cons _ _ => .cons | .caseList _ _ _ _ _ => .caseNil | .none => .none | .some _ => .some
   | .caseOpt _ _ _ _ => .caseNone | .symTag _ _ => .symTag | .symLevel _ => .symLevel | .peek _ _ => .peek | .symOf _ => .symOf
+  | .getAt _ _ => .getAt | .forceAt _ _ => .forceAt | .pointer _ => .pointer
 
 def thunkNode (id : Sym) : M σ ThunkNode := do
   match getNode (← get).g id with
   | some (.thunk t) => pure t
   | some (.cell _) => throw s!"force of `{id.print}`, a cell; get it"
   | none => throw s!"force of `{id.print}`, which no thunk is named"
+
+/-- `E[get id]` for the projection `proj` (`[]`: all of it): the meta-time ticks, and the edge records the projection
+and the part it saw, so that signaling and repair compare that part alone (adapton-ml's `get_at`). -/
+def getPart (id : Sym) (proj : Value) : M σ Value := do
+  tick
+  let s ← get
+  match getNode s.g id with
+  | some (.cell v) =>
+    match Value.part proj v with
+    | some part =>
+      let eid ← newEdge id s.metaTime (.get part proj)
+      ev (.addEdge eid)
+      pure part
+    | none => throw s!"get of `{id.print}`: no part {proj.projText}"
+  | some (.thunk _) => throw s!"get of `{id.print}`, a thunk; force it"
+  | none => throw s!"get of `{id.print}`, which no cell is named"
 
 mutual
 def eval : Nat → Env → Exp → M σ Value
@@ -470,18 +492,21 @@ def eval : Nat → Env → Exp → M σ Value
       pure (.ptr id)
     | .get p => do
       let id ← toPtr (← eval f env p)
-      tick
-      let s ← get
-      match getNode s.g id with
-      | some (.cell v) =>
-        let eid ← newEdge id s.metaTime (.get v)
-        ev (.addEdge eid)
-        pure v
-      | some (.thunk _) => throw s!"get of `{id.print}`, a thunk; force it"
-      | none => throw s!"get of `{id.print}`, which no cell is named"
+      getPart id .nil
+    | .getAt p proj => do
+      let id ← toPtr (← eval f env p)
+      getPart id (← eval f env proj)
     | .force p => do
       let id ← toPtr (← eval f env p)
-      forceNamed f none id
+      forceNamed f none .nil id
+    | .forceAt p proj => do
+      let id ← toPtr (← eval f env p)
+      let pr ← eval f env proj
+      let v ← forceNamed f none pr id
+      match Value.part pr v with
+      | some x => pure x
+      | none => throw s!"force of `{id.print}`: no part {pr.projText}"
+    | .pointer e => do pure (.ptr (← toSym (← eval f env e)))
     | .thunk b => pure (.thunk (capture env b) b)
     | .poke p e => do
       let id ← toPtr (← eval f env p)
@@ -549,9 +574,9 @@ def eval : Nat → Env → Exp → M σ Value
 /-- Force the thunk named `id`: by a new edge from the running thunk (or the top level), or, for a repair checking one
 of its edges, by that edge (`repairing`). A cached result whose trace holds no signaled edge is the answer; one whose
 trace does is repaired first; no result, the thunk is evaluated. -/
-def forceNamed : Nat → Option Nat → Sym → M σ Value
-  | 0, _, _ => throw "out of fuel"
-  | f + 1, repairing, id => do
+def forceNamed : Nat → Option Nat → Value → Sym → M σ Value
+  | 0, _, _, _ => throw "out of fuel"
+  | f + 1, repairing, proj, id => do
     tick
     let t ← thunkNode id
     let m := (← get).metaTime
@@ -565,7 +590,7 @@ def forceNamed : Nat → Option Nat → Sym → M σ Value
       -- (the edge of a force that finds a result is made with no AddEdge event, as Fumola's)
       let eid ← match repairing with
         | some x => pure x
-        | none => newEdge id m (.force (some r))
+        | none => newEdge id m (.force (some (Value.part proj r |>.getD r)) proj)
       ev (.forceBegin eid (some rm))
       if !thunkDirty (← get) id then
         ev (.forceEnd eid)
@@ -578,7 +603,7 @@ def forceNamed : Nat → Option Nat → Sym → M σ Value
       let eid ← match repairing with
         | some x => pure x
         | none => do
-          let x ← newEdge id m (.force none)
+          let x ← newEdge id m (.force none proj)
           ev (.addEdge x)
           pure x
       ev (.forceBegin eid none)
@@ -630,14 +655,16 @@ def walk : Nat → List Nat → M σ Bool
       else
         let holds ← match edge.action with
           | .put a => pure (match getNode s.g edge.target with | some n => allocSame a n | none => false)
-          | .get seen => pure (match getNode s.g edge.target with | some (.cell now) => now == seen | _ => false)
-          | .force (some seen) =>
+          | .get seen p => pure (match getNode s.g edge.target with
+            | some (.cell now) => (match Value.part p now with | some x => x == seen | none => false)
+            | _ => false)
+          | .force (some seen) p =>
             match getNode s.g edge.target with
             | some (.thunk _) => do
-              let v ← forceNamed f (some eid) edge.target
-              pure (v == seen && !thunkDirty (← get) edge.target)
+              let v ← forceNamed f (some eid) p edge.target
+              pure ((match Value.part p v with | some x => x == seen | none => false) && !thunkDirty (← get) edge.target)
             | _ => pure false
-          | .force none => pure false
+          | .force none _ => pure false
         if holds then
           setSignaled eid false
           walk f rest
@@ -670,7 +697,10 @@ def evaluate : Nat → Sym → Nat → M σ Value
       ev (.forceEnd demand)
       modify fun s => match getEdge s.g demand with
         | some x =>
-          let x' : Edge := { x with action := .force (some v), metaTimes := (fr.metaBegin, m), signaled := false }
+          let action := match x.action with
+            | .force _ p => .force (some (Value.part p v |>.getD v)) p
+            | a => a
+          let x' : Edge := { x with action, metaTimes := (fr.metaBegin, m), signaled := false }
           { s with g := setEdge s.g demand x' }
         | none => s
       if anySignaled (← get) trace then setSignaled demand true
