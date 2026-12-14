@@ -20,6 +20,7 @@ inductive ExpRule where
   | var | nat | bool | unit | sym | symCall | lett | ifTrue | ifFalse | prim | put | get | force | thunk | poke | within
   | lam | app | fix | pair | fst | snd | nil | cons | caseNil | caseCons
   | none | some | caseNone | caseSome | symTag | symLevel | peek | symOf
+  | getAt | forceAt | pointer
   deriving Repr, BEq, DecidableEq, Inhabited
 
 /-- The rules: an expression form's, or the engine's (each naming the node it acts on). -/
@@ -117,7 +118,7 @@ def Rule.print : Rule → String
     | .fix => "fix" | .pair => "pair" | .fst => "fst" | .snd => "snd" | .nil => "nil" | .cons => "cons"
     | .caseNil => "caseNil" | .caseCons => "caseCons" | .none => "none" | .some => "some" | .caseNone => "caseNone"
     | .caseSome => "caseSome" | .symTag => "symTag" | .symLevel => "symLevel" | .peek => "peek"
-    | .symOf => "symOf")
+    | .symOf => "symOf" | .getAt => "getAt" | .forceAt => "forceAt" | .pointer => "pointer")
   | .putNew n => "Put-new " ++ n.print
   | .putMatch n => "Put-match " ++ n.print
   | .pokeNew n => "Poke-new " ++ n.print

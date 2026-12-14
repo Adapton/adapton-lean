@@ -51,14 +51,14 @@ inductive HNode where
   deriving Repr, BEq, DecidableEq, Inhabited
 
 inductive HAction where
-  /-- a force under way: the thunk, as text -/
-  | forceBegin (thunk : String)
-  /-- a completed force: the thunk and the result seen -/
-  | force (thunk value : String)
+  /-- a force under way: the thunk, as text, and its projection, if any -/
+  | forceBegin (thunk : String) (proj : Option String)
+  /-- a completed force: the thunk, the result seen, and the projection, if any -/
+  | force (thunk value : String) (proj : Option String)
   /-- an allocation: what was put -/
   | put (value : String)
-  /-- a read: the value seen -/
-  | get (value : String)
+  /-- a read: the value seen, and the projection, if any -/
+  | get (value : String) (proj : Option String)
   deriving Repr, BEq, DecidableEq, Inhabited
 
 structure HEdge where
@@ -126,11 +126,16 @@ def HNode.json : HNode → String
     ", \"space\": " ++ jsonString (spaceText s) ++ ", \"result\": " ++
     (match result with | none => "null" | some (m, v) => "[" ++ jsonString (toString m) ++ ", " ++ jsonString v ++ "]") ++ "}"
 
+/-- A projected edge's projection (none: nothing written, so a history without projections is as before). -/
+private def projJson : Option String → String
+  | none => ""
+  | some p => ", \"projection\": " ++ jsonString p
+
 def HAction.json : HAction → String
-  | .force t v => "{ \"type\": \"force\" , \"thunk\": " ++ jsonString t ++ ", \"value\": " ++ jsonString v ++ "}"
-  | .forceBegin t => "{ \"type\": \"forceBegin\" , \"thunk\": " ++ jsonString t ++ "}"
+  | .force t v p => "{ \"type\": \"force\" , \"thunk\": " ++ jsonString t ++ ", \"value\": " ++ jsonString v ++ projJson p ++ "}"
+  | .forceBegin t p => "{ \"type\": \"forceBegin\" , \"thunk\": " ++ jsonString t ++ projJson p ++ "}"
   | .put v => "{ \"type\": \"put\" , \"value\": " ++ jsonString v ++ "}"
-  | .get v => "{ \"type\": \"get\" , \"value\": " ++ jsonString v ++ "}"
+  | .get v p => "{ \"type\": \"get\" , \"value\": " ++ jsonString v ++ projJson p ++ "}"
 
 /-- An edge, with the status (which Fumola's `fromEdge` leaves out) last. -/
 def HEdge.json (e : HEdge) : String :=

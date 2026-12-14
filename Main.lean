@@ -79,9 +79,41 @@ partial def mergesortTo (args : List String) : IO UInt32 := do
       pure 0
   | _ => IO.eprintln "usage: adapton-lean mergesort NAME N K STICKY_ABOVE SEED p,q,... history.json"; pure 2
 
+/-- adapton-consensus's `typecheck` experiment: `typecheck [history] NAME SHAPE N K i:kind,... history.json`, as its OCaml
+driver (drivers/ocaml/typecheck.ml) takes it. Prints one line per force of the program's statics and writes the
+history. -/
+def typecheckTo (args : List String) : IO UInt32 := do
+  match args with
+  | "history" :: rest => typecheckTo rest
+  | [_name, shape, size, k, edits, out] =>
+    let parsed := (edits.splitOn ",").filterMap fun p => match p.splitOn ":" with
+      | [i, kind] => i.toNat?.bind fun i => (Typecheck.editExp i kind).map (2 * i, ·)
+      | _ => none
+    if parsed.length != ((edits.splitOn ",").filter (· != "")).length then
+      IO.eprintln s!"typecheck: bad edits {edits}"; return 2
+    let t0 ← IO.monoMsNow
+    match runWith TreeGraph 1000000000 (Typecheck.prog (shape == "large") size.toNat! k.toNat! parsed) with
+    | .error msg => IO.eprintln s!"error: {msg}"; pure 1
+    | .ok (v, s) =>
+      IO.eprintln s!"tree storage: run_ms={(← IO.monoMsNow) - t0}"
+      for o in outList v do
+        IO.println ("OUT [" ++ ", ".intercalate (o.map toString) ++ "]")
+      IO.FS.writeFile out s.history.json
+      pure 0
+  | _ => IO.eprintln "usage: adapton-lean typecheck [history] NAME SHAPE N K i:kind,... history.json"; pure 2
+
 def main (args : List String) : IO UInt32 := do
   match args with
   | "mergesort" :: rest => mergesortTo rest
+  | "typecheck" :: rest => typecheckTo rest
+  | ["test"] =>
+    let mut failed := 0
+    for (name, r) in LibTests.all do
+      match r with
+      | .ok true => IO.println s!"ok    {name}"
+      | .ok false => IO.println s!"FAIL  {name}"; failed := failed + 1
+      | .error msg => IO.println s!"FAIL  {name}: {msg}"; failed := failed + 1
+    if failed > 0 then IO.println s!"{failed} failed"; pure 1 else pure 0
   | ["stress", n, edits, mode] =>
     if mode.startsWith "list" then stress ListGraph n.toNat! edits.toNat! mode else stress TreeGraph n.toNat! edits.toNat! mode
   | [cmd, name] =>

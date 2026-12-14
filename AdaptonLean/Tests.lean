@@ -69,3 +69,79 @@ def sumDoublesProg : Exp :=
 theorem sum_doubles : ((run 400 sumDoublesProg).toOption.map (·.1 == .nat 12)) = some true := by decide +kernel
 
 end Adapton.Tests
+
+/-! ## Projections (adapton-ml's test/test_adapton.ml, "projections: an edge that depends on part of a value") -/
+
+namespace Adapton.Tests
+open Exp
+
+private def txt (s : String) : Exp := sym (.text s)
+private def path : List Exp → Exp
+  | [] => nil
+  | s :: rest => cons s (path rest)
+/-- how many re-evaluations a run's history holds -/
+def reevaluations (h : History) : Nat := (h.events.filter fun e => match e.2 with
+  | .repairEnd _ .reevaluated => true
+  | _ => false).length
+
+/-- A thunk reads the first of a pair by a projected get: a change to the second signals nothing, and a change to the
+first re-runs it. -/
+def projGetProg : Exp :=
+  lett "c" (put (txt "p") (pair (nat 1) (nat 2))) <|
+  lett "t" (put (txt "px") (thunk (prim .mul (nat 10) (getAt (var "c") (path [nat 0]))))) <|
+  lett "a" (force (var "t")) <|
+  lett "_" (put (txt "p") (pair (nat 1) (nat 99))) <|
+  lett "b" (force (var "t")) <|
+  lett "_" (put (txt "p") (pair (nat 3) (nat 99))) <|
+  pair (var "a") (pair (var "b") (force (var "t")))
+
+theorem proj_get :
+    ((run 400 projGetProg).toOption.map fun (v, s) =>
+      (v == .pair (.nat 10) (.pair (.nat 10) (.nat 30)), reevaluations s.history)) = some (true, 1) := by
+  decide +kernel
+
+/-- A projected force: a repair stops where the part is unchanged (the pair re-runs, the first of it does not). -/
+def projForceProg : Exp :=
+  lett "c" (put (txt "c") (pair (nat 1) (nat 2))) <|
+  lett "p" (put (txt "pair") (thunk (get (var "c")))) <|
+  lett "f" (put (txt "fst") (thunk (forceAt (var "p") (path [nat 0])))) <|
+  lett "a" (force (var "f")) <|
+  lett "_" (put (txt "c") (pair (nat 1) (nat 5))) <|
+  pair (var "a") (force (var "f"))
+
+theorem proj_force :
+    ((run 400 projForceProg).toOption.map fun (v, s) =>
+      (v == .pair (.nat 1) (.nat 1), reevaluations s.history)) = some (true, 1) := by
+  decide +kernel
+
+/-- By key and several at once: changes beside the parts read re-run nothing; a key gone re-runs its lookup. -/
+def projKeyPickProg : Exp :=
+  let kv (k : String) (x : Nat) := pair (txt k) (nat x)
+  lett "l" (put (txt "l") (cons (kv "a" 1) (cons (kv "b" 2) nil))) <|
+  lett "tl" (put (txt "lookup") (thunk (getAt (var "l") (path [pair (nat 2) (txt "b")])))) <|
+  lett "n" (put (txt "n") (pair (nat 1) (pair (pair (nat 2) (nat 3)) (nat 4)))) <|
+  lett "tn" (put (txt "both") (thunk (getAt (var "n") (path [pair (nat 3) (cons (path [nat 0]) (cons (path [nat 1, nat 0, nat 0]) nil))])))) <|
+  lett "a" (pair (force (var "tl")) (force (var "tn"))) <|
+  lett "_" (put (txt "l") (cons (kv "a" 7) (cons (kv "b" 2) nil))) <|
+  lett "_" (put (txt "n") (pair (nat 1) (pair (pair (nat 2) (nat 9)) (nat 8)))) <|
+  lett "b" (pair (force (var "tl")) (force (var "tn"))) <|
+  lett "_" (put (txt "l") (cons (kv "a" 7) nil)) <|
+  tup3 (var "a") (var "b") (force (var "tl"))
+where tup3 a b c := pair a (pair b c)
+
+theorem proj_key_pick :
+    ((run 600 projKeyPickProg).toOption.map fun (v, s) =>
+      let first := Value.pair (.some (.nat 2)) (.cons (.nat 1) (.cons (.nat 2) .nil))
+      (v == .pair first (.pair first .none), reevaluations s.history)) = some (true, 1) := by
+  decide +kernel
+
+/-- A projected edge records its projection; an edge without one records none. -/
+theorem proj_history :
+    ((run 400 projGetProg).toOption.map fun (_, s) =>
+      (s.history.edges.any (fun e => match e.2.2.action with | .get _ (Option.some ".0") => true | _ => false),
+       s.history.edges.all (fun e => match e.2.2.action with
+         | .force _ _ p | .forceBegin _ p => p == Option.none
+         | _ => true))) = some (true, true) := by
+  decide +kernel
+
+end Adapton.Tests
