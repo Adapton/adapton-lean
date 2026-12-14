@@ -82,10 +82,11 @@ partial def mergesortTo (args : List String) : IO UInt32 := do
 /-- adapton-consensus's `typecheck` experiment: `typecheck [history] NAME SHAPE N K i:kind,... history.json`, as its OCaml
 driver (drivers/ocaml/typecheck.ml) takes it. Prints one line per force of the program's statics and writes the
 history. -/
-def typecheckTo (args : List String) : IO UInt32 := do
+partial def typecheckTo (args : List String) : IO UInt32 := do
   match args with
   | "history" :: rest => typecheckTo rest
-  | [_name, shape, size, k, edits, out] =>
+  | [name, shape, size, k, edits, out] => typecheckTo [name, shape, size, k, edits, out, ""]
+  | [_name, shape, size, k, edits, out, derivOut] =>
     let parsed := (edits.splitOn ",").filterMap fun p => match p.splitOn ":" with
       | [i, kind] => i.toNat?.bind fun i => (Typecheck.editExp i kind).map (2 * i, ·)
       | _ => none
@@ -99,8 +100,15 @@ def typecheckTo (args : List String) : IO UInt32 := do
       for o in outList v do
         IO.println ("OUT [" ++ ", ".intercalate (o.map toString) ++ "]")
       IO.FS.writeFile out s.history.json
+      if derivOut != "" then
+        let d := s.deriv
+        IO.FS.writeFile derivOut ("\n".intercalate (d.engineOutlineOnto 0 []) ++ "\n")
+        let names := d.rules.map fun r => (r.print.splitOn " ").head!
+        let counts := names.foldl (fun (m : Std.TreeMap String Nat compare) r => m.insert r ((m.getD r 0) + 1)) {}
+        IO.eprintln s!"derivation: {names.length} rule instances, {d.entries.length} entries"
+        for (r, c) in counts.toList do IO.eprintln s!"  {r} {c}"
       pure 0
-  | _ => IO.eprintln "usage: adapton-lean typecheck [history] NAME SHAPE N K i:kind,... history.json"; pure 2
+  | _ => IO.eprintln "usage: adapton-lean typecheck [history] NAME SHAPE N K i:kind,... history.json [derivation.txt]"; pure 2
 
 def main (args : List String) : IO UInt32 := do
   match args with
