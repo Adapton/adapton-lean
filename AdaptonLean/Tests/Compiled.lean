@@ -1,14 +1,20 @@
 /-
 Tests of the hash trie, the loop and the typecheck experiment (adapton-ml's test/test_adapton.ml, "hash tries" and
 "loops as level trees", ported). Their programs hash symbols, which the kernel does not evaluate quickly, so they run
-as compiled code: `adapton-lean test` (CI runs it), not as theorems.
+as compiled code: `adapton-lean test` (CI runs it), not as theorems (those are Tests/Kernel.lean).
+
+Each test is a function of `()`, so that it runs when `adapton-lean test` calls it, not when the executable starts.
+`all` lists them.
 -/
-import AdaptonLean.Typecheck
+import AdaptonLean.Experiments.Typecheck
 
-namespace Adapton.LibTests
-open Exp Adapton.MergeSort Adapton.HashTrie
+-- (no closed-term extraction: it would run the tests when the executable starts)
+set_option compiler.extract_closed false
 
-def withLib (body : Exp) : Exp := lets (listFns ++ HashTrie.fns ++ Loop.fns) body
+namespace Adapton.Tests.Compiled
+open Exp Adapton.Notation Adapton.HashTrie
+
+def withLib (body : Exp) : Exp := lets (Lists.fns ++ HashTrie.fns ++ Loop.fns) body
 
 def key (i : Nat) : Exp := txt s!"k{i}"
 def keySym (i : Nat) : Sym := .text s!"k{i}"
@@ -35,7 +41,7 @@ def lehmer (s : Nat) : Nat := (s * 48271 % 4294967296) % 2147483647
 
 /-- A hash trie agrees with an association list over versions of adds and removes: every key found, the size, and
 the bindings, at each checkpoint. -/
-def trieAgrees : Except String Bool := do
+def trieAgrees (_ : Unit) : Except String Bool := do
   let univ := 40
   -- (the ops: version, key, value or removal; and the reference after each)
   let init : List (Nat × Nat × Option Nat) × Nat × List (List (Nat × Nat)) := ([], 7, [])
@@ -77,7 +83,7 @@ def trieAgrees : Except String Bool := do
   pure ok
 
 /-- A trie's shape is its keys': the same keys added in either order give the same bindings, in the same order. -/
-def trieShape : Except String Bool := do
+def trieShape (_ : Unit) : Except String Bool := do
   let build (tag : String) (ks : List Nat) : Exp :=
     ks.foldl (fun m k => ap (v "trieAdd") [m, symCall (txt tag) (key k), key k, n k]) (ap (v "trieEmpty") [txt tag, n 5])
   let ks := List.range 100
@@ -87,10 +93,10 @@ def trieShape : Except String Bool := do
   | _ => pure false
 
 /-- The depth: at most two keys a leaf, more than one. -/
-def trieDepth : Bool := let d := depthFor 1000; 1000 ≤ 2 * 2 ^ d && 1000 > 2 ^ d
+def trieDepth (_ : Unit) : Bool := let d := depthFor 1000; 1000 ≤ 2 * 2 ^ d && 1000 > 2 ^ d
 
 /-- A remove keeps the path: the key is gone, the size one less, the other keys found. -/
-def trieRemove : Except String Bool := do
+def trieRemove (_ : Unit) : Except String Bool := do
   let prog := withLib <| lets
     [ ("m", (List.range 40).foldl (fun m i => ap (v "trieAdd") [m, symCall (txt "v") (key i), key i, n i]) (ap (v "trieEmpty") [txt "m", n 6])),
       ("m2", ap (v "trieRemove") [v "m", txt "r", key 7]) ]
@@ -99,7 +105,7 @@ def trieRemove : Except String Bool := do
   pure (res == .pair Value.none (.pair (Value.some (.nat 8)) (.pair (.nat 40) (.nat 39))))
 
 /-- The size's readers are signaled only when it changes: a value changed does not re-run them, a key added does. -/
-def trieSizeReaders : Except String Bool := do
+def trieSizeReaders (_ : Unit) : Except String Bool := do
   let sizeOf := fn ["m"] (ap (v "trieSize") [v "m"])
   let prog := withLib <| lets
     [ ("sizeOf", sizeOf),
@@ -116,7 +122,7 @@ def trieSizeReaders : Except String Bool := do
 
 /-- Changing one value re-runs that key's lookup alone: a chain of versions, one key each, each key looked up in the
 last; one value changed, and one lookup re-runs. -/
-def trieOneLookup : Except String Bool := do
+def trieOneLookup (_ : Unit) : Except String Bool := do
   let cnt := 60
   let build (changed : Option Nat) : Exp :=
     (List.range cnt).foldl (fun m i => ap (v "trieAdd") [m, symCall (txt "v") (key i), key i, n (if changed == Option.some i then i + 1000 else i)])
@@ -151,7 +157,7 @@ def addStep : Exp := fn ["before", "s", "x"] (add (get (v "before")) (v "x"))
 def parityStep : Exp := fn ["before", "s", "x"] (prim .mod (add (get (v "before")) (v "x")) (n 2))
 
 /-- A loop: running sums, one step changed, repaired along its paths: every step after it re-runs, none before. -/
-def loopSums : Except String Bool := do
+def loopSums (_ : Unit) : Except String Bool := do
   let cnt := 400
   let (res, s) ← loopRun "sums" 0 cnt 300 0 addStep
   let steps := evaluations s (isTagOf "sums" "step")
@@ -160,7 +166,7 @@ def loopSums : Except String Bool := do
     && steps == cnt + (cnt - 300) && nodes - cnt < 80)
 
 /-- A chunked loop (k = 3): the same sums, about one chunk per 8 steps, the edited chunk re-run whole. -/
-def loopChunked : Except String Bool := do
+def loopChunked (_ : Unit) : Except String Bool := do
   let cnt := 400
   let (res, s) ← loopRun "chunky" 3 cnt 300 0 addStep
   match res with
@@ -171,7 +177,7 @@ def loopChunked : Except String Bool := do
   | _ => pure false
 
 /-- A step whose value is unchanged stops the repair: only that step re-runs. -/
-def loopParity : Except String Bool := do
+def loopParity (_ : Unit) : Except String Bool := do
   let cnt := 400
   let (res, s) ← loopRun "parity" 0 cnt 200 202 parityStep
   match res with
@@ -180,7 +186,7 @@ def loopParity : Except String Bool := do
 
 /-- The typecheck experiment's outputs are the statics from scratch of the program as edited so far, in both shapes,
 chunked and not; and an edit re-checks at most a_i and b_i. -/
-def typecheckRight (large : Bool) (count k : Nat) : Except String Bool := do
+def typecheckRight (large : Bool) (count k : Nat) (_ : Unit) : Except String Bool := do
   let edits : List (Nat × String) := [(0, "same"), (0, "new"), (0, "orig"), (count / 2, "new"), (count / 2, "orig"), (count - 1, "same"), (count - 1, "new")]
   let parsed := edits.filterMap fun (i, kind) => (Typecheck.editExp i kind).map (2 * i, ·)
   let (res, s) ← runT (Typecheck.prog large count k parsed)
@@ -191,10 +197,11 @@ def typecheckRight (large : Bool) (count k : Nat) : Except String Bool := do
   let checks := evaluations s (fun nm => match nm with | .text t => t.startsWith "check-" | _ => false)
   pure (outs == wants && checks ≤ 2 * count + 2 * parsed.length)
 
-def all : List (String × Except String Bool) :=
+/-- Every test, with its name. -/
+def all : List (String × (Unit → Except String Bool)) :=
   [ ("a hash trie agrees with an association list over versions of adds and removes", trieAgrees),
     ("a hash trie's shape is its keys', whatever the order", trieShape),
-    ("a hash trie's depth: at most two keys a leaf", .ok trieDepth),
+    ("a hash trie's depth: at most two keys a leaf", fun u => .ok (trieDepth u)),
     ("a hash trie: a remove keeps the path", trieRemove),
     ("a hash trie's size: read in one get, its readers signaled only when it changes", trieSizeReaders),
     ("a hash trie: changing one value re-runs that key's lookup alone", trieOneLookup),
@@ -204,4 +211,4 @@ def all : List (String × Except String Bool) :=
     ("typecheck, small, K = 0: every output right", typecheckRight false 8 0),
     ("typecheck, large, K = 2: every output right", typecheckRight true 20 2) ]
 
-end Adapton.LibTests
+end Adapton.Tests.Compiled

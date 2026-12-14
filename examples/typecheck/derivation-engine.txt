@@ -1,0 +1,3060 @@
+Top
+  Put-new ctx(/111)
+    · 1 "type": "addNode", "nodeId": ["ctx(/111)","Now","1"]
+    · 1 "type": "addEdge", "edgeId": "1001"
+  Put-new ctx(/110)
+    · 2 "type": "addNode", "nodeId": ["ctx(/110)","Now","2"]
+    · 2 "type": "addEdge", "edgeId": "1002"
+  Put-new ctx(/11)
+    · 3 "type": "addNode", "nodeId": ["ctx(/11)","Now","3"]
+    · 3 "type": "addEdge", "edgeId": "1003"
+  Put-new ctx(/101)
+    · 4 "type": "addNode", "nodeId": ["ctx(/101)","Now","4"]
+    · 4 "type": "addEdge", "edgeId": "1004"
+  Put-new ctx(/100)
+    · 5 "type": "addNode", "nodeId": ["ctx(/100)","Now","5"]
+    · 5 "type": "addEdge", "edgeId": "1005"
+  Put-new ctx(/10)
+    · 6 "type": "addNode", "nodeId": ["ctx(/10)","Now","6"]
+    · 6 "type": "addEdge", "edgeId": "1006"
+  Put-new ctx(/1)
+    · 7 "type": "addNode", "nodeId": ["ctx(/1)","Now","7"]
+    · 7 "type": "addEdge", "edgeId": "1007"
+  Put-new ctx(/011)
+    · 8 "type": "addNode", "nodeId": ["ctx(/011)","Now","8"]
+    · 8 "type": "addEdge", "edgeId": "1008"
+  Put-new ctx(/010)
+    · 9 "type": "addNode", "nodeId": ["ctx(/010)","Now","9"]
+    · 9 "type": "addEdge", "edgeId": "1009"
+  Put-new ctx(/01)
+    · 10 "type": "addNode", "nodeId": ["ctx(/01)","Now","10"]
+    · 10 "type": "addEdge", "edgeId": "1010"
+  Put-new ctx(/001)
+    · 11 "type": "addNode", "nodeId": ["ctx(/001)","Now","11"]
+    · 11 "type": "addEdge", "edgeId": "1011"
+  Put-new ctx(/000)
+    · 12 "type": "addNode", "nodeId": ["ctx(/000)","Now","12"]
+    · 12 "type": "addEdge", "edgeId": "1012"
+  Put-new ctx(/00)
+    · 13 "type": "addNode", "nodeId": ["ctx(/00)","Now","13"]
+    · 13 "type": "addEdge", "edgeId": "1013"
+  Put-new ctx(/0)
+    · 14 "type": "addNode", "nodeId": ["ctx(/0)","Now","14"]
+    · 14 "type": "addEdge", "edgeId": "1014"
+  Put-new ctx(/)
+    · 15 "type": "addNode", "nodeId": ["ctx(/)","Now","15"]
+    · 15 "type": "addEdge", "edgeId": "1015"
+  Put-new defs(init)
+    · 16 "type": "addNode", "nodeId": ["defs(init)","Now","16"]
+    · 16 "type": "addEdge", "edgeId": "1016"
+  Put-new defs(def-a0-step)
+    · 17 "type": "addNode", "nodeId": ["defs(def-a0-step)","Now","17"]
+    · 17 "type": "addEdge", "edgeId": "1017"
+  Put-new defs(def-b0-step)
+    · 18 "type": "addNode", "nodeId": ["defs(def-b0-step)","Now","18"]
+    · 18 "type": "addEdge", "edgeId": "1018"
+  Put-new defs(def-a1-step)
+    · 19 "type": "addNode", "nodeId": ["defs(def-a1-step)","Now","19"]
+    · 19 "type": "addEdge", "edgeId": "1019"
+  Put-new defs(def-b1-step)
+    · 20 "type": "addNode", "nodeId": ["defs(def-b1-step)","Now","20"]
+    · 20 "type": "addEdge", "edgeId": "1020"
+  Put-new defs(def-a2-step)
+    · 21 "type": "addNode", "nodeId": ["defs(def-a2-step)","Now","21"]
+    · 21 "type": "addEdge", "edgeId": "1021"
+  Put-new defs(def-b2-step)
+    · 22 "type": "addNode", "nodeId": ["defs(def-b2-step)","Now","22"]
+    · 22 "type": "addEdge", "edgeId": "1022"
+  Put-new defs(def-a3-step)
+    · 23 "type": "addNode", "nodeId": ["defs(def-a3-step)","Now","23"]
+    · 23 "type": "addEdge", "edgeId": "1023"
+  Put-new defs(def-b3-step)
+    · 24 "type": "addNode", "nodeId": ["defs(def-b3-step)","Now","24"]
+    · 24 "type": "addEdge", "edgeId": "1024"
+  Put-new defs(def-a4-step)
+    · 25 "type": "addNode", "nodeId": ["defs(def-a4-step)","Now","25"]
+    · 25 "type": "addEdge", "edgeId": "1025"
+  Put-new defs(def-b4-step)
+    · 26 "type": "addNode", "nodeId": ["defs(def-b4-step)","Now","26"]
+    · 26 "type": "addEdge", "edgeId": "1026"
+  Put-new defs(def-a5-step)
+    · 27 "type": "addNode", "nodeId": ["defs(def-a5-step)","Now","27"]
+    · 27 "type": "addEdge", "edgeId": "1027"
+  Put-new defs(def-b5-step)
+    · 28 "type": "addNode", "nodeId": ["defs(def-b5-step)","Now","28"]
+    · 28 "type": "addEdge", "edgeId": "1028"
+  Put-new defs(def-a6-step)
+    · 29 "type": "addNode", "nodeId": ["defs(def-a6-step)","Now","29"]
+    · 29 "type": "addEdge", "edgeId": "1029"
+  Put-new defs(def-b6-step)
+    · 30 "type": "addNode", "nodeId": ["defs(def-b6-step)","Now","30"]
+    · 30 "type": "addEdge", "edgeId": "1030"
+  Put-new defs(def-a7-step)
+    · 31 "type": "addNode", "nodeId": ["defs(def-a7-step)","Now","31"]
+    · 31 "type": "addEdge", "edgeId": "1031"
+  Put-new defs(def-b7-step)
+    · 32 "type": "addNode", "nodeId": ["defs(def-b7-step)","Now","32"]
+    · 32 "type": "addEdge", "edgeId": "1032"
+  Put-new defs(def-b0-node)
+    · 33 "type": "addNode", "nodeId": ["defs(def-b0-node)","Now","33"]
+    · 33 "type": "addEdge", "edgeId": "1033"
+  Put-new defs(def-a1-node)
+    · 34 "type": "addNode", "nodeId": ["defs(def-a1-node)","Now","34"]
+    · 34 "type": "addEdge", "edgeId": "1034"
+  Put-new defs(def-b2-node)
+    · 35 "type": "addNode", "nodeId": ["defs(def-b2-node)","Now","35"]
+    · 35 "type": "addEdge", "edgeId": "1035"
+  Put-new defs(def-b3-node)
+    · 36 "type": "addNode", "nodeId": ["defs(def-b3-node)","Now","36"]
+    · 36 "type": "addEdge", "edgeId": "1036"
+  Put-new defs(def-a3-node)
+    · 37 "type": "addNode", "nodeId": ["defs(def-a3-node)","Now","37"]
+    · 37 "type": "addEdge", "edgeId": "1037"
+  Put-new defs(def-b4-node)
+    · 38 "type": "addNode", "nodeId": ["defs(def-b4-node)","Now","38"]
+    · 38 "type": "addEdge", "edgeId": "1038"
+  Put-new defs(def-a4-node)
+    · 39 "type": "addNode", "nodeId": ["defs(def-a4-node)","Now","39"]
+    · 39 "type": "addEdge", "edgeId": "1039"
+  Put-new defs(def-a2-node)
+    · 40 "type": "addNode", "nodeId": ["defs(def-a2-node)","Now","40"]
+    · 40 "type": "addEdge", "edgeId": "1040"
+  Put-new defs(def-b1-node)
+    · 41 "type": "addNode", "nodeId": ["defs(def-b1-node)","Now","41"]
+    · 41 "type": "addEdge", "edgeId": "1041"
+  Put-new defs(def-a0-node)
+    · 42 "type": "addNode", "nodeId": ["defs(def-a0-node)","Now","42"]
+    · 42 "type": "addEdge", "edgeId": "1042"
+  Put-new defs(def-b5-node)
+    · 43 "type": "addNode", "nodeId": ["defs(def-b5-node)","Now","43"]
+    · 43 "type": "addEdge", "edgeId": "1043"
+  Put-new defs(def-b6-node)
+    · 44 "type": "addNode", "nodeId": ["defs(def-b6-node)","Now","44"]
+    · 44 "type": "addEdge", "edgeId": "1044"
+  Put-new defs(def-a6-node)
+    · 45 "type": "addNode", "nodeId": ["defs(def-a6-node)","Now","45"]
+    · 45 "type": "addEdge", "edgeId": "1045"
+  Put-new defs(def-b7-node)
+    · 46 "type": "addNode", "nodeId": ["defs(def-b7-node)","Now","46"]
+    · 46 "type": "addEdge", "edgeId": "1046"
+  Put-new defs(def-a7-node)
+    · 47 "type": "addNode", "nodeId": ["defs(def-a7-node)","Now","47"]
+    · 47 "type": "addEdge", "edgeId": "1047"
+  Put-new defs(def-a5-node)
+    · 48 "type": "addNode", "nodeId": ["defs(def-a5-node)","Now","48"]
+    · 48 "type": "addEdge", "edgeId": "1048"
+  Force-miss defs(def-a5-node)
+    · 49 "type": "addEdge", "edgeId": "1049"
+    · 49 "type": "forceBegin", "edgeId": "1049", "cacheMiss": true
+    Evaluate defs(def-a5-node)
+      Force-miss defs(def-a0-node)
+        · 50 "type": "addEdge", "edgeId": "1050"
+        · 50 "type": "forceBegin", "edgeId": "1050", "cacheMiss": true
+        Evaluate defs(def-a0-node)
+          Force-miss defs(def-a0-step)
+            · 51 "type": "addEdge", "edgeId": "1051"
+            · 51 "type": "forceBegin", "edgeId": "1051", "cacheMiss": true
+            Evaluate defs(def-a0-step)
+              · 52 "type": "addEdge", "edgeId": "1052"
+              Put-new check-a0
+                · 53 "type": "addNode", "nodeId": ["check-a0","Now","53"]
+                · 53 "type": "addEdge", "edgeId": "1053"
+              Force-miss check-a0
+                · 54 "type": "addEdge", "edgeId": "1054"
+                · 54 "type": "forceBegin", "edgeId": "1054", "cacheMiss": true
+                Evaluate check-a0
+                  · 55 "type": "forceEnd", "edgeId": "1054"
+                  · 55 "type": "updateEdge", "edgeId": "1054"
+              Put-new errors(a0)
+                · 56 "type": "addNode", "nodeId": ["errors(a0)","Now","56"]
+                · 56 "type": "addEdge", "edgeId": "1055"
+              · 57 "type": "addEdge", "edgeId": "1056"
+              · 58 "type": "addEdge", "edgeId": "1057"
+              · 59 "type": "addEdge", "edgeId": "1058"
+              · 60 "type": "addEdge", "edgeId": "1059"
+              Put-new ctx-a0(/001)
+                · 61 "type": "addNode", "nodeId": ["ctx-a0(/001)","Now","61"]
+                · 61 "type": "addEdge", "edgeId": "1060"
+              Put-new ctx-a0(/00)
+                · 62 "type": "addNode", "nodeId": ["ctx-a0(/00)","Now","62"]
+                · 62 "type": "addEdge", "edgeId": "1061"
+              Put-new ctx-a0(/0)
+                · 63 "type": "addNode", "nodeId": ["ctx-a0(/0)","Now","63"]
+                · 63 "type": "addEdge", "edgeId": "1062"
+              Put-new ctx-a0(/)
+                · 64 "type": "addNode", "nodeId": ["ctx-a0(/)","Now","64"]
+                · 64 "type": "addEdge", "edgeId": "1063"
+              Put-new defs(def-a0-value)
+                · 65 "type": "addNode", "nodeId": ["defs(def-a0-value)","Now","65"]
+                · 65 "type": "addEdge", "edgeId": "1064"
+              · 66 "type": "forceEnd", "edgeId": "1051"
+              · 66 "type": "updateEdge", "edgeId": "1051"
+          Force-miss defs(def-b1-node)
+            · 67 "type": "addEdge", "edgeId": "1065"
+            · 67 "type": "forceBegin", "edgeId": "1065", "cacheMiss": true
+            Evaluate defs(def-b1-node)
+              Force-miss defs(def-a1-node)
+                · 68 "type": "addEdge", "edgeId": "1066"
+                · 68 "type": "forceBegin", "edgeId": "1066", "cacheMiss": true
+                Evaluate defs(def-a1-node)
+                  Force-miss defs(def-b0-node)
+                    · 69 "type": "addEdge", "edgeId": "1067"
+                    · 69 "type": "forceBegin", "edgeId": "1067", "cacheMiss": true
+                    Evaluate defs(def-b0-node)
+                      Force-miss defs(def-b0-step)
+                        · 70 "type": "addEdge", "edgeId": "1068"
+                        · 70 "type": "forceBegin", "edgeId": "1068", "cacheMiss": true
+                        Evaluate defs(def-b0-step)
+                          · 71 "type": "addEdge", "edgeId": "1069"
+                          Put-new check-b0
+                            · 72 "type": "addNode", "nodeId": ["check-b0","Now","72"]
+                            · 72 "type": "addEdge", "edgeId": "1070"
+                          Force-miss check-b0
+                            · 73 "type": "addEdge", "edgeId": "1071"
+                            · 73 "type": "forceBegin", "edgeId": "1071", "cacheMiss": true
+                            Evaluate check-b0
+                              · 74 "type": "addEdge", "edgeId": "1072"
+                              · 75 "type": "addEdge", "edgeId": "1073"
+                              · 76 "type": "addEdge", "edgeId": "1074"
+                              · 77 "type": "addEdge", "edgeId": "1075"
+                              · 78 "type": "forceEnd", "edgeId": "1071"
+                              · 78 "type": "updateEdge", "edgeId": "1071"
+                          Put-new errors(b0)
+                            · 79 "type": "addNode", "nodeId": ["errors(b0)","Now","79"]
+                            · 79 "type": "addEdge", "edgeId": "1076"
+                          · 80 "type": "addEdge", "edgeId": "1077"
+                          · 81 "type": "addEdge", "edgeId": "1078"
+                          · 82 "type": "addEdge", "edgeId": "1079"
+                          · 83 "type": "addEdge", "edgeId": "1080"
+                          Put-new ctx-b0(/100)
+                            · 84 "type": "addNode", "nodeId": ["ctx-b0(/100)","Now","84"]
+                            · 84 "type": "addEdge", "edgeId": "1081"
+                          Put-new ctx-b0(/10)
+                            · 85 "type": "addNode", "nodeId": ["ctx-b0(/10)","Now","85"]
+                            · 85 "type": "addEdge", "edgeId": "1082"
+                          Put-new ctx-b0(/1)
+                            · 86 "type": "addNode", "nodeId": ["ctx-b0(/1)","Now","86"]
+                            · 86 "type": "addEdge", "edgeId": "1083"
+                          Put-new ctx-b0(/)
+                            · 87 "type": "addNode", "nodeId": ["ctx-b0(/)","Now","87"]
+                            · 87 "type": "addEdge", "edgeId": "1084"
+                          Put-new defs(def-b0-value)
+                            · 88 "type": "addNode", "nodeId": ["defs(def-b0-value)","Now","88"]
+                            · 88 "type": "addEdge", "edgeId": "1085"
+                          · 89 "type": "forceEnd", "edgeId": "1068"
+                          · 89 "type": "updateEdge", "edgeId": "1068"
+                      · 90 "type": "forceEnd", "edgeId": "1067"
+                      · 90 "type": "updateEdge", "edgeId": "1067"
+                  Force-miss defs(def-a1-step)
+                    · 91 "type": "addEdge", "edgeId": "1086"
+                    · 91 "type": "forceBegin", "edgeId": "1086", "cacheMiss": true
+                    Evaluate defs(def-a1-step)
+                      · 92 "type": "addEdge", "edgeId": "1087"
+                      Put-new check-a1
+                        · 93 "type": "addNode", "nodeId": ["check-a1","Now","93"]
+                        · 93 "type": "addEdge", "edgeId": "1088"
+                      Force-miss check-a1
+                        · 94 "type": "addEdge", "edgeId": "1089"
+                        · 94 "type": "forceBegin", "edgeId": "1089", "cacheMiss": true
+                        Evaluate check-a1
+                          · 95 "type": "forceEnd", "edgeId": "1089"
+                          · 95 "type": "updateEdge", "edgeId": "1089"
+                      Put-new errors(a1)
+                        · 96 "type": "addNode", "nodeId": ["errors(a1)","Now","96"]
+                        · 96 "type": "addEdge", "edgeId": "1090"
+                      · 97 "type": "addEdge", "edgeId": "1091"
+                      · 98 "type": "addEdge", "edgeId": "1092"
+                      · 99 "type": "addEdge", "edgeId": "1093"
+                      · 100 "type": "addEdge", "edgeId": "1094"
+                      Put-new ctx-a1(/010)
+                        · 101 "type": "addNode", "nodeId": ["ctx-a1(/010)","Now","101"]
+                        · 101 "type": "addEdge", "edgeId": "1095"
+                      Put-new ctx-a1(/01)
+                        · 102 "type": "addNode", "nodeId": ["ctx-a1(/01)","Now","102"]
+                        · 102 "type": "addEdge", "edgeId": "1096"
+                      Put-new ctx-a1(/0)
+                        · 103 "type": "addNode", "nodeId": ["ctx-a1(/0)","Now","103"]
+                        · 103 "type": "addEdge", "edgeId": "1097"
+                      Put-new ctx-a1(/)
+                        · 104 "type": "addNode", "nodeId": ["ctx-a1(/)","Now","104"]
+                        · 104 "type": "addEdge", "edgeId": "1098"
+                      Put-new defs(def-a1-value)
+                        · 105 "type": "addNode", "nodeId": ["defs(def-a1-value)","Now","105"]
+                        · 105 "type": "addEdge", "edgeId": "1099"
+                      · 106 "type": "forceEnd", "edgeId": "1086"
+                      · 106 "type": "updateEdge", "edgeId": "1086"
+                  · 107 "type": "forceEnd", "edgeId": "1066"
+                  · 107 "type": "updateEdge", "edgeId": "1066"
+              Force-miss defs(def-b1-step)
+                · 108 "type": "addEdge", "edgeId": "1100"
+                · 108 "type": "forceBegin", "edgeId": "1100", "cacheMiss": true
+                Evaluate defs(def-b1-step)
+                  · 109 "type": "addEdge", "edgeId": "1101"
+                  Put-new check-b1
+                    · 110 "type": "addNode", "nodeId": ["check-b1","Now","110"]
+                    · 110 "type": "addEdge", "edgeId": "1102"
+                  Force-miss check-b1
+                    · 111 "type": "addEdge", "edgeId": "1103"
+                    · 111 "type": "forceBegin", "edgeId": "1103", "cacheMiss": true
+                    Evaluate check-b1
+                      · 112 "type": "addEdge", "edgeId": "1104"
+                      · 113 "type": "addEdge", "edgeId": "1105"
+                      · 114 "type": "addEdge", "edgeId": "1106"
+                      · 115 "type": "addEdge", "edgeId": "1107"
+                      · 116 "type": "addEdge", "edgeId": "1108"
+                      · 117 "type": "addEdge", "edgeId": "1109"
+                      · 118 "type": "addEdge", "edgeId": "1110"
+                      · 119 "type": "addEdge", "edgeId": "1111"
+                      · 120 "type": "forceEnd", "edgeId": "1103"
+                      · 120 "type": "updateEdge", "edgeId": "1103"
+                  Put-new errors(b1)
+                    · 121 "type": "addNode", "nodeId": ["errors(b1)","Now","121"]
+                    · 121 "type": "addEdge", "edgeId": "1112"
+                  · 122 "type": "addEdge", "edgeId": "1113"
+                  · 123 "type": "addEdge", "edgeId": "1114"
+                  · 124 "type": "addEdge", "edgeId": "1115"
+                  · 125 "type": "addEdge", "edgeId": "1116"
+                  Put-new ctx-b1(/011)
+                    · 126 "type": "addNode", "nodeId": ["ctx-b1(/011)","Now","126"]
+                    · 126 "type": "addEdge", "edgeId": "1117"
+                  Put-new ctx-b1(/01)
+                    · 127 "type": "addNode", "nodeId": ["ctx-b1(/01)","Now","127"]
+                    · 127 "type": "addEdge", "edgeId": "1118"
+                  Put-new ctx-b1(/0)
+                    · 128 "type": "addNode", "nodeId": ["ctx-b1(/0)","Now","128"]
+                    · 128 "type": "addEdge", "edgeId": "1119"
+                  Put-new ctx-b1(/)
+                    · 129 "type": "addNode", "nodeId": ["ctx-b1(/)","Now","129"]
+                    · 129 "type": "addEdge", "edgeId": "1120"
+                  Put-new defs(def-b1-value)
+                    · 130 "type": "addNode", "nodeId": ["defs(def-b1-value)","Now","130"]
+                    · 130 "type": "addEdge", "edgeId": "1121"
+                  · 131 "type": "forceEnd", "edgeId": "1100"
+                  · 131 "type": "updateEdge", "edgeId": "1100"
+              Force-miss defs(def-a2-node)
+                · 132 "type": "addEdge", "edgeId": "1122"
+                · 132 "type": "forceBegin", "edgeId": "1122", "cacheMiss": true
+                Evaluate defs(def-a2-node)
+                  Force-miss defs(def-a2-step)
+                    · 133 "type": "addEdge", "edgeId": "1123"
+                    · 133 "type": "forceBegin", "edgeId": "1123", "cacheMiss": true
+                    Evaluate defs(def-a2-step)
+                      · 134 "type": "addEdge", "edgeId": "1124"
+                      Put-new check-a2
+                        · 135 "type": "addNode", "nodeId": ["check-a2","Now","135"]
+                        · 135 "type": "addEdge", "edgeId": "1125"
+                      Force-miss check-a2
+                        · 136 "type": "addEdge", "edgeId": "1126"
+                        · 136 "type": "forceBegin", "edgeId": "1126", "cacheMiss": true
+                        Evaluate check-a2
+                          · 137 "type": "forceEnd", "edgeId": "1126"
+                          · 137 "type": "updateEdge", "edgeId": "1126"
+                      Put-new errors(a2)
+                        · 138 "type": "addNode", "nodeId": ["errors(a2)","Now","138"]
+                        · 138 "type": "addEdge", "edgeId": "1127"
+                      · 139 "type": "addEdge", "edgeId": "1128"
+                      · 140 "type": "addEdge", "edgeId": "1129"
+                      · 141 "type": "addEdge", "edgeId": "1130"
+                      · 142 "type": "addEdge", "edgeId": "1131"
+                      Put-new ctx-a2(/010)
+                        · 143 "type": "addNode", "nodeId": ["ctx-a2(/010)","Now","143"]
+                        · 143 "type": "addEdge", "edgeId": "1132"
+                      Put-new ctx-a2(/01)
+                        · 144 "type": "addNode", "nodeId": ["ctx-a2(/01)","Now","144"]
+                        · 144 "type": "addEdge", "edgeId": "1133"
+                      Put-new ctx-a2(/0)
+                        · 145 "type": "addNode", "nodeId": ["ctx-a2(/0)","Now","145"]
+                        · 145 "type": "addEdge", "edgeId": "1134"
+                      Put-new ctx-a2(/)
+                        · 146 "type": "addNode", "nodeId": ["ctx-a2(/)","Now","146"]
+                        · 146 "type": "addEdge", "edgeId": "1135"
+                      Put-new defs(def-a2-value)
+                        · 147 "type": "addNode", "nodeId": ["defs(def-a2-value)","Now","147"]
+                        · 147 "type": "addEdge", "edgeId": "1136"
+                      · 148 "type": "forceEnd", "edgeId": "1123"
+                      · 148 "type": "updateEdge", "edgeId": "1123"
+                  Force-miss defs(def-a4-node)
+                    · 149 "type": "addEdge", "edgeId": "1137"
+                    · 149 "type": "forceBegin", "edgeId": "1137", "cacheMiss": true
+                    Evaluate defs(def-a4-node)
+                      Force-miss defs(def-a3-node)
+                        · 150 "type": "addEdge", "edgeId": "1138"
+                        · 150 "type": "forceBegin", "edgeId": "1138", "cacheMiss": true
+                        Evaluate defs(def-a3-node)
+                          Force-miss defs(def-b2-node)
+                            · 151 "type": "addEdge", "edgeId": "1139"
+                            · 151 "type": "forceBegin", "edgeId": "1139", "cacheMiss": true
+                            Evaluate defs(def-b2-node)
+                              Force-miss defs(def-b2-step)
+                                · 152 "type": "addEdge", "edgeId": "1140"
+                                · 152 "type": "forceBegin", "edgeId": "1140", "cacheMiss": true
+                                Evaluate defs(def-b2-step)
+                                  · 153 "type": "addEdge", "edgeId": "1141"
+                                  Put-new check-b2
+                                    · 154 "type": "addNode", "nodeId": ["check-b2","Now","154"]
+                                    · 154 "type": "addEdge", "edgeId": "1142"
+                                  Force-miss check-b2
+                                    · 155 "type": "addEdge", "edgeId": "1143"
+                                    · 155 "type": "forceBegin", "edgeId": "1143", "cacheMiss": true
+                                    Evaluate check-b2
+                                      · 156 "type": "addEdge", "edgeId": "1144"
+                                      · 157 "type": "addEdge", "edgeId": "1145"
+                                      · 158 "type": "addEdge", "edgeId": "1146"
+                                      · 159 "type": "addEdge", "edgeId": "1147"
+                                      · 160 "type": "addEdge", "edgeId": "1148"
+                                      · 161 "type": "addEdge", "edgeId": "1149"
+                                      · 162 "type": "addEdge", "edgeId": "1150"
+                                      · 163 "type": "addEdge", "edgeId": "1151"
+                                      · 164 "type": "forceEnd", "edgeId": "1143"
+                                      · 164 "type": "updateEdge", "edgeId": "1143"
+                                  Put-new errors(b2)
+                                    · 165 "type": "addNode", "nodeId": ["errors(b2)","Now","165"]
+                                    · 165 "type": "addEdge", "edgeId": "1152"
+                                  · 166 "type": "addEdge", "edgeId": "1153"
+                                  · 167 "type": "addEdge", "edgeId": "1154"
+                                  · 168 "type": "addEdge", "edgeId": "1155"
+                                  · 169 "type": "addEdge", "edgeId": "1156"
+                                  Put-new ctx-b2(/001)
+                                    · 170 "type": "addNode", "nodeId": ["ctx-b2(/001)","Now","170"]
+                                    · 170 "type": "addEdge", "edgeId": "1157"
+                                  Put-new ctx-b2(/00)
+                                    · 171 "type": "addNode", "nodeId": ["ctx-b2(/00)","Now","171"]
+                                    · 171 "type": "addEdge", "edgeId": "1158"
+                                  Put-new ctx-b2(/0)
+                                    · 172 "type": "addNode", "nodeId": ["ctx-b2(/0)","Now","172"]
+                                    · 172 "type": "addEdge", "edgeId": "1159"
+                                  Put-new ctx-b2(/)
+                                    · 173 "type": "addNode", "nodeId": ["ctx-b2(/)","Now","173"]
+                                    · 173 "type": "addEdge", "edgeId": "1160"
+                                  Put-new defs(def-b2-value)
+                                    · 174 "type": "addNode", "nodeId": ["defs(def-b2-value)","Now","174"]
+                                    · 174 "type": "addEdge", "edgeId": "1161"
+                                  · 175 "type": "forceEnd", "edgeId": "1140"
+                                  · 175 "type": "updateEdge", "edgeId": "1140"
+                              · 176 "type": "forceEnd", "edgeId": "1139"
+                              · 176 "type": "updateEdge", "edgeId": "1139"
+                          Force-miss defs(def-a3-step)
+                            · 177 "type": "addEdge", "edgeId": "1162"
+                            · 177 "type": "forceBegin", "edgeId": "1162", "cacheMiss": true
+                            Evaluate defs(def-a3-step)
+                              · 178 "type": "addEdge", "edgeId": "1163"
+                              Put-new check-a3
+                                · 179 "type": "addNode", "nodeId": ["check-a3","Now","179"]
+                                · 179 "type": "addEdge", "edgeId": "1164"
+                              Force-miss check-a3
+                                · 180 "type": "addEdge", "edgeId": "1165"
+                                · 180 "type": "forceBegin", "edgeId": "1165", "cacheMiss": true
+                                Evaluate check-a3
+                                  · 181 "type": "forceEnd", "edgeId": "1165"
+                                  · 181 "type": "updateEdge", "edgeId": "1165"
+                              Put-new errors(a3)
+                                · 182 "type": "addNode", "nodeId": ["errors(a3)","Now","182"]
+                                · 182 "type": "addEdge", "edgeId": "1166"
+                              · 183 "type": "addEdge", "edgeId": "1167"
+                              · 184 "type": "addEdge", "edgeId": "1168"
+                              · 185 "type": "addEdge", "edgeId": "1169"
+                              · 186 "type": "addEdge", "edgeId": "1170"
+                              Put-new ctx-a3(/011)
+                                · 187 "type": "addNode", "nodeId": ["ctx-a3(/011)","Now","187"]
+                                · 187 "type": "addEdge", "edgeId": "1171"
+                              Put-new ctx-a3(/01)
+                                · 188 "type": "addNode", "nodeId": ["ctx-a3(/01)","Now","188"]
+                                · 188 "type": "addEdge", "edgeId": "1172"
+                              Put-new ctx-a3(/0)
+                                · 189 "type": "addNode", "nodeId": ["ctx-a3(/0)","Now","189"]
+                                · 189 "type": "addEdge", "edgeId": "1173"
+                              Put-new ctx-a3(/)
+                                · 190 "type": "addNode", "nodeId": ["ctx-a3(/)","Now","190"]
+                                · 190 "type": "addEdge", "edgeId": "1174"
+                              Put-new defs(def-a3-value)
+                                · 191 "type": "addNode", "nodeId": ["defs(def-a3-value)","Now","191"]
+                                · 191 "type": "addEdge", "edgeId": "1175"
+                              · 192 "type": "forceEnd", "edgeId": "1162"
+                              · 192 "type": "updateEdge", "edgeId": "1162"
+                          Force-miss defs(def-b3-node)
+                            · 193 "type": "addEdge", "edgeId": "1176"
+                            · 193 "type": "forceBegin", "edgeId": "1176", "cacheMiss": true
+                            Evaluate defs(def-b3-node)
+                              Force-miss defs(def-b3-step)
+                                · 194 "type": "addEdge", "edgeId": "1177"
+                                · 194 "type": "forceBegin", "edgeId": "1177", "cacheMiss": true
+                                Evaluate defs(def-b3-step)
+                                  · 195 "type": "addEdge", "edgeId": "1178"
+                                  Put-new check-b3
+                                    · 196 "type": "addNode", "nodeId": ["check-b3","Now","196"]
+                                    · 196 "type": "addEdge", "edgeId": "1179"
+                                  Force-miss check-b3
+                                    · 197 "type": "addEdge", "edgeId": "1180"
+                                    · 197 "type": "forceBegin", "edgeId": "1180", "cacheMiss": true
+                                    Evaluate check-b3
+                                      · 198 "type": "addEdge", "edgeId": "1181"
+                                      · 199 "type": "addEdge", "edgeId": "1182"
+                                      · 200 "type": "addEdge", "edgeId": "1183"
+                                      · 201 "type": "addEdge", "edgeId": "1184"
+                                      · 202 "type": "addEdge", "edgeId": "1185"
+                                      · 203 "type": "addEdge", "edgeId": "1186"
+                                      · 204 "type": "addEdge", "edgeId": "1187"
+                                      · 205 "type": "addEdge", "edgeId": "1188"
+                                      · 206 "type": "forceEnd", "edgeId": "1180"
+                                      · 206 "type": "updateEdge", "edgeId": "1180"
+                                  Put-new errors(b3)
+                                    · 207 "type": "addNode", "nodeId": ["errors(b3)","Now","207"]
+                                    · 207 "type": "addEdge", "edgeId": "1189"
+                                  · 208 "type": "addEdge", "edgeId": "1190"
+                                  · 209 "type": "addEdge", "edgeId": "1191"
+                                  · 210 "type": "addEdge", "edgeId": "1192"
+                                  · 211 "type": "addEdge", "edgeId": "1193"
+                                  Put-new ctx-b3(/000)
+                                    · 212 "type": "addNode", "nodeId": ["ctx-b3(/000)","Now","212"]
+                                    · 212 "type": "addEdge", "edgeId": "1194"
+                                  Put-new ctx-b3(/00)
+                                    · 213 "type": "addNode", "nodeId": ["ctx-b3(/00)","Now","213"]
+                                    · 213 "type": "addEdge", "edgeId": "1195"
+                                  Put-new ctx-b3(/0)
+                                    · 214 "type": "addNode", "nodeId": ["ctx-b3(/0)","Now","214"]
+                                    · 214 "type": "addEdge", "edgeId": "1196"
+                                  Put-new ctx-b3(/)
+                                    · 215 "type": "addNode", "nodeId": ["ctx-b3(/)","Now","215"]
+                                    · 215 "type": "addEdge", "edgeId": "1197"
+                                  Put-new defs(def-b3-value)
+                                    · 216 "type": "addNode", "nodeId": ["defs(def-b3-value)","Now","216"]
+                                    · 216 "type": "addEdge", "edgeId": "1198"
+                                  · 217 "type": "forceEnd", "edgeId": "1177"
+                                  · 217 "type": "updateEdge", "edgeId": "1177"
+                              · 218 "type": "forceEnd", "edgeId": "1176"
+                              · 218 "type": "updateEdge", "edgeId": "1176"
+                          · 219 "type": "forceEnd", "edgeId": "1138"
+                          · 219 "type": "updateEdge", "edgeId": "1138"
+                      Force-miss defs(def-a4-step)
+                        · 220 "type": "addEdge", "edgeId": "1199"
+                        · 220 "type": "forceBegin", "edgeId": "1199", "cacheMiss": true
+                        Evaluate defs(def-a4-step)
+                          · 221 "type": "addEdge", "edgeId": "1200"
+                          Put-new check-a4
+                            · 222 "type": "addNode", "nodeId": ["check-a4","Now","222"]
+                            · 222 "type": "addEdge", "edgeId": "1201"
+                          Force-miss check-a4
+                            · 223 "type": "addEdge", "edgeId": "1202"
+                            · 223 "type": "forceBegin", "edgeId": "1202", "cacheMiss": true
+                            Evaluate check-a4
+                              · 224 "type": "forceEnd", "edgeId": "1202"
+                              · 224 "type": "updateEdge", "edgeId": "1202"
+                          Put-new errors(a4)
+                            · 225 "type": "addNode", "nodeId": ["errors(a4)","Now","225"]
+                            · 225 "type": "addEdge", "edgeId": "1203"
+                          · 226 "type": "addEdge", "edgeId": "1204"
+                          · 227 "type": "addEdge", "edgeId": "1205"
+                          · 228 "type": "addEdge", "edgeId": "1206"
+                          · 229 "type": "addEdge", "edgeId": "1207"
+                          Put-new ctx-a4(/000)
+                            · 230 "type": "addNode", "nodeId": ["ctx-a4(/000)","Now","230"]
+                            · 230 "type": "addEdge", "edgeId": "1208"
+                          Put-new ctx-a4(/00)
+                            · 231 "type": "addNode", "nodeId": ["ctx-a4(/00)","Now","231"]
+                            · 231 "type": "addEdge", "edgeId": "1209"
+                          Put-new ctx-a4(/0)
+                            · 232 "type": "addNode", "nodeId": ["ctx-a4(/0)","Now","232"]
+                            · 232 "type": "addEdge", "edgeId": "1210"
+                          Put-new ctx-a4(/)
+                            · 233 "type": "addNode", "nodeId": ["ctx-a4(/)","Now","233"]
+                            · 233 "type": "addEdge", "edgeId": "1211"
+                          Put-new defs(def-a4-value)
+                            · 234 "type": "addNode", "nodeId": ["defs(def-a4-value)","Now","234"]
+                            · 234 "type": "addEdge", "edgeId": "1212"
+                          · 235 "type": "forceEnd", "edgeId": "1199"
+                          · 235 "type": "updateEdge", "edgeId": "1199"
+                      Force-miss defs(def-b4-node)
+                        · 236 "type": "addEdge", "edgeId": "1213"
+                        · 236 "type": "forceBegin", "edgeId": "1213", "cacheMiss": true
+                        Evaluate defs(def-b4-node)
+                          Force-miss defs(def-b4-step)
+                            · 237 "type": "addEdge", "edgeId": "1214"
+                            · 237 "type": "forceBegin", "edgeId": "1214", "cacheMiss": true
+                            Evaluate defs(def-b4-step)
+                              · 238 "type": "addEdge", "edgeId": "1215"
+                              Put-new check-b4
+                                · 239 "type": "addNode", "nodeId": ["check-b4","Now","239"]
+                                · 239 "type": "addEdge", "edgeId": "1216"
+                              Force-miss check-b4
+                                · 240 "type": "addEdge", "edgeId": "1217"
+                                · 240 "type": "forceBegin", "edgeId": "1217", "cacheMiss": true
+                                Evaluate check-b4
+                                  · 241 "type": "addEdge", "edgeId": "1218"
+                                  · 242 "type": "addEdge", "edgeId": "1219"
+                                  · 243 "type": "addEdge", "edgeId": "1220"
+                                  · 244 "type": "addEdge", "edgeId": "1221"
+                                  · 245 "type": "addEdge", "edgeId": "1222"
+                                  · 246 "type": "addEdge", "edgeId": "1223"
+                                  · 247 "type": "addEdge", "edgeId": "1224"
+                                  · 248 "type": "addEdge", "edgeId": "1225"
+                                  · 249 "type": "forceEnd", "edgeId": "1217"
+                                  · 249 "type": "updateEdge", "edgeId": "1217"
+                              Put-new errors(b4)
+                                · 250 "type": "addNode", "nodeId": ["errors(b4)","Now","250"]
+                                · 250 "type": "addEdge", "edgeId": "1226"
+                              · 251 "type": "addEdge", "edgeId": "1227"
+                              · 252 "type": "addEdge", "edgeId": "1228"
+                              · 253 "type": "addEdge", "edgeId": "1229"
+                              · 254 "type": "addEdge", "edgeId": "1230"
+                              Put-new ctx-b4(/001)
+                                · 255 "type": "addNode", "nodeId": ["ctx-b4(/001)","Now","255"]
+                                · 255 "type": "addEdge", "edgeId": "1231"
+                              Put-new ctx-b4(/00)
+                                · 256 "type": "addNode", "nodeId": ["ctx-b4(/00)","Now","256"]
+                                · 256 "type": "addEdge", "edgeId": "1232"
+                              Put-new ctx-b4(/0)
+                                · 257 "type": "addNode", "nodeId": ["ctx-b4(/0)","Now","257"]
+                                · 257 "type": "addEdge", "edgeId": "1233"
+                              Put-new ctx-b4(/)
+                                · 258 "type": "addNode", "nodeId": ["ctx-b4(/)","Now","258"]
+                                · 258 "type": "addEdge", "edgeId": "1234"
+                              Put-new defs(def-b4-value)
+                                · 259 "type": "addNode", "nodeId": ["defs(def-b4-value)","Now","259"]
+                                · 259 "type": "addEdge", "edgeId": "1235"
+                              · 260 "type": "forceEnd", "edgeId": "1214"
+                              · 260 "type": "updateEdge", "edgeId": "1214"
+                          · 261 "type": "forceEnd", "edgeId": "1213"
+                          · 261 "type": "updateEdge", "edgeId": "1213"
+                      · 262 "type": "forceEnd", "edgeId": "1137"
+                      · 262 "type": "updateEdge", "edgeId": "1137"
+                  · 263 "type": "forceEnd", "edgeId": "1122"
+                  · 263 "type": "updateEdge", "edgeId": "1122"
+              · 264 "type": "forceEnd", "edgeId": "1065"
+              · 264 "type": "updateEdge", "edgeId": "1065"
+          · 265 "type": "forceEnd", "edgeId": "1050"
+          · 265 "type": "updateEdge", "edgeId": "1050"
+      Force-miss defs(def-a5-step)
+        · 266 "type": "addEdge", "edgeId": "1236"
+        · 266 "type": "forceBegin", "edgeId": "1236", "cacheMiss": true
+        Evaluate defs(def-a5-step)
+          · 267 "type": "addEdge", "edgeId": "1237"
+          Put-new check-a5
+            · 268 "type": "addNode", "nodeId": ["check-a5","Now","268"]
+            · 268 "type": "addEdge", "edgeId": "1238"
+          Force-miss check-a5
+            · 269 "type": "addEdge", "edgeId": "1239"
+            · 269 "type": "forceBegin", "edgeId": "1239", "cacheMiss": true
+            Evaluate check-a5
+              · 270 "type": "forceEnd", "edgeId": "1239"
+              · 270 "type": "updateEdge", "edgeId": "1239"
+          Put-new errors(a5)
+            · 271 "type": "addNode", "nodeId": ["errors(a5)","Now","271"]
+            · 271 "type": "addEdge", "edgeId": "1240"
+          · 272 "type": "addEdge", "edgeId": "1241"
+          · 273 "type": "addEdge", "edgeId": "1242"
+          · 274 "type": "addEdge", "edgeId": "1243"
+          · 275 "type": "addEdge", "edgeId": "1244"
+          Put-new ctx-a5(/010)
+            · 276 "type": "addNode", "nodeId": ["ctx-a5(/010)","Now","276"]
+            · 276 "type": "addEdge", "edgeId": "1245"
+          Put-new ctx-a5(/01)
+            · 277 "type": "addNode", "nodeId": ["ctx-a5(/01)","Now","277"]
+            · 277 "type": "addEdge", "edgeId": "1246"
+          Put-new ctx-a5(/0)
+            · 278 "type": "addNode", "nodeId": ["ctx-a5(/0)","Now","278"]
+            · 278 "type": "addEdge", "edgeId": "1247"
+          Put-new ctx-a5(/)
+            · 279 "type": "addNode", "nodeId": ["ctx-a5(/)","Now","279"]
+            · 279 "type": "addEdge", "edgeId": "1248"
+          Put-new defs(def-a5-value)
+            · 280 "type": "addNode", "nodeId": ["defs(def-a5-value)","Now","280"]
+            · 280 "type": "addEdge", "edgeId": "1249"
+          · 281 "type": "forceEnd", "edgeId": "1236"
+          · 281 "type": "updateEdge", "edgeId": "1236"
+      Force-miss defs(def-a7-node)
+        · 282 "type": "addEdge", "edgeId": "1250"
+        · 282 "type": "forceBegin", "edgeId": "1250", "cacheMiss": true
+        Evaluate defs(def-a7-node)
+          Force-miss defs(def-a6-node)
+            · 283 "type": "addEdge", "edgeId": "1251"
+            · 283 "type": "forceBegin", "edgeId": "1251", "cacheMiss": true
+            Evaluate defs(def-a6-node)
+              Force-miss defs(def-b5-node)
+                · 284 "type": "addEdge", "edgeId": "1252"
+                · 284 "type": "forceBegin", "edgeId": "1252", "cacheMiss": true
+                Evaluate defs(def-b5-node)
+                  Force-miss defs(def-b5-step)
+                    · 285 "type": "addEdge", "edgeId": "1253"
+                    · 285 "type": "forceBegin", "edgeId": "1253", "cacheMiss": true
+                    Evaluate defs(def-b5-step)
+                      · 286 "type": "addEdge", "edgeId": "1254"
+                      Put-new check-b5
+                        · 287 "type": "addNode", "nodeId": ["check-b5","Now","287"]
+                        · 287 "type": "addEdge", "edgeId": "1255"
+                      Force-miss check-b5
+                        · 288 "type": "addEdge", "edgeId": "1256"
+                        · 288 "type": "forceBegin", "edgeId": "1256", "cacheMiss": true
+                        Evaluate check-b5
+                          · 289 "type": "addEdge", "edgeId": "1257"
+                          · 290 "type": "addEdge", "edgeId": "1258"
+                          · 291 "type": "addEdge", "edgeId": "1259"
+                          · 292 "type": "addEdge", "edgeId": "1260"
+                          · 293 "type": "addEdge", "edgeId": "1261"
+                          · 294 "type": "addEdge", "edgeId": "1262"
+                          · 295 "type": "addEdge", "edgeId": "1263"
+                          · 296 "type": "addEdge", "edgeId": "1264"
+                          · 297 "type": "forceEnd", "edgeId": "1256"
+                          · 297 "type": "updateEdge", "edgeId": "1256"
+                      Put-new errors(b5)
+                        · 298 "type": "addNode", "nodeId": ["errors(b5)","Now","298"]
+                        · 298 "type": "addEdge", "edgeId": "1265"
+                      · 299 "type": "addEdge", "edgeId": "1266"
+                      · 300 "type": "addEdge", "edgeId": "1267"
+                      · 301 "type": "addEdge", "edgeId": "1268"
+                      · 302 "type": "addEdge", "edgeId": "1269"
+                      Put-new ctx-b5(/000)
+                        · 303 "type": "addNode", "nodeId": ["ctx-b5(/000)","Now","303"]
+                        · 303 "type": "addEdge", "edgeId": "1270"
+                      Put-new ctx-b5(/00)
+                        · 304 "type": "addNode", "nodeId": ["ctx-b5(/00)","Now","304"]
+                        · 304 "type": "addEdge", "edgeId": "1271"
+                      Put-new ctx-b5(/0)
+                        · 305 "type": "addNode", "nodeId": ["ctx-b5(/0)","Now","305"]
+                        · 305 "type": "addEdge", "edgeId": "1272"
+                      Put-new ctx-b5(/)
+                        · 306 "type": "addNode", "nodeId": ["ctx-b5(/)","Now","306"]
+                        · 306 "type": "addEdge", "edgeId": "1273"
+                      Put-new defs(def-b5-value)
+                        · 307 "type": "addNode", "nodeId": ["defs(def-b5-value)","Now","307"]
+                        · 307 "type": "addEdge", "edgeId": "1274"
+                      · 308 "type": "forceEnd", "edgeId": "1253"
+                      · 308 "type": "updateEdge", "edgeId": "1253"
+                  · 309 "type": "forceEnd", "edgeId": "1252"
+                  · 309 "type": "updateEdge", "edgeId": "1252"
+              Force-miss defs(def-a6-step)
+                · 310 "type": "addEdge", "edgeId": "1275"
+                · 310 "type": "forceBegin", "edgeId": "1275", "cacheMiss": true
+                Evaluate defs(def-a6-step)
+                  · 311 "type": "addEdge", "edgeId": "1276"
+                  Put-new check-a6
+                    · 312 "type": "addNode", "nodeId": ["check-a6","Now","312"]
+                    · 312 "type": "addEdge", "edgeId": "1277"
+                  Force-miss check-a6
+                    · 313 "type": "addEdge", "edgeId": "1278"
+                    · 313 "type": "forceBegin", "edgeId": "1278", "cacheMiss": true
+                    Evaluate check-a6
+                      · 314 "type": "forceEnd", "edgeId": "1278"
+                      · 314 "type": "updateEdge", "edgeId": "1278"
+                  Put-new errors(a6)
+                    · 315 "type": "addNode", "nodeId": ["errors(a6)","Now","315"]
+                    · 315 "type": "addEdge", "edgeId": "1279"
+                  · 316 "type": "addEdge", "edgeId": "1280"
+                  · 317 "type": "addEdge", "edgeId": "1281"
+                  · 318 "type": "addEdge", "edgeId": "1282"
+                  · 319 "type": "addEdge", "edgeId": "1283"
+                  Put-new ctx-a6(/111)
+                    · 320 "type": "addNode", "nodeId": ["ctx-a6(/111)","Now","320"]
+                    · 320 "type": "addEdge", "edgeId": "1284"
+                  Put-new ctx-a6(/11)
+                    · 321 "type": "addNode", "nodeId": ["ctx-a6(/11)","Now","321"]
+                    · 321 "type": "addEdge", "edgeId": "1285"
+                  Put-new ctx-a6(/1)
+                    · 322 "type": "addNode", "nodeId": ["ctx-a6(/1)","Now","322"]
+                    · 322 "type": "addEdge", "edgeId": "1286"
+                  Put-new ctx-a6(/)
+                    · 323 "type": "addNode", "nodeId": ["ctx-a6(/)","Now","323"]
+                    · 323 "type": "addEdge", "edgeId": "1287"
+                  Put-new defs(def-a6-value)
+                    · 324 "type": "addNode", "nodeId": ["defs(def-a6-value)","Now","324"]
+                    · 324 "type": "addEdge", "edgeId": "1288"
+                  · 325 "type": "forceEnd", "edgeId": "1275"
+                  · 325 "type": "updateEdge", "edgeId": "1275"
+              Force-miss defs(def-b6-node)
+                · 326 "type": "addEdge", "edgeId": "1289"
+                · 326 "type": "forceBegin", "edgeId": "1289", "cacheMiss": true
+                Evaluate defs(def-b6-node)
+                  Force-miss defs(def-b6-step)
+                    · 327 "type": "addEdge", "edgeId": "1290"
+                    · 327 "type": "forceBegin", "edgeId": "1290", "cacheMiss": true
+                    Evaluate defs(def-b6-step)
+                      · 328 "type": "addEdge", "edgeId": "1291"
+                      Put-new check-b6
+                        · 329 "type": "addNode", "nodeId": ["check-b6","Now","329"]
+                        · 329 "type": "addEdge", "edgeId": "1292"
+                      Force-miss check-b6
+                        · 330 "type": "addEdge", "edgeId": "1293"
+                        · 330 "type": "forceBegin", "edgeId": "1293", "cacheMiss": true
+                        Evaluate check-b6
+                          · 331 "type": "addEdge", "edgeId": "1294"
+                          · 332 "type": "addEdge", "edgeId": "1295"
+                          · 333 "type": "addEdge", "edgeId": "1296"
+                          · 334 "type": "addEdge", "edgeId": "1297"
+                          · 335 "type": "addEdge", "edgeId": "1298"
+                          · 336 "type": "addEdge", "edgeId": "1299"
+                          · 337 "type": "addEdge", "edgeId": "1300"
+                          · 338 "type": "addEdge", "edgeId": "1301"
+                          · 339 "type": "forceEnd", "edgeId": "1293"
+                          · 339 "type": "updateEdge", "edgeId": "1293"
+                      Put-new errors(b6)
+                        · 340 "type": "addNode", "nodeId": ["errors(b6)","Now","340"]
+                        · 340 "type": "addEdge", "edgeId": "1302"
+                      · 341 "type": "addEdge", "edgeId": "1303"
+                      · 342 "type": "addEdge", "edgeId": "1304"
+                      · 343 "type": "addEdge", "edgeId": "1305"
+                      · 344 "type": "addEdge", "edgeId": "1306"
+                      Put-new ctx-b6(/010)
+                        · 345 "type": "addNode", "nodeId": ["ctx-b6(/010)","Now","345"]
+                        · 345 "type": "addEdge", "edgeId": "1307"
+                      Put-new ctx-b6(/01)
+                        · 346 "type": "addNode", "nodeId": ["ctx-b6(/01)","Now","346"]
+                        · 346 "type": "addEdge", "edgeId": "1308"
+                      Put-new ctx-b6(/0)
+                        · 347 "type": "addNode", "nodeId": ["ctx-b6(/0)","Now","347"]
+                        · 347 "type": "addEdge", "edgeId": "1309"
+                      Put-new ctx-b6(/)
+                        · 348 "type": "addNode", "nodeId": ["ctx-b6(/)","Now","348"]
+                        · 348 "type": "addEdge", "edgeId": "1310"
+                      Put-new defs(def-b6-value)
+                        · 349 "type": "addNode", "nodeId": ["defs(def-b6-value)","Now","349"]
+                        · 349 "type": "addEdge", "edgeId": "1311"
+                      · 350 "type": "forceEnd", "edgeId": "1290"
+                      · 350 "type": "updateEdge", "edgeId": "1290"
+                  · 351 "type": "forceEnd", "edgeId": "1289"
+                  · 351 "type": "updateEdge", "edgeId": "1289"
+              · 352 "type": "forceEnd", "edgeId": "1251"
+              · 352 "type": "updateEdge", "edgeId": "1251"
+          Force-miss defs(def-a7-step)
+            · 353 "type": "addEdge", "edgeId": "1312"
+            · 353 "type": "forceBegin", "edgeId": "1312", "cacheMiss": true
+            Evaluate defs(def-a7-step)
+              · 354 "type": "addEdge", "edgeId": "1313"
+              Put-new check-a7
+                · 355 "type": "addNode", "nodeId": ["check-a7","Now","355"]
+                · 355 "type": "addEdge", "edgeId": "1314"
+              Force-miss check-a7
+                · 356 "type": "addEdge", "edgeId": "1315"
+                · 356 "type": "forceBegin", "edgeId": "1315", "cacheMiss": true
+                Evaluate check-a7
+                  · 357 "type": "forceEnd", "edgeId": "1315"
+                  · 357 "type": "updateEdge", "edgeId": "1315"
+              Put-new errors(a7)
+                · 358 "type": "addNode", "nodeId": ["errors(a7)","Now","358"]
+                · 358 "type": "addEdge", "edgeId": "1316"
+              · 359 "type": "addEdge", "edgeId": "1317"
+              · 360 "type": "addEdge", "edgeId": "1318"
+              · 361 "type": "addEdge", "edgeId": "1319"
+              · 362 "type": "addEdge", "edgeId": "1320"
+              Put-new ctx-a7(/000)
+                · 363 "type": "addNode", "nodeId": ["ctx-a7(/000)","Now","363"]
+                · 363 "type": "addEdge", "edgeId": "1321"
+              Put-new ctx-a7(/00)
+                · 364 "type": "addNode", "nodeId": ["ctx-a7(/00)","Now","364"]
+                · 364 "type": "addEdge", "edgeId": "1322"
+              Put-new ctx-a7(/0)
+                · 365 "type": "addNode", "nodeId": ["ctx-a7(/0)","Now","365"]
+                · 365 "type": "addEdge", "edgeId": "1323"
+              Put-new ctx-a7(/)
+                · 366 "type": "addNode", "nodeId": ["ctx-a7(/)","Now","366"]
+                · 366 "type": "addEdge", "edgeId": "1324"
+              Put-new defs(def-a7-value)
+                · 367 "type": "addNode", "nodeId": ["defs(def-a7-value)","Now","367"]
+                · 367 "type": "addEdge", "edgeId": "1325"
+              · 368 "type": "forceEnd", "edgeId": "1312"
+              · 368 "type": "updateEdge", "edgeId": "1312"
+          Force-miss defs(def-b7-node)
+            · 369 "type": "addEdge", "edgeId": "1326"
+            · 369 "type": "forceBegin", "edgeId": "1326", "cacheMiss": true
+            Evaluate defs(def-b7-node)
+              Force-miss defs(def-b7-step)
+                · 370 "type": "addEdge", "edgeId": "1327"
+                · 370 "type": "forceBegin", "edgeId": "1327", "cacheMiss": true
+                Evaluate defs(def-b7-step)
+                  · 371 "type": "addEdge", "edgeId": "1328"
+                  Put-new check-b7
+                    · 372 "type": "addNode", "nodeId": ["check-b7","Now","372"]
+                    · 372 "type": "addEdge", "edgeId": "1329"
+                  Force-miss check-b7
+                    · 373 "type": "addEdge", "edgeId": "1330"
+                    · 373 "type": "forceBegin", "edgeId": "1330", "cacheMiss": true
+                    Evaluate check-b7
+                      · 374 "type": "addEdge", "edgeId": "1331"
+                      · 375 "type": "addEdge", "edgeId": "1332"
+                      · 376 "type": "addEdge", "edgeId": "1333"
+                      · 377 "type": "addEdge", "edgeId": "1334"
+                      · 378 "type": "addEdge", "edgeId": "1335"
+                      · 379 "type": "addEdge", "edgeId": "1336"
+                      · 380 "type": "addEdge", "edgeId": "1337"
+                      · 381 "type": "addEdge", "edgeId": "1338"
+                      · 382 "type": "forceEnd", "edgeId": "1330"
+                      · 382 "type": "updateEdge", "edgeId": "1330"
+                  Put-new errors(b7)
+                    · 383 "type": "addNode", "nodeId": ["errors(b7)","Now","383"]
+                    · 383 "type": "addEdge", "edgeId": "1339"
+                  · 384 "type": "addEdge", "edgeId": "1340"
+                  · 385 "type": "addEdge", "edgeId": "1341"
+                  · 386 "type": "addEdge", "edgeId": "1342"
+                  · 387 "type": "addEdge", "edgeId": "1343"
+                  Put-new ctx-b7(/110)
+                    · 388 "type": "addNode", "nodeId": ["ctx-b7(/110)","Now","388"]
+                    · 388 "type": "addEdge", "edgeId": "1344"
+                  Put-new ctx-b7(/11)
+                    · 389 "type": "addNode", "nodeId": ["ctx-b7(/11)","Now","389"]
+                    · 389 "type": "addEdge", "edgeId": "1345"
+                  Put-new ctx-b7(/1)
+                    · 390 "type": "addNode", "nodeId": ["ctx-b7(/1)","Now","390"]
+                    · 390 "type": "addEdge", "edgeId": "1346"
+                  Put-new ctx-b7(/)
+                    · 391 "type": "addNode", "nodeId": ["ctx-b7(/)","Now","391"]
+                    · 391 "type": "addEdge", "edgeId": "1347"
+                  Put-new defs(def-b7-value)
+                    · 392 "type": "addNode", "nodeId": ["defs(def-b7-value)","Now","392"]
+                    · 392 "type": "addEdge", "edgeId": "1348"
+                  · 393 "type": "forceEnd", "edgeId": "1327"
+                  · 393 "type": "updateEdge", "edgeId": "1327"
+              · 394 "type": "forceEnd", "edgeId": "1326"
+              · 394 "type": "updateEdge", "edgeId": "1326"
+          · 395 "type": "forceEnd", "edgeId": "1250"
+          · 395 "type": "updateEdge", "edgeId": "1250"
+      · 396 "type": "forceEnd", "edgeId": "1049"
+      · 396 "type": "updateEdge", "edgeId": "1049"
+  · 397 "type": "addEdge", "edgeId": "1349"
+  · 398 "type": "addEdge", "edgeId": "1350"
+  · 399 "type": "addEdge", "edgeId": "1351"
+  · 400 "type": "addEdge", "edgeId": "1352"
+  · 401 "type": "addEdge", "edgeId": "1353"
+  · 402 "type": "addEdge", "edgeId": "1354"
+  · 403 "type": "addEdge", "edgeId": "1355"
+  · 404 "type": "addEdge", "edgeId": "1356"
+  · 405 "type": "addEdge", "edgeId": "1357"
+  · 406 "type": "addEdge", "edgeId": "1358"
+  · 407 "type": "addEdge", "edgeId": "1359"
+  · 408 "type": "addEdge", "edgeId": "1360"
+  · 409 "type": "addEdge", "edgeId": "1361"
+  · 410 "type": "addEdge", "edgeId": "1362"
+  · 411 "type": "addEdge", "edgeId": "1363"
+  · 412 "type": "addEdge", "edgeId": "1364"
+  · 413 "type": "addEdge", "edgeId": "1365"
+  · 414 "type": "addEdge", "edgeId": "1366"
+  · 415 "type": "addEdge", "edgeId": "1367"
+  · 416 "type": "addEdge", "edgeId": "1368"
+  · 417 "type": "addEdge", "edgeId": "1369"
+  · 418 "type": "addEdge", "edgeId": "1370"
+  · 419 "type": "addEdge", "edgeId": "1371"
+  · 420 "type": "addEdge", "edgeId": "1372"
+  · 421 "type": "addEdge", "edgeId": "1373"
+  · 422 "type": "addEdge", "edgeId": "1374"
+  · 423 "type": "addEdge", "edgeId": "1375"
+  · 424 "type": "addEdge", "edgeId": "1376"
+  · 425 "type": "addEdge", "edgeId": "1377"
+  · 426 "type": "addEdge", "edgeId": "1378"
+  · 427 "type": "addEdge", "edgeId": "1379"
+  · 428 "type": "addEdge", "edgeId": "1380"
+  · 429 "type": "addEdge", "edgeId": "1381"
+  · 430 "type": "addEdge", "edgeId": "1382"
+  · 431 "type": "addEdge", "edgeId": "1383"
+  · 432 "type": "addEdge", "edgeId": "1384"
+  · 433 "type": "addEdge", "edgeId": "1385"
+  · 434 "type": "addEdge", "edgeId": "1386"
+  · 435 "type": "addEdge", "edgeId": "1387"
+  · 436 "type": "addEdge", "edgeId": "1388"
+  · 437 "type": "addEdge", "edgeId": "1389"
+  · 438 "type": "addEdge", "edgeId": "1390"
+  · 439 "type": "addEdge", "edgeId": "1391"
+  · 440 "type": "addEdge", "edgeId": "1392"
+  · 441 "type": "addEdge", "edgeId": "1393"
+  · 442 "type": "addEdge", "edgeId": "1394"
+  · 443 "type": "addEdge", "edgeId": "1395"
+  · 444 "type": "addEdge", "edgeId": "1396"
+  · 445 "type": "addEdge", "edgeId": "1397"
+  · 446 "type": "addEdge", "edgeId": "1398"
+  · 447 "type": "addEdge", "edgeId": "1399"
+  · 448 "type": "addEdge", "edgeId": "1400"
+  · 449 "type": "addEdge", "edgeId": "1401"
+  · 450 "type": "addEdge", "edgeId": "1402"
+  · 451 "type": "addEdge", "edgeId": "1403"
+  · 452 "type": "addEdge", "edgeId": "1404"
+  · 453 "type": "addEdge", "edgeId": "1405"
+  · 454 "type": "addEdge", "edgeId": "1406"
+  · 455 "type": "addEdge", "edgeId": "1407"
+  · 456 "type": "addEdge", "edgeId": "1408"
+  · 457 "type": "addEdge", "edgeId": "1409"
+  · 458 "type": "addEdge", "edgeId": "1410"
+  · 459 "type": "addEdge", "edgeId": "1411"
+  · 460 "type": "addEdge", "edgeId": "1412"
+  · 461 "type": "addEdge", "edgeId": "1413"
+  · 462 "type": "addEdge", "edgeId": "1414"
+  · 463 "type": "addEdge", "edgeId": "1415"
+  · 464 "type": "addEdge", "edgeId": "1416"
+  · 465 "type": "addEdge", "edgeId": "1417"
+  · 466 "type": "addEdge", "edgeId": "1418"
+  · 467 "type": "addEdge", "edgeId": "1419"
+  · 468 "type": "addEdge", "edgeId": "1420"
+  · 469 "type": "addEdge", "edgeId": "1421"
+  · 470 "type": "addEdge", "edgeId": "1422"
+  · 471 "type": "addEdge", "edgeId": "1423"
+  · 472 "type": "addEdge", "edgeId": "1424"
+  · 473 "type": "addEdge", "edgeId": "1425"
+  · 474 "type": "addEdge", "edgeId": "1426"
+  · 475 "type": "addEdge", "edgeId": "1427"
+  · 476 "type": "addEdge", "edgeId": "1428"
+  · 477 "type": "addEdge", "edgeId": "1429"
+  · 478 "type": "addEdge", "edgeId": "1430"
+  Put-new defs(def-a0-step)
+    · 479 "type": "addNode", "nodeId": ["defs(def-a0-step)","Now","479"]
+    · 479 "type": "addEdge", "edgeId": "1431"
+    Signal defs(def-a0-step)
+      · 479 "type": "signalingBegin", "nodeId": ["defs(def-a0-step)","Now","479"]
+      · 479 "type": "edgeSignaled", "edgeId": "1051"
+      · 479 "type": "edgeSignaled", "edgeId": "1050"
+      · 479 "type": "edgeSignaled", "edgeId": "1049"
+      · 479 "type": "signalingEnd", "nodeId": ["defs(def-a0-step)","Now","479"]
+  Force-repair defs(def-a5-node)
+    · 480 "type": "forceBegin", "edgeId": "1432", "cacheHit": 396
+    · 480 "type": "repairBegin", "nodeId": ["defs(def-a5-node)","Now","48"]
+    Repair-aligned defs(def-a5-node)
+      Force-repair defs(def-a0-node)
+        · 481 "type": "forceBegin", "edgeId": "1050", "cacheHit": 265
+        · 481 "type": "repairBegin", "nodeId": ["defs(def-a0-node)","Now","42"]
+        Repair-aligned defs(def-a0-node)
+          Force-miss defs(def-a0-step)
+            · 482 "type": "forceBegin", "edgeId": "1051", "cacheMiss": true
+            Evaluate defs(def-a0-step)
+              · 483 "type": "addEdge", "edgeId": "1433"
+              Put-new check-a0
+                · 484 "type": "addNode", "nodeId": ["check-a0","Now","484"]
+                · 484 "type": "addEdge", "edgeId": "1434"
+                Signal check-a0
+                  · 484 "type": "signalingBegin", "nodeId": ["check-a0","Now","484"]
+                  · 484 "type": "edgeSignaled", "edgeId": "1053"
+                  · 484 "type": "edgeSignaled", "edgeId": "1054"
+                  · 484 "type": "signalingEnd", "nodeId": ["check-a0","Now","484"]
+              Force-miss check-a0
+                · 485 "type": "addEdge", "edgeId": "1435"
+                · 485 "type": "forceBegin", "edgeId": "1435", "cacheMiss": true
+                Evaluate check-a0
+                  · 486 "type": "forceEnd", "edgeId": "1435"
+                  · 486 "type": "updateEdge", "edgeId": "1435"
+              Put-match errors(a0)
+                · 487 "type": "addEdge", "edgeId": "1436"
+              · 488 "type": "addEdge", "edgeId": "1437"
+              · 489 "type": "addEdge", "edgeId": "1438"
+              · 490 "type": "addEdge", "edgeId": "1439"
+              · 491 "type": "addEdge", "edgeId": "1440"
+              Put-match ctx-a0(/001)
+                · 492 "type": "addEdge", "edgeId": "1441"
+              Put-match ctx-a0(/00)
+                · 493 "type": "addEdge", "edgeId": "1442"
+              Put-match ctx-a0(/0)
+                · 494 "type": "addEdge", "edgeId": "1443"
+              Put-match ctx-a0(/)
+                · 495 "type": "addEdge", "edgeId": "1444"
+              Put-match defs(def-a0-value)
+                · 496 "type": "addEdge", "edgeId": "1445"
+              · 497 "type": "forceEnd", "edgeId": "1051"
+              · 497 "type": "updateEdge", "edgeId": "1051"
+          · 497 "type": "edgeAligned", "edgeId": "1051"
+          · 497 "type": "repairEnd", "nodeId": ["defs(def-a0-node)","Now","42"], "outcome": "aligned"
+          · 497 "type": "forceEnd", "edgeId": "1050"
+      · 497 "type": "edgeAligned", "edgeId": "1050"
+      · 497 "type": "repairEnd", "nodeId": ["defs(def-a5-node)","Now","48"], "outcome": "aligned"
+      · 497 "type": "forceEnd", "edgeId": "1432"
+  · 498 "type": "addEdge", "edgeId": "1446"
+  · 499 "type": "addEdge", "edgeId": "1447"
+  · 500 "type": "addEdge", "edgeId": "1448"
+  · 501 "type": "addEdge", "edgeId": "1449"
+  · 502 "type": "addEdge", "edgeId": "1450"
+  · 503 "type": "addEdge", "edgeId": "1451"
+  · 504 "type": "addEdge", "edgeId": "1452"
+  · 505 "type": "addEdge", "edgeId": "1453"
+  · 506 "type": "addEdge", "edgeId": "1454"
+  · 507 "type": "addEdge", "edgeId": "1455"
+  · 508 "type": "addEdge", "edgeId": "1456"
+  · 509 "type": "addEdge", "edgeId": "1457"
+  · 510 "type": "addEdge", "edgeId": "1458"
+  · 511 "type": "addEdge", "edgeId": "1459"
+  · 512 "type": "addEdge", "edgeId": "1460"
+  · 513 "type": "addEdge", "edgeId": "1461"
+  · 514 "type": "addEdge", "edgeId": "1462"
+  · 515 "type": "addEdge", "edgeId": "1463"
+  · 516 "type": "addEdge", "edgeId": "1464"
+  · 517 "type": "addEdge", "edgeId": "1465"
+  · 518 "type": "addEdge", "edgeId": "1466"
+  · 519 "type": "addEdge", "edgeId": "1467"
+  · 520 "type": "addEdge", "edgeId": "1468"
+  · 521 "type": "addEdge", "edgeId": "1469"
+  · 522 "type": "addEdge", "edgeId": "1470"
+  · 523 "type": "addEdge", "edgeId": "1471"
+  · 524 "type": "addEdge", "edgeId": "1472"
+  · 525 "type": "addEdge", "edgeId": "1473"
+  · 526 "type": "addEdge", "edgeId": "1474"
+  · 527 "type": "addEdge", "edgeId": "1475"
+  · 528 "type": "addEdge", "edgeId": "1476"
+  · 529 "type": "addEdge", "edgeId": "1477"
+  · 530 "type": "addEdge", "edgeId": "1478"
+  · 531 "type": "addEdge", "edgeId": "1479"
+  · 532 "type": "addEdge", "edgeId": "1480"
+  · 533 "type": "addEdge", "edgeId": "1481"
+  · 534 "type": "addEdge", "edgeId": "1482"
+  · 535 "type": "addEdge", "edgeId": "1483"
+  · 536 "type": "addEdge", "edgeId": "1484"
+  · 537 "type": "addEdge", "edgeId": "1485"
+  · 538 "type": "addEdge", "edgeId": "1486"
+  · 539 "type": "addEdge", "edgeId": "1487"
+  · 540 "type": "addEdge", "edgeId": "1488"
+  · 541 "type": "addEdge", "edgeId": "1489"
+  · 542 "type": "addEdge", "edgeId": "1490"
+  · 543 "type": "addEdge", "edgeId": "1491"
+  · 544 "type": "addEdge", "edgeId": "1492"
+  · 545 "type": "addEdge", "edgeId": "1493"
+  · 546 "type": "addEdge", "edgeId": "1494"
+  · 547 "type": "addEdge", "edgeId": "1495"
+  · 548 "type": "addEdge", "edgeId": "1496"
+  · 549 "type": "addEdge", "edgeId": "1497"
+  · 550 "type": "addEdge", "edgeId": "1498"
+  · 551 "type": "addEdge", "edgeId": "1499"
+  · 552 "type": "addEdge", "edgeId": "1500"
+  · 553 "type": "addEdge", "edgeId": "1501"
+  · 554 "type": "addEdge", "edgeId": "1502"
+  · 555 "type": "addEdge", "edgeId": "1503"
+  · 556 "type": "addEdge", "edgeId": "1504"
+  · 557 "type": "addEdge", "edgeId": "1505"
+  · 558 "type": "addEdge", "edgeId": "1506"
+  · 559 "type": "addEdge", "edgeId": "1507"
+  · 560 "type": "addEdge", "edgeId": "1508"
+  · 561 "type": "addEdge", "edgeId": "1509"
+  · 562 "type": "addEdge", "edgeId": "1510"
+  · 563 "type": "addEdge", "edgeId": "1511"
+  · 564 "type": "addEdge", "edgeId": "1512"
+  · 565 "type": "addEdge", "edgeId": "1513"
+  · 566 "type": "addEdge", "edgeId": "1514"
+  · 567 "type": "addEdge", "edgeId": "1515"
+  · 568 "type": "addEdge", "edgeId": "1516"
+  · 569 "type": "addEdge", "edgeId": "1517"
+  · 570 "type": "addEdge", "edgeId": "1518"
+  · 571 "type": "addEdge", "edgeId": "1519"
+  · 572 "type": "addEdge", "edgeId": "1520"
+  · 573 "type": "addEdge", "edgeId": "1521"
+  · 574 "type": "addEdge", "edgeId": "1522"
+  · 575 "type": "addEdge", "edgeId": "1523"
+  · 576 "type": "addEdge", "edgeId": "1524"
+  · 577 "type": "addEdge", "edgeId": "1525"
+  · 578 "type": "addEdge", "edgeId": "1526"
+  · 579 "type": "addEdge", "edgeId": "1527"
+  Put-new defs(def-a0-step)
+    · 580 "type": "addNode", "nodeId": ["defs(def-a0-step)","Now","580"]
+    · 580 "type": "addEdge", "edgeId": "1528"
+    Signal defs(def-a0-step)
+      · 580 "type": "signalingBegin", "nodeId": ["defs(def-a0-step)","Now","580"]
+      · 580 "type": "edgeSignaled", "edgeId": "1051"
+      · 580 "type": "edgeSignaled", "edgeId": "1050"
+      · 580 "type": "edgeSignaled", "edgeId": "1432"
+      · 580 "type": "signalingEnd", "nodeId": ["defs(def-a0-step)","Now","580"]
+  Force-repair defs(def-a5-node)
+    · 581 "type": "forceBegin", "edgeId": "1529", "cacheHit": 396
+    · 581 "type": "repairBegin", "nodeId": ["defs(def-a5-node)","Now","48"]
+    Repair-aligned defs(def-a5-node)
+      Force-repair defs(def-a0-node)
+        · 582 "type": "forceBegin", "edgeId": "1050", "cacheHit": 265
+        · 582 "type": "repairBegin", "nodeId": ["defs(def-a0-node)","Now","42"]
+        Repair-aligned defs(def-a0-node)
+          Force-miss defs(def-a0-step)
+            · 583 "type": "forceBegin", "edgeId": "1051", "cacheMiss": true
+            Evaluate defs(def-a0-step)
+              · 584 "type": "addEdge", "edgeId": "1530"
+              Put-new check-a0
+                · 585 "type": "addNode", "nodeId": ["check-a0","Now","585"]
+                · 585 "type": "addEdge", "edgeId": "1531"
+                Signal check-a0
+                  · 585 "type": "signalingBegin", "nodeId": ["check-a0","Now","585"]
+                  · 585 "type": "edgeSignaled", "edgeId": "1434"
+                  · 585 "type": "edgeSignaled", "edgeId": "1435"
+                  · 585 "type": "signalingEnd", "nodeId": ["check-a0","Now","585"]
+              Force-miss check-a0
+                · 586 "type": "addEdge", "edgeId": "1532"
+                · 586 "type": "forceBegin", "edgeId": "1532", "cacheMiss": true
+                Evaluate check-a0
+                  · 587 "type": "forceEnd", "edgeId": "1532"
+                  · 587 "type": "updateEdge", "edgeId": "1532"
+              Put-match errors(a0)
+                · 588 "type": "addEdge", "edgeId": "1533"
+              · 589 "type": "addEdge", "edgeId": "1534"
+              · 590 "type": "addEdge", "edgeId": "1535"
+              · 591 "type": "addEdge", "edgeId": "1536"
+              · 592 "type": "addEdge", "edgeId": "1537"
+              Put-new ctx-a0(/001)
+                · 593 "type": "addNode", "nodeId": ["ctx-a0(/001)","Now","593"]
+                · 593 "type": "addEdge", "edgeId": "1538"
+                Signal ctx-a0(/001)
+                  · 593 "type": "signalingBegin", "nodeId": ["ctx-a0(/001)","Now","593"]
+                  · 593 "type": "edgeSignaled", "edgeId": "1060"
+                  · 593 "type": "edgeSignaled", "edgeId": "1075"
+                  · 593 "type": "edgeSignaled", "edgeId": "1156"
+                  · 593 "type": "edgeSignaled", "edgeId": "1441"
+                  · 593 "type": "edgeSignaled", "edgeId": "1140"
+                  · 593 "type": "edgeSignaled", "edgeId": "1139"
+                  · 593 "type": "edgeSignaled", "edgeId": "1138"
+                  · 593 "type": "edgeSignaled", "edgeId": "1137"
+                  · 593 "type": "edgeSignaled", "edgeId": "1122"
+                  · 593 "type": "edgeSignaled", "edgeId": "1065"
+                  · 593 "type": "edgeSignaled", "edgeId": "1071"
+                  · 593 "type": "edgeSignaled", "edgeId": "1068"
+                  · 593 "type": "edgeSignaled", "edgeId": "1067"
+                  · 593 "type": "edgeSignaled", "edgeId": "1066"
+                  · 593 "type": "signalingEnd", "nodeId": ["ctx-a0(/001)","Now","593"]
+              Put-match ctx-a0(/00)
+                · 594 "type": "addEdge", "edgeId": "1539"
+              Put-match ctx-a0(/0)
+                · 595 "type": "addEdge", "edgeId": "1540"
+              Put-match ctx-a0(/)
+                · 596 "type": "addEdge", "edgeId": "1541"
+              Put-match defs(def-a0-value)
+                · 597 "type": "addEdge", "edgeId": "1542"
+              · 598 "type": "forceEnd", "edgeId": "1051"
+              · 598 "type": "updateEdge", "edgeId": "1051"
+          · 598 "type": "edgeAligned", "edgeId": "1051"
+          Force-repair defs(def-b1-node)
+            · 599 "type": "forceBegin", "edgeId": "1065", "cacheHit": 264
+            · 599 "type": "repairBegin", "nodeId": ["defs(def-b1-node)","Now","41"]
+            Repair-aligned defs(def-b1-node)
+              Force-repair defs(def-a1-node)
+                · 600 "type": "forceBegin", "edgeId": "1066", "cacheHit": 107
+                · 600 "type": "repairBegin", "nodeId": ["defs(def-a1-node)","Now","34"]
+                Repair-aligned defs(def-a1-node)
+                  Force-repair defs(def-b0-node)
+                    · 601 "type": "forceBegin", "edgeId": "1067", "cacheHit": 90
+                    · 601 "type": "repairBegin", "nodeId": ["defs(def-b0-node)","Now","33"]
+                    Repair-aligned defs(def-b0-node)
+                      Force-repair defs(def-b0-step)
+                        · 602 "type": "forceBegin", "edgeId": "1068", "cacheHit": 89
+                        · 602 "type": "repairBegin", "nodeId": ["defs(def-b0-step)","Now","18"]
+                        Repair-reevaluated defs(def-b0-step)
+                          Force-repair check-b0
+                            · 603 "type": "forceBegin", "edgeId": "1071", "cacheHit": 78
+                            · 603 "type": "repairBegin", "nodeId": ["check-b0","Now","72"]
+                            Repair-reevaluated check-b0
+                              · 603 "type": "removeEdge", "edgeId": "1072"
+                              · 603 "type": "removeEdge", "edgeId": "1073"
+                              · 603 "type": "removeEdge", "edgeId": "1074"
+                              · 603 "type": "removeEdge", "edgeId": "1075"
+                              · 604 "type": "addNode", "nodeId": ["check-b0","Now","604"]
+                              · 604 "type": "repairEnd", "nodeId": ["check-b0","Now","72"], "outcome": "reevaluated"
+                              Evaluate check-b0
+                                · 605 "type": "addEdge", "edgeId": "1543"
+                                · 606 "type": "addEdge", "edgeId": "1544"
+                                · 607 "type": "addEdge", "edgeId": "1545"
+                                · 608 "type": "addEdge", "edgeId": "1546"
+                                · 609 "type": "forceEnd", "edgeId": "1071"
+                                · 609 "type": "updateEdge", "edgeId": "1071"
+                          · 609 "type": "removeEdge", "edgeId": "1069"
+                          · 609 "type": "removeEdge", "edgeId": "1070"
+                          · 609 "type": "removeEdge", "edgeId": "1071"
+                          · 609 "type": "removeEdge", "edgeId": "1076"
+                          · 609 "type": "removeEdge", "edgeId": "1077"
+                          · 609 "type": "removeEdge", "edgeId": "1078"
+                          · 609 "type": "removeEdge", "edgeId": "1079"
+                          · 609 "type": "removeEdge", "edgeId": "1080"
+                          · 609 "type": "removeEdge", "edgeId": "1081"
+                          · 609 "type": "removeEdge", "edgeId": "1082"
+                          · 609 "type": "removeEdge", "edgeId": "1083"
+                          · 609 "type": "removeEdge", "edgeId": "1084"
+                          · 609 "type": "removeEdge", "edgeId": "1085"
+                          · 610 "type": "addNode", "nodeId": ["defs(def-b0-step)","Now","610"]
+                          · 610 "type": "repairEnd", "nodeId": ["defs(def-b0-step)","Now","18"], "outcome": "reevaluated"
+                          Evaluate defs(def-b0-step)
+                            · 611 "type": "addEdge", "edgeId": "1547"
+                            Put-match check-b0
+                              · 612 "type": "addEdge", "edgeId": "1548"
+                            Force-hit check-b0
+                              · 613 "type": "forceBegin", "edgeId": "1549", "cacheHit": 609
+                              · 613 "type": "forceEnd", "edgeId": "1549"
+                            Put-new errors(b0)
+                              · 614 "type": "addNode", "nodeId": ["errors(b0)","Now","614"]
+                              · 614 "type": "addEdge", "edgeId": "1550"
+                              Signal errors(b0)
+                                · 614 "type": "signalingBegin", "nodeId": ["errors(b0)","Now","614"]
+                                · 614 "type": "edgeSignaled", "edgeId": "1360"
+                                · 614 "type": "edgeSignaled", "edgeId": "1457"
+                                · 614 "type": "signalingEnd", "nodeId": ["errors(b0)","Now","614"]
+                            · 615 "type": "addEdge", "edgeId": "1551"
+                            · 616 "type": "addEdge", "edgeId": "1552"
+                            · 617 "type": "addEdge", "edgeId": "1553"
+                            · 618 "type": "addEdge", "edgeId": "1554"
+                            Put-match ctx-b0(/100)
+                              · 619 "type": "addEdge", "edgeId": "1555"
+                            Put-match ctx-b0(/10)
+                              · 620 "type": "addEdge", "edgeId": "1556"
+                            Put-match ctx-b0(/1)
+                              · 621 "type": "addEdge", "edgeId": "1557"
+                            Put-match ctx-b0(/)
+                              · 622 "type": "addEdge", "edgeId": "1558"
+                            Put-match defs(def-b0-value)
+                              · 623 "type": "addEdge", "edgeId": "1559"
+                            · 624 "type": "forceEnd", "edgeId": "1068"
+                            · 624 "type": "updateEdge", "edgeId": "1068"
+                      · 624 "type": "edgeAligned", "edgeId": "1068"
+                      · 624 "type": "repairEnd", "nodeId": ["defs(def-b0-node)","Now","33"], "outcome": "aligned"
+                      · 624 "type": "forceEnd", "edgeId": "1067"
+                  · 624 "type": "edgeAligned", "edgeId": "1067"
+                  · 624 "type": "repairEnd", "nodeId": ["defs(def-a1-node)","Now","34"], "outcome": "aligned"
+                  · 624 "type": "forceEnd", "edgeId": "1066"
+              · 624 "type": "edgeAligned", "edgeId": "1066"
+              Force-repair defs(def-a2-node)
+                · 625 "type": "forceBegin", "edgeId": "1122", "cacheHit": 263
+                · 625 "type": "repairBegin", "nodeId": ["defs(def-a2-node)","Now","40"]
+                Repair-aligned defs(def-a2-node)
+                  Force-repair defs(def-a4-node)
+                    · 626 "type": "forceBegin", "edgeId": "1137", "cacheHit": 262
+                    · 626 "type": "repairBegin", "nodeId": ["defs(def-a4-node)","Now","39"]
+                    Repair-aligned defs(def-a4-node)
+                      Force-repair defs(def-a3-node)
+                        · 627 "type": "forceBegin", "edgeId": "1138", "cacheHit": 219
+                        · 627 "type": "repairBegin", "nodeId": ["defs(def-a3-node)","Now","37"]
+                        Repair-aligned defs(def-a3-node)
+                          Force-repair defs(def-b2-node)
+                            · 628 "type": "forceBegin", "edgeId": "1139", "cacheHit": 176
+                            · 628 "type": "repairBegin", "nodeId": ["defs(def-b2-node)","Now","35"]
+                            Repair-aligned defs(def-b2-node)
+                              Force-repair defs(def-b2-step)
+                                · 629 "type": "forceBegin", "edgeId": "1140", "cacheHit": 175
+                                · 629 "type": "repairBegin", "nodeId": ["defs(def-b2-step)","Now","22"]
+                                Repair-reevaluated defs(def-b2-step)
+                                  · 629 "type": "removeEdge", "edgeId": "1141"
+                                  · 629 "type": "removeEdge", "edgeId": "1142"
+                                  · 629 "type": "removeEdge", "edgeId": "1143"
+                                  · 629 "type": "removeEdge", "edgeId": "1152"
+                                  · 629 "type": "removeEdge", "edgeId": "1153"
+                                  · 629 "type": "removeEdge", "edgeId": "1154"
+                                  · 629 "type": "removeEdge", "edgeId": "1155"
+                                  · 629 "type": "removeEdge", "edgeId": "1156"
+                                  · 629 "type": "removeEdge", "edgeId": "1157"
+                                  · 629 "type": "removeEdge", "edgeId": "1158"
+                                  · 629 "type": "removeEdge", "edgeId": "1159"
+                                  · 629 "type": "removeEdge", "edgeId": "1160"
+                                  · 629 "type": "removeEdge", "edgeId": "1161"
+                                  · 630 "type": "addNode", "nodeId": ["defs(def-b2-step)","Now","630"]
+                                  · 630 "type": "repairEnd", "nodeId": ["defs(def-b2-step)","Now","22"], "outcome": "reevaluated"
+                                  Evaluate defs(def-b2-step)
+                                    · 631 "type": "addEdge", "edgeId": "1560"
+                                    Put-match check-b2
+                                      · 632 "type": "addEdge", "edgeId": "1561"
+                                    Force-hit check-b2
+                                      · 633 "type": "forceBegin", "edgeId": "1562", "cacheHit": 164
+                                      · 633 "type": "forceEnd", "edgeId": "1562"
+                                    Put-match errors(b2)
+                                      · 634 "type": "addEdge", "edgeId": "1563"
+                                    · 635 "type": "addEdge", "edgeId": "1564"
+                                    · 636 "type": "addEdge", "edgeId": "1565"
+                                    · 637 "type": "addEdge", "edgeId": "1566"
+                                    · 638 "type": "addEdge", "edgeId": "1567"
+                                    Put-new ctx-b2(/001)
+                                      · 639 "type": "addNode", "nodeId": ["ctx-b2(/001)","Now","639"]
+                                      · 639 "type": "addEdge", "edgeId": "1568"
+                                      Signal ctx-b2(/001)
+                                        · 639 "type": "signalingBegin", "nodeId": ["ctx-b2(/001)","Now","639"]
+                                        · 639 "type": "edgeSignaled", "edgeId": "1230"
+                                        · 639 "type": "edgeSignaled", "edgeId": "1214"
+                                        · 639 "type": "edgeSignaled", "edgeId": "1213"
+                                        · 639 "type": "signalingEnd", "nodeId": ["ctx-b2(/001)","Now","639"]
+                                    Put-match ctx-b2(/00)
+                                      · 640 "type": "addEdge", "edgeId": "1569"
+                                    Put-match ctx-b2(/0)
+                                      · 641 "type": "addEdge", "edgeId": "1570"
+                                    Put-match ctx-b2(/)
+                                      · 642 "type": "addEdge", "edgeId": "1571"
+                                    Put-match defs(def-b2-value)
+                                      · 643 "type": "addEdge", "edgeId": "1572"
+                                    · 644 "type": "forceEnd", "edgeId": "1140"
+                                    · 644 "type": "updateEdge", "edgeId": "1140"
+                              · 644 "type": "edgeAligned", "edgeId": "1140"
+                              · 644 "type": "repairEnd", "nodeId": ["defs(def-b2-node)","Now","35"], "outcome": "aligned"
+                              · 644 "type": "forceEnd", "edgeId": "1139"
+                          · 644 "type": "edgeAligned", "edgeId": "1139"
+                          · 644 "type": "repairEnd", "nodeId": ["defs(def-a3-node)","Now","37"], "outcome": "aligned"
+                          · 644 "type": "forceEnd", "edgeId": "1138"
+                      · 644 "type": "edgeAligned", "edgeId": "1138"
+                      Force-repair defs(def-b4-node)
+                        · 645 "type": "forceBegin", "edgeId": "1213", "cacheHit": 261
+                        · 645 "type": "repairBegin", "nodeId": ["defs(def-b4-node)","Now","38"]
+                        Repair-aligned defs(def-b4-node)
+                          Force-repair defs(def-b4-step)
+                            · 646 "type": "forceBegin", "edgeId": "1214", "cacheHit": 260
+                            · 646 "type": "repairBegin", "nodeId": ["defs(def-b4-step)","Now","26"]
+                            Repair-reevaluated defs(def-b4-step)
+                              · 646 "type": "removeEdge", "edgeId": "1215"
+                              · 646 "type": "removeEdge", "edgeId": "1216"
+                              · 646 "type": "removeEdge", "edgeId": "1217"
+                              · 646 "type": "removeEdge", "edgeId": "1226"
+                              · 646 "type": "removeEdge", "edgeId": "1227"
+                              · 646 "type": "removeEdge", "edgeId": "1228"
+                              · 646 "type": "removeEdge", "edgeId": "1229"
+                              · 646 "type": "removeEdge", "edgeId": "1230"
+                              · 646 "type": "removeEdge", "edgeId": "1231"
+                              · 646 "type": "removeEdge", "edgeId": "1232"
+                              · 646 "type": "removeEdge", "edgeId": "1233"
+                              · 646 "type": "removeEdge", "edgeId": "1234"
+                              · 646 "type": "removeEdge", "edgeId": "1235"
+                              · 647 "type": "addNode", "nodeId": ["defs(def-b4-step)","Now","647"]
+                              · 647 "type": "repairEnd", "nodeId": ["defs(def-b4-step)","Now","26"], "outcome": "reevaluated"
+                              Evaluate defs(def-b4-step)
+                                · 648 "type": "addEdge", "edgeId": "1573"
+                                Put-match check-b4
+                                  · 649 "type": "addEdge", "edgeId": "1574"
+                                Force-hit check-b4
+                                  · 650 "type": "forceBegin", "edgeId": "1575", "cacheHit": 249
+                                  · 650 "type": "forceEnd", "edgeId": "1575"
+                                Put-match errors(b4)
+                                  · 651 "type": "addEdge", "edgeId": "1576"
+                                · 652 "type": "addEdge", "edgeId": "1577"
+                                · 653 "type": "addEdge", "edgeId": "1578"
+                                · 654 "type": "addEdge", "edgeId": "1579"
+                                · 655 "type": "addEdge", "edgeId": "1580"
+                                Put-new ctx-b4(/001)
+                                  · 656 "type": "addNode", "nodeId": ["ctx-b4(/001)","Now","656"]
+                                  · 656 "type": "addEdge", "edgeId": "1581"
+                                  Signal ctx-b4(/001)
+                                    · 656 "type": "signalingBegin", "nodeId": ["ctx-b4(/001)","Now","656"]
+                                    · 656 "type": "edgeSignaled", "edgeId": "1354"
+                                    · 656 "type": "edgeSignaled", "edgeId": "1451"
+                                    · 656 "type": "signalingEnd", "nodeId": ["ctx-b4(/001)","Now","656"]
+                                Put-match ctx-b4(/00)
+                                  · 657 "type": "addEdge", "edgeId": "1582"
+                                Put-match ctx-b4(/0)
+                                  · 658 "type": "addEdge", "edgeId": "1583"
+                                Put-match ctx-b4(/)
+                                  · 659 "type": "addEdge", "edgeId": "1584"
+                                Put-match defs(def-b4-value)
+                                  · 660 "type": "addEdge", "edgeId": "1585"
+                                · 661 "type": "forceEnd", "edgeId": "1214"
+                                · 661 "type": "updateEdge", "edgeId": "1214"
+                          · 661 "type": "edgeAligned", "edgeId": "1214"
+                          · 661 "type": "repairEnd", "nodeId": ["defs(def-b4-node)","Now","38"], "outcome": "aligned"
+                          · 661 "type": "forceEnd", "edgeId": "1213"
+                      · 661 "type": "edgeAligned", "edgeId": "1213"
+                      · 661 "type": "repairEnd", "nodeId": ["defs(def-a4-node)","Now","39"], "outcome": "aligned"
+                      · 661 "type": "forceEnd", "edgeId": "1137"
+                  · 661 "type": "edgeAligned", "edgeId": "1137"
+                  · 661 "type": "repairEnd", "nodeId": ["defs(def-a2-node)","Now","40"], "outcome": "aligned"
+                  · 661 "type": "forceEnd", "edgeId": "1122"
+              · 661 "type": "edgeAligned", "edgeId": "1122"
+              · 661 "type": "repairEnd", "nodeId": ["defs(def-b1-node)","Now","41"], "outcome": "aligned"
+              · 661 "type": "forceEnd", "edgeId": "1065"
+          · 661 "type": "edgeAligned", "edgeId": "1065"
+          · 661 "type": "repairEnd", "nodeId": ["defs(def-a0-node)","Now","42"], "outcome": "aligned"
+          · 661 "type": "forceEnd", "edgeId": "1050"
+      · 661 "type": "edgeAligned", "edgeId": "1050"
+      · 661 "type": "repairEnd", "nodeId": ["defs(def-a5-node)","Now","48"], "outcome": "aligned"
+      · 661 "type": "forceEnd", "edgeId": "1529"
+  · 662 "type": "addEdge", "edgeId": "1586"
+  · 663 "type": "addEdge", "edgeId": "1587"
+  · 664 "type": "addEdge", "edgeId": "1588"
+  · 665 "type": "addEdge", "edgeId": "1589"
+  · 666 "type": "addEdge", "edgeId": "1590"
+  · 667 "type": "addEdge", "edgeId": "1591"
+  · 668 "type": "addEdge", "edgeId": "1592"
+  · 669 "type": "addEdge", "edgeId": "1593"
+  · 670 "type": "addEdge", "edgeId": "1594"
+  · 671 "type": "addEdge", "edgeId": "1595"
+  · 672 "type": "addEdge", "edgeId": "1596"
+  · 673 "type": "addEdge", "edgeId": "1597"
+  · 674 "type": "addEdge", "edgeId": "1598"
+  · 675 "type": "addEdge", "edgeId": "1599"
+  · 676 "type": "addEdge", "edgeId": "1600"
+  · 677 "type": "addEdge", "edgeId": "1601"
+  · 678 "type": "addEdge", "edgeId": "1602"
+  · 679 "type": "addEdge", "edgeId": "1603"
+  · 680 "type": "addEdge", "edgeId": "1604"
+  · 681 "type": "addEdge", "edgeId": "1605"
+  · 682 "type": "addEdge", "edgeId": "1606"
+  · 683 "type": "addEdge", "edgeId": "1607"
+  · 684 "type": "addEdge", "edgeId": "1608"
+  · 685 "type": "addEdge", "edgeId": "1609"
+  · 686 "type": "addEdge", "edgeId": "1610"
+  · 687 "type": "addEdge", "edgeId": "1611"
+  · 688 "type": "addEdge", "edgeId": "1612"
+  · 689 "type": "addEdge", "edgeId": "1613"
+  · 690 "type": "addEdge", "edgeId": "1614"
+  · 691 "type": "addEdge", "edgeId": "1615"
+  · 692 "type": "addEdge", "edgeId": "1616"
+  · 693 "type": "addEdge", "edgeId": "1617"
+  · 694 "type": "addEdge", "edgeId": "1618"
+  · 695 "type": "addEdge", "edgeId": "1619"
+  · 696 "type": "addEdge", "edgeId": "1620"
+  · 697 "type": "addEdge", "edgeId": "1621"
+  · 698 "type": "addEdge", "edgeId": "1622"
+  · 699 "type": "addEdge", "edgeId": "1623"
+  · 700 "type": "addEdge", "edgeId": "1624"
+  · 701 "type": "addEdge", "edgeId": "1625"
+  · 702 "type": "addEdge", "edgeId": "1626"
+  · 703 "type": "addEdge", "edgeId": "1627"
+  · 704 "type": "addEdge", "edgeId": "1628"
+  · 705 "type": "addEdge", "edgeId": "1629"
+  · 706 "type": "addEdge", "edgeId": "1630"
+  · 707 "type": "addEdge", "edgeId": "1631"
+  · 708 "type": "addEdge", "edgeId": "1632"
+  · 709 "type": "addEdge", "edgeId": "1633"
+  · 710 "type": "addEdge", "edgeId": "1634"
+  · 711 "type": "addEdge", "edgeId": "1635"
+  · 712 "type": "addEdge", "edgeId": "1636"
+  · 713 "type": "addEdge", "edgeId": "1637"
+  · 714 "type": "addEdge", "edgeId": "1638"
+  · 715 "type": "addEdge", "edgeId": "1639"
+  · 716 "type": "addEdge", "edgeId": "1640"
+  · 717 "type": "addEdge", "edgeId": "1641"
+  · 718 "type": "addEdge", "edgeId": "1642"
+  · 719 "type": "addEdge", "edgeId": "1643"
+  · 720 "type": "addEdge", "edgeId": "1644"
+  · 721 "type": "addEdge", "edgeId": "1645"
+  · 722 "type": "addEdge", "edgeId": "1646"
+  · 723 "type": "addEdge", "edgeId": "1647"
+  · 724 "type": "addEdge", "edgeId": "1648"
+  · 725 "type": "addEdge", "edgeId": "1649"
+  · 726 "type": "addEdge", "edgeId": "1650"
+  · 727 "type": "addEdge", "edgeId": "1651"
+  · 728 "type": "addEdge", "edgeId": "1652"
+  · 729 "type": "addEdge", "edgeId": "1653"
+  · 730 "type": "addEdge", "edgeId": "1654"
+  · 731 "type": "addEdge", "edgeId": "1655"
+  · 732 "type": "addEdge", "edgeId": "1656"
+  · 733 "type": "addEdge", "edgeId": "1657"
+  · 734 "type": "addEdge", "edgeId": "1658"
+  · 735 "type": "addEdge", "edgeId": "1659"
+  · 736 "type": "addEdge", "edgeId": "1660"
+  · 737 "type": "addEdge", "edgeId": "1661"
+  · 738 "type": "addEdge", "edgeId": "1662"
+  · 739 "type": "addEdge", "edgeId": "1663"
+  · 740 "type": "addEdge", "edgeId": "1664"
+  · 741 "type": "addEdge", "edgeId": "1665"
+  · 742 "type": "addEdge", "edgeId": "1666"
+  · 743 "type": "addEdge", "edgeId": "1667"
+  Put-new defs(def-a0-step)
+    · 744 "type": "addNode", "nodeId": ["defs(def-a0-step)","Now","744"]
+    · 744 "type": "addEdge", "edgeId": "1668"
+    Signal defs(def-a0-step)
+      · 744 "type": "signalingBegin", "nodeId": ["defs(def-a0-step)","Now","744"]
+      · 744 "type": "edgeSignaled", "edgeId": "1051"
+      · 744 "type": "edgeSignaled", "edgeId": "1050"
+      · 744 "type": "edgeSignaled", "edgeId": "1529"
+      · 744 "type": "signalingEnd", "nodeId": ["defs(def-a0-step)","Now","744"]
+  Force-repair defs(def-a5-node)
+    · 745 "type": "forceBegin", "edgeId": "1669", "cacheHit": 396
+    · 745 "type": "repairBegin", "nodeId": ["defs(def-a5-node)","Now","48"]
+    Repair-aligned defs(def-a5-node)
+      Force-repair defs(def-a0-node)
+        · 746 "type": "forceBegin", "edgeId": "1050", "cacheHit": 265
+        · 746 "type": "repairBegin", "nodeId": ["defs(def-a0-node)","Now","42"]
+        Repair-aligned defs(def-a0-node)
+          Force-miss defs(def-a0-step)
+            · 747 "type": "forceBegin", "edgeId": "1051", "cacheMiss": true
+            Evaluate defs(def-a0-step)
+              · 748 "type": "addEdge", "edgeId": "1670"
+              Put-new check-a0
+                · 749 "type": "addNode", "nodeId": ["check-a0","Now","749"]
+                · 749 "type": "addEdge", "edgeId": "1671"
+                Signal check-a0
+                  · 749 "type": "signalingBegin", "nodeId": ["check-a0","Now","749"]
+                  · 749 "type": "edgeSignaled", "edgeId": "1531"
+                  · 749 "type": "edgeSignaled", "edgeId": "1532"
+                  · 749 "type": "signalingEnd", "nodeId": ["check-a0","Now","749"]
+              Force-miss check-a0
+                · 750 "type": "addEdge", "edgeId": "1672"
+                · 750 "type": "forceBegin", "edgeId": "1672", "cacheMiss": true
+                Evaluate check-a0
+                  · 751 "type": "forceEnd", "edgeId": "1672"
+                  · 751 "type": "updateEdge", "edgeId": "1672"
+              Put-match errors(a0)
+                · 752 "type": "addEdge", "edgeId": "1673"
+              · 753 "type": "addEdge", "edgeId": "1674"
+              · 754 "type": "addEdge", "edgeId": "1675"
+              · 755 "type": "addEdge", "edgeId": "1676"
+              · 756 "type": "addEdge", "edgeId": "1677"
+              Put-new ctx-a0(/001)
+                · 757 "type": "addNode", "nodeId": ["ctx-a0(/001)","Now","757"]
+                · 757 "type": "addEdge", "edgeId": "1678"
+                Signal ctx-a0(/001)
+                  · 757 "type": "signalingBegin", "nodeId": ["ctx-a0(/001)","Now","757"]
+                  · 757 "type": "edgeSignaled", "edgeId": "1538"
+                  · 757 "type": "edgeSignaled", "edgeId": "1546"
+                  · 757 "type": "edgeSignaled", "edgeId": "1567"
+                  · 757 "type": "edgeSignaled", "edgeId": "1140"
+                  · 757 "type": "edgeSignaled", "edgeId": "1139"
+                  · 757 "type": "edgeSignaled", "edgeId": "1138"
+                  · 757 "type": "edgeSignaled", "edgeId": "1137"
+                  · 757 "type": "edgeSignaled", "edgeId": "1122"
+                  · 757 "type": "edgeSignaled", "edgeId": "1065"
+                  · 757 "type": "edgeSignaled", "edgeId": "1549"
+                  · 757 "type": "edgeSignaled", "edgeId": "1068"
+                  · 757 "type": "edgeSignaled", "edgeId": "1067"
+                  · 757 "type": "edgeSignaled", "edgeId": "1066"
+                  · 757 "type": "signalingEnd", "nodeId": ["ctx-a0(/001)","Now","757"]
+              Put-match ctx-a0(/00)
+                · 758 "type": "addEdge", "edgeId": "1679"
+              Put-match ctx-a0(/0)
+                · 759 "type": "addEdge", "edgeId": "1680"
+              Put-match ctx-a0(/)
+                · 760 "type": "addEdge", "edgeId": "1681"
+              Put-match defs(def-a0-value)
+                · 761 "type": "addEdge", "edgeId": "1682"
+              · 762 "type": "forceEnd", "edgeId": "1051"
+              · 762 "type": "updateEdge", "edgeId": "1051"
+          · 762 "type": "edgeAligned", "edgeId": "1051"
+          Force-repair defs(def-b1-node)
+            · 763 "type": "forceBegin", "edgeId": "1065", "cacheHit": 264
+            · 763 "type": "repairBegin", "nodeId": ["defs(def-b1-node)","Now","41"]
+            Repair-aligned defs(def-b1-node)
+              Force-repair defs(def-a1-node)
+                · 764 "type": "forceBegin", "edgeId": "1066", "cacheHit": 107
+                · 764 "type": "repairBegin", "nodeId": ["defs(def-a1-node)","Now","34"]
+                Repair-aligned defs(def-a1-node)
+                  Force-repair defs(def-b0-node)
+                    · 765 "type": "forceBegin", "edgeId": "1067", "cacheHit": 90
+                    · 765 "type": "repairBegin", "nodeId": ["defs(def-b0-node)","Now","33"]
+                    Repair-aligned defs(def-b0-node)
+                      Force-repair defs(def-b0-step)
+                        · 766 "type": "forceBegin", "edgeId": "1068", "cacheHit": 624
+                        · 766 "type": "repairBegin", "nodeId": ["defs(def-b0-step)","Now","610"]
+                        Repair-reevaluated defs(def-b0-step)
+                          Force-repair check-b0
+                            · 767 "type": "forceBegin", "edgeId": "1549", "cacheHit": 609
+                            · 767 "type": "repairBegin", "nodeId": ["check-b0","Now","604"]
+                            Repair-reevaluated check-b0
+                              · 767 "type": "removeEdge", "edgeId": "1543"
+                              · 767 "type": "removeEdge", "edgeId": "1544"
+                              · 767 "type": "removeEdge", "edgeId": "1545"
+                              · 767 "type": "removeEdge", "edgeId": "1546"
+                              · 768 "type": "addNode", "nodeId": ["check-b0","Now","768"]
+                              · 768 "type": "repairEnd", "nodeId": ["check-b0","Now","604"], "outcome": "reevaluated"
+                              Evaluate check-b0
+                                · 769 "type": "addEdge", "edgeId": "1683"
+                                · 770 "type": "addEdge", "edgeId": "1684"
+                                · 771 "type": "addEdge", "edgeId": "1685"
+                                · 772 "type": "addEdge", "edgeId": "1686"
+                                · 773 "type": "forceEnd", "edgeId": "1549"
+                                · 773 "type": "updateEdge", "edgeId": "1549"
+                          · 773 "type": "removeEdge", "edgeId": "1547"
+                          · 773 "type": "removeEdge", "edgeId": "1548"
+                          · 773 "type": "removeEdge", "edgeId": "1549"
+                          · 773 "type": "removeEdge", "edgeId": "1550"
+                          · 773 "type": "removeEdge", "edgeId": "1551"
+                          · 773 "type": "removeEdge", "edgeId": "1552"
+                          · 773 "type": "removeEdge", "edgeId": "1553"
+                          · 773 "type": "removeEdge", "edgeId": "1554"
+                          · 773 "type": "removeEdge", "edgeId": "1555"
+                          · 773 "type": "removeEdge", "edgeId": "1556"
+                          · 773 "type": "removeEdge", "edgeId": "1557"
+                          · 773 "type": "removeEdge", "edgeId": "1558"
+                          · 773 "type": "removeEdge", "edgeId": "1559"
+                          · 774 "type": "addNode", "nodeId": ["defs(def-b0-step)","Now","774"]
+                          · 774 "type": "repairEnd", "nodeId": ["defs(def-b0-step)","Now","610"], "outcome": "reevaluated"
+                          Evaluate defs(def-b0-step)
+                            · 775 "type": "addEdge", "edgeId": "1687"
+                            Put-match check-b0
+                              · 776 "type": "addEdge", "edgeId": "1688"
+                            Force-hit check-b0
+                              · 777 "type": "forceBegin", "edgeId": "1689", "cacheHit": 773
+                              · 777 "type": "forceEnd", "edgeId": "1689"
+                            Put-new errors(b0)
+                              · 778 "type": "addNode", "nodeId": ["errors(b0)","Now","778"]
+                              · 778 "type": "addEdge", "edgeId": "1690"
+                              Signal errors(b0)
+                                · 778 "type": "signalingBegin", "nodeId": ["errors(b0)","Now","778"]
+                                · 778 "type": "edgeSignaled", "edgeId": "1597"
+                                · 778 "type": "signalingEnd", "nodeId": ["errors(b0)","Now","778"]
+                            · 779 "type": "addEdge", "edgeId": "1691"
+                            · 780 "type": "addEdge", "edgeId": "1692"
+                            · 781 "type": "addEdge", "edgeId": "1693"
+                            · 782 "type": "addEdge", "edgeId": "1694"
+                            Put-match ctx-b0(/100)
+                              · 783 "type": "addEdge", "edgeId": "1695"
+                            Put-match ctx-b0(/10)
+                              · 784 "type": "addEdge", "edgeId": "1696"
+                            Put-match ctx-b0(/1)
+                              · 785 "type": "addEdge", "edgeId": "1697"
+                            Put-match ctx-b0(/)
+                              · 786 "type": "addEdge", "edgeId": "1698"
+                            Put-match defs(def-b0-value)
+                              · 787 "type": "addEdge", "edgeId": "1699"
+                            · 788 "type": "forceEnd", "edgeId": "1068"
+                            · 788 "type": "updateEdge", "edgeId": "1068"
+                      · 788 "type": "edgeAligned", "edgeId": "1068"
+                      · 788 "type": "repairEnd", "nodeId": ["defs(def-b0-node)","Now","33"], "outcome": "aligned"
+                      · 788 "type": "forceEnd", "edgeId": "1067"
+                  · 788 "type": "edgeAligned", "edgeId": "1067"
+                  · 788 "type": "repairEnd", "nodeId": ["defs(def-a1-node)","Now","34"], "outcome": "aligned"
+                  · 788 "type": "forceEnd", "edgeId": "1066"
+              · 788 "type": "edgeAligned", "edgeId": "1066"
+              Force-repair defs(def-a2-node)
+                · 789 "type": "forceBegin", "edgeId": "1122", "cacheHit": 263
+                · 789 "type": "repairBegin", "nodeId": ["defs(def-a2-node)","Now","40"]
+                Repair-aligned defs(def-a2-node)
+                  Force-repair defs(def-a4-node)
+                    · 790 "type": "forceBegin", "edgeId": "1137", "cacheHit": 262
+                    · 790 "type": "repairBegin", "nodeId": ["defs(def-a4-node)","Now","39"]
+                    Repair-aligned defs(def-a4-node)
+                      Force-repair defs(def-a3-node)
+                        · 791 "type": "forceBegin", "edgeId": "1138", "cacheHit": 219
+                        · 791 "type": "repairBegin", "nodeId": ["defs(def-a3-node)","Now","37"]
+                        Repair-aligned defs(def-a3-node)
+                          Force-repair defs(def-b2-node)
+                            · 792 "type": "forceBegin", "edgeId": "1139", "cacheHit": 176
+                            · 792 "type": "repairBegin", "nodeId": ["defs(def-b2-node)","Now","35"]
+                            Repair-aligned defs(def-b2-node)
+                              Force-repair defs(def-b2-step)
+                                · 793 "type": "forceBegin", "edgeId": "1140", "cacheHit": 644
+                                · 793 "type": "repairBegin", "nodeId": ["defs(def-b2-step)","Now","630"]
+                                Repair-reevaluated defs(def-b2-step)
+                                  · 793 "type": "removeEdge", "edgeId": "1560"
+                                  · 793 "type": "removeEdge", "edgeId": "1561"
+                                  · 793 "type": "removeEdge", "edgeId": "1562"
+                                  · 793 "type": "removeEdge", "edgeId": "1563"
+                                  · 793 "type": "removeEdge", "edgeId": "1564"
+                                  · 793 "type": "removeEdge", "edgeId": "1565"
+                                  · 793 "type": "removeEdge", "edgeId": "1566"
+                                  · 793 "type": "removeEdge", "edgeId": "1567"
+                                  · 793 "type": "removeEdge", "edgeId": "1568"
+                                  · 793 "type": "removeEdge", "edgeId": "1569"
+                                  · 793 "type": "removeEdge", "edgeId": "1570"
+                                  · 793 "type": "removeEdge", "edgeId": "1571"
+                                  · 793 "type": "removeEdge", "edgeId": "1572"
+                                  · 794 "type": "addNode", "nodeId": ["defs(def-b2-step)","Now","794"]
+                                  · 794 "type": "repairEnd", "nodeId": ["defs(def-b2-step)","Now","630"], "outcome": "reevaluated"
+                                  Evaluate defs(def-b2-step)
+                                    · 795 "type": "addEdge", "edgeId": "1700"
+                                    Put-match check-b2
+                                      · 796 "type": "addEdge", "edgeId": "1701"
+                                    Force-hit check-b2
+                                      · 797 "type": "forceBegin", "edgeId": "1702", "cacheHit": 164
+                                      · 797 "type": "forceEnd", "edgeId": "1702"
+                                    Put-match errors(b2)
+                                      · 798 "type": "addEdge", "edgeId": "1703"
+                                    · 799 "type": "addEdge", "edgeId": "1704"
+                                    · 800 "type": "addEdge", "edgeId": "1705"
+                                    · 801 "type": "addEdge", "edgeId": "1706"
+                                    · 802 "type": "addEdge", "edgeId": "1707"
+                                    Put-new ctx-b2(/001)
+                                      · 803 "type": "addNode", "nodeId": ["ctx-b2(/001)","Now","803"]
+                                      · 803 "type": "addEdge", "edgeId": "1708"
+                                      Signal ctx-b2(/001)
+                                        · 803 "type": "signalingBegin", "nodeId": ["ctx-b2(/001)","Now","803"]
+                                        · 803 "type": "edgeSignaled", "edgeId": "1580"
+                                        · 803 "type": "edgeSignaled", "edgeId": "1214"
+                                        · 803 "type": "edgeSignaled", "edgeId": "1213"
+                                        · 803 "type": "signalingEnd", "nodeId": ["ctx-b2(/001)","Now","803"]
+                                    Put-match ctx-b2(/00)
+                                      · 804 "type": "addEdge", "edgeId": "1709"
+                                    Put-match ctx-b2(/0)
+                                      · 805 "type": "addEdge", "edgeId": "1710"
+                                    Put-match ctx-b2(/)
+                                      · 806 "type": "addEdge", "edgeId": "1711"
+                                    Put-match defs(def-b2-value)
+                                      · 807 "type": "addEdge", "edgeId": "1712"
+                                    · 808 "type": "forceEnd", "edgeId": "1140"
+                                    · 808 "type": "updateEdge", "edgeId": "1140"
+                              · 808 "type": "edgeAligned", "edgeId": "1140"
+                              · 808 "type": "repairEnd", "nodeId": ["defs(def-b2-node)","Now","35"], "outcome": "aligned"
+                              · 808 "type": "forceEnd", "edgeId": "1139"
+                          · 808 "type": "edgeAligned", "edgeId": "1139"
+                          · 808 "type": "repairEnd", "nodeId": ["defs(def-a3-node)","Now","37"], "outcome": "aligned"
+                          · 808 "type": "forceEnd", "edgeId": "1138"
+                      · 808 "type": "edgeAligned", "edgeId": "1138"
+                      Force-repair defs(def-b4-node)
+                        · 809 "type": "forceBegin", "edgeId": "1213", "cacheHit": 261
+                        · 809 "type": "repairBegin", "nodeId": ["defs(def-b4-node)","Now","38"]
+                        Repair-aligned defs(def-b4-node)
+                          Force-repair defs(def-b4-step)
+                            · 810 "type": "forceBegin", "edgeId": "1214", "cacheHit": 661
+                            · 810 "type": "repairBegin", "nodeId": ["defs(def-b4-step)","Now","647"]
+                            Repair-reevaluated defs(def-b4-step)
+                              · 810 "type": "removeEdge", "edgeId": "1573"
+                              · 810 "type": "removeEdge", "edgeId": "1574"
+                              · 810 "type": "removeEdge", "edgeId": "1575"
+                              · 810 "type": "removeEdge", "edgeId": "1576"
+                              · 810 "type": "removeEdge", "edgeId": "1577"
+                              · 810 "type": "removeEdge", "edgeId": "1578"
+                              · 810 "type": "removeEdge", "edgeId": "1579"
+                              · 810 "type": "removeEdge", "edgeId": "1580"
+                              · 810 "type": "removeEdge", "edgeId": "1581"
+                              · 810 "type": "removeEdge", "edgeId": "1582"
+                              · 810 "type": "removeEdge", "edgeId": "1583"
+                              · 810 "type": "removeEdge", "edgeId": "1584"
+                              · 810 "type": "removeEdge", "edgeId": "1585"
+                              · 811 "type": "addNode", "nodeId": ["defs(def-b4-step)","Now","811"]
+                              · 811 "type": "repairEnd", "nodeId": ["defs(def-b4-step)","Now","647"], "outcome": "reevaluated"
+                              Evaluate defs(def-b4-step)
+                                · 812 "type": "addEdge", "edgeId": "1713"
+                                Put-match check-b4
+                                  · 813 "type": "addEdge", "edgeId": "1714"
+                                Force-hit check-b4
+                                  · 814 "type": "forceBegin", "edgeId": "1715", "cacheHit": 249
+                                  · 814 "type": "forceEnd", "edgeId": "1715"
+                                Put-match errors(b4)
+                                  · 815 "type": "addEdge", "edgeId": "1716"
+                                · 816 "type": "addEdge", "edgeId": "1717"
+                                · 817 "type": "addEdge", "edgeId": "1718"
+                                · 818 "type": "addEdge", "edgeId": "1719"
+                                · 819 "type": "addEdge", "edgeId": "1720"
+                                Put-new ctx-b4(/001)
+                                  · 820 "type": "addNode", "nodeId": ["ctx-b4(/001)","Now","820"]
+                                  · 820 "type": "addEdge", "edgeId": "1721"
+                                  Signal ctx-b4(/001)
+                                    · 820 "type": "signalingBegin", "nodeId": ["ctx-b4(/001)","Now","820"]
+                                    · 820 "type": "edgeSignaled", "edgeId": "1591"
+                                    · 820 "type": "signalingEnd", "nodeId": ["ctx-b4(/001)","Now","820"]
+                                Put-match ctx-b4(/00)
+                                  · 821 "type": "addEdge", "edgeId": "1722"
+                                Put-match ctx-b4(/0)
+                                  · 822 "type": "addEdge", "edgeId": "1723"
+                                Put-match ctx-b4(/)
+                                  · 823 "type": "addEdge", "edgeId": "1724"
+                                Put-match defs(def-b4-value)
+                                  · 824 "type": "addEdge", "edgeId": "1725"
+                                · 825 "type": "forceEnd", "edgeId": "1214"
+                                · 825 "type": "updateEdge", "edgeId": "1214"
+                          · 825 "type": "edgeAligned", "edgeId": "1214"
+                          · 825 "type": "repairEnd", "nodeId": ["defs(def-b4-node)","Now","38"], "outcome": "aligned"
+                          · 825 "type": "forceEnd", "edgeId": "1213"
+                      · 825 "type": "edgeAligned", "edgeId": "1213"
+                      · 825 "type": "repairEnd", "nodeId": ["defs(def-a4-node)","Now","39"], "outcome": "aligned"
+                      · 825 "type": "forceEnd", "edgeId": "1137"
+                  · 825 "type": "edgeAligned", "edgeId": "1137"
+                  · 825 "type": "repairEnd", "nodeId": ["defs(def-a2-node)","Now","40"], "outcome": "aligned"
+                  · 825 "type": "forceEnd", "edgeId": "1122"
+              · 825 "type": "edgeAligned", "edgeId": "1122"
+              · 825 "type": "repairEnd", "nodeId": ["defs(def-b1-node)","Now","41"], "outcome": "aligned"
+              · 825 "type": "forceEnd", "edgeId": "1065"
+          · 825 "type": "edgeAligned", "edgeId": "1065"
+          · 825 "type": "repairEnd", "nodeId": ["defs(def-a0-node)","Now","42"], "outcome": "aligned"
+          · 825 "type": "forceEnd", "edgeId": "1050"
+      · 825 "type": "edgeAligned", "edgeId": "1050"
+      · 825 "type": "repairEnd", "nodeId": ["defs(def-a5-node)","Now","48"], "outcome": "aligned"
+      · 825 "type": "forceEnd", "edgeId": "1669"
+  · 826 "type": "addEdge", "edgeId": "1726"
+  · 827 "type": "addEdge", "edgeId": "1727"
+  · 828 "type": "addEdge", "edgeId": "1728"
+  · 829 "type": "addEdge", "edgeId": "1729"
+  · 830 "type": "addEdge", "edgeId": "1730"
+  · 831 "type": "addEdge", "edgeId": "1731"
+  · 832 "type": "addEdge", "edgeId": "1732"
+  · 833 "type": "addEdge", "edgeId": "1733"
+  · 834 "type": "addEdge", "edgeId": "1734"
+  · 835 "type": "addEdge", "edgeId": "1735"
+  · 836 "type": "addEdge", "edgeId": "1736"
+  · 837 "type": "addEdge", "edgeId": "1737"
+  · 838 "type": "addEdge", "edgeId": "1738"
+  · 839 "type": "addEdge", "edgeId": "1739"
+  · 840 "type": "addEdge", "edgeId": "1740"
+  · 841 "type": "addEdge", "edgeId": "1741"
+  · 842 "type": "addEdge", "edgeId": "1742"
+  · 843 "type": "addEdge", "edgeId": "1743"
+  · 844 "type": "addEdge", "edgeId": "1744"
+  · 845 "type": "addEdge", "edgeId": "1745"
+  · 846 "type": "addEdge", "edgeId": "1746"
+  · 847 "type": "addEdge", "edgeId": "1747"
+  · 848 "type": "addEdge", "edgeId": "1748"
+  · 849 "type": "addEdge", "edgeId": "1749"
+  · 850 "type": "addEdge", "edgeId": "1750"
+  · 851 "type": "addEdge", "edgeId": "1751"
+  · 852 "type": "addEdge", "edgeId": "1752"
+  · 853 "type": "addEdge", "edgeId": "1753"
+  · 854 "type": "addEdge", "edgeId": "1754"
+  · 855 "type": "addEdge", "edgeId": "1755"
+  · 856 "type": "addEdge", "edgeId": "1756"
+  · 857 "type": "addEdge", "edgeId": "1757"
+  · 858 "type": "addEdge", "edgeId": "1758"
+  · 859 "type": "addEdge", "edgeId": "1759"
+  · 860 "type": "addEdge", "edgeId": "1760"
+  · 861 "type": "addEdge", "edgeId": "1761"
+  · 862 "type": "addEdge", "edgeId": "1762"
+  · 863 "type": "addEdge", "edgeId": "1763"
+  · 864 "type": "addEdge", "edgeId": "1764"
+  · 865 "type": "addEdge", "edgeId": "1765"
+  · 866 "type": "addEdge", "edgeId": "1766"
+  · 867 "type": "addEdge", "edgeId": "1767"
+  · 868 "type": "addEdge", "edgeId": "1768"
+  · 869 "type": "addEdge", "edgeId": "1769"
+  · 870 "type": "addEdge", "edgeId": "1770"
+  · 871 "type": "addEdge", "edgeId": "1771"
+  · 872 "type": "addEdge", "edgeId": "1772"
+  · 873 "type": "addEdge", "edgeId": "1773"
+  · 874 "type": "addEdge", "edgeId": "1774"
+  · 875 "type": "addEdge", "edgeId": "1775"
+  · 876 "type": "addEdge", "edgeId": "1776"
+  · 877 "type": "addEdge", "edgeId": "1777"
+  · 878 "type": "addEdge", "edgeId": "1778"
+  · 879 "type": "addEdge", "edgeId": "1779"
+  · 880 "type": "addEdge", "edgeId": "1780"
+  · 881 "type": "addEdge", "edgeId": "1781"
+  · 882 "type": "addEdge", "edgeId": "1782"
+  · 883 "type": "addEdge", "edgeId": "1783"
+  · 884 "type": "addEdge", "edgeId": "1784"
+  · 885 "type": "addEdge", "edgeId": "1785"
+  · 886 "type": "addEdge", "edgeId": "1786"
+  · 887 "type": "addEdge", "edgeId": "1787"
+  · 888 "type": "addEdge", "edgeId": "1788"
+  · 889 "type": "addEdge", "edgeId": "1789"
+  · 890 "type": "addEdge", "edgeId": "1790"
+  · 891 "type": "addEdge", "edgeId": "1791"
+  · 892 "type": "addEdge", "edgeId": "1792"
+  · 893 "type": "addEdge", "edgeId": "1793"
+  · 894 "type": "addEdge", "edgeId": "1794"
+  · 895 "type": "addEdge", "edgeId": "1795"
+  · 896 "type": "addEdge", "edgeId": "1796"
+  · 897 "type": "addEdge", "edgeId": "1797"
+  · 898 "type": "addEdge", "edgeId": "1798"
+  · 899 "type": "addEdge", "edgeId": "1799"
+  · 900 "type": "addEdge", "edgeId": "1800"
+  · 901 "type": "addEdge", "edgeId": "1801"
+  · 902 "type": "addEdge", "edgeId": "1802"
+  · 903 "type": "addEdge", "edgeId": "1803"
+  · 904 "type": "addEdge", "edgeId": "1804"
+  · 905 "type": "addEdge", "edgeId": "1805"
+  · 906 "type": "addEdge", "edgeId": "1806"
+  · 907 "type": "addEdge", "edgeId": "1807"
+  Put-new defs(def-a4-step)
+    · 908 "type": "addNode", "nodeId": ["defs(def-a4-step)","Now","908"]
+    · 908 "type": "addEdge", "edgeId": "1808"
+    Signal defs(def-a4-step)
+      · 908 "type": "signalingBegin", "nodeId": ["defs(def-a4-step)","Now","908"]
+      · 908 "type": "edgeSignaled", "edgeId": "1199"
+      · 908 "type": "edgeSignaled", "edgeId": "1137"
+      · 908 "type": "edgeSignaled", "edgeId": "1122"
+      · 908 "type": "edgeSignaled", "edgeId": "1065"
+      · 908 "type": "edgeSignaled", "edgeId": "1050"
+      · 908 "type": "edgeSignaled", "edgeId": "1669"
+      · 908 "type": "signalingEnd", "nodeId": ["defs(def-a4-step)","Now","908"]
+  Force-repair defs(def-a5-node)
+    · 909 "type": "forceBegin", "edgeId": "1809", "cacheHit": 396
+    · 909 "type": "repairBegin", "nodeId": ["defs(def-a5-node)","Now","48"]
+    Repair-aligned defs(def-a5-node)
+      Force-repair defs(def-a0-node)
+        · 910 "type": "forceBegin", "edgeId": "1050", "cacheHit": 265
+        · 910 "type": "repairBegin", "nodeId": ["defs(def-a0-node)","Now","42"]
+        Repair-aligned defs(def-a0-node)
+          Force-repair defs(def-b1-node)
+            · 911 "type": "forceBegin", "edgeId": "1065", "cacheHit": 264
+            · 911 "type": "repairBegin", "nodeId": ["defs(def-b1-node)","Now","41"]
+            Repair-aligned defs(def-b1-node)
+              Force-repair defs(def-a2-node)
+                · 912 "type": "forceBegin", "edgeId": "1122", "cacheHit": 263
+                · 912 "type": "repairBegin", "nodeId": ["defs(def-a2-node)","Now","40"]
+                Repair-aligned defs(def-a2-node)
+                  Force-repair defs(def-a4-node)
+                    · 913 "type": "forceBegin", "edgeId": "1137", "cacheHit": 262
+                    · 913 "type": "repairBegin", "nodeId": ["defs(def-a4-node)","Now","39"]
+                    Repair-aligned defs(def-a4-node)
+                      Force-miss defs(def-a4-step)
+                        · 914 "type": "forceBegin", "edgeId": "1199", "cacheMiss": true
+                        Evaluate defs(def-a4-step)
+                          · 915 "type": "addEdge", "edgeId": "1810"
+                          Put-new check-a4
+                            · 916 "type": "addNode", "nodeId": ["check-a4","Now","916"]
+                            · 916 "type": "addEdge", "edgeId": "1811"
+                            Signal check-a4
+                              · 916 "type": "signalingBegin", "nodeId": ["check-a4","Now","916"]
+                              · 916 "type": "edgeSignaled", "edgeId": "1201"
+                              · 916 "type": "edgeSignaled", "edgeId": "1202"
+                              · 916 "type": "signalingEnd", "nodeId": ["check-a4","Now","916"]
+                          Force-miss check-a4
+                            · 917 "type": "addEdge", "edgeId": "1812"
+                            · 917 "type": "forceBegin", "edgeId": "1812", "cacheMiss": true
+                            Evaluate check-a4
+                              · 918 "type": "forceEnd", "edgeId": "1812"
+                              · 918 "type": "updateEdge", "edgeId": "1812"
+                          Put-match errors(a4)
+                            · 919 "type": "addEdge", "edgeId": "1813"
+                          · 920 "type": "addEdge", "edgeId": "1814"
+                          · 921 "type": "addEdge", "edgeId": "1815"
+                          · 922 "type": "addEdge", "edgeId": "1816"
+                          · 923 "type": "addEdge", "edgeId": "1817"
+                          Put-new ctx-a4(/000)
+                            · 924 "type": "addNode", "nodeId": ["ctx-a4(/000)","Now","924"]
+                            · 924 "type": "addEdge", "edgeId": "1818"
+                            Signal ctx-a4(/000)
+                              · 924 "type": "signalingBegin", "nodeId": ["ctx-a4(/000)","Now","924"]
+                              · 924 "type": "edgeSignaled", "edgeId": "1208"
+                              · 924 "type": "edgeSignaled", "edgeId": "1221"
+                              · 924 "type": "edgeSignaled", "edgeId": "1269"
+                              · 924 "type": "edgeSignaled", "edgeId": "1253"
+                              · 924 "type": "edgeSignaled", "edgeId": "1252"
+                              · 924 "type": "edgeSignaled", "edgeId": "1251"
+                              · 924 "type": "edgeSignaled", "edgeId": "1250"
+                              · 924 "type": "edgeSignaled", "edgeId": "1809"
+                              · 924 "type": "edgeSignaled", "edgeId": "1715"
+                              · 924 "type": "edgeSignaled", "edgeId": "1214"
+                              · 924 "type": "edgeSignaled", "edgeId": "1213"
+                              · 924 "type": "signalingEnd", "nodeId": ["ctx-a4(/000)","Now","924"]
+                          Put-match ctx-a4(/00)
+                            · 925 "type": "addEdge", "edgeId": "1819"
+                          Put-match ctx-a4(/0)
+                            · 926 "type": "addEdge", "edgeId": "1820"
+                          Put-match ctx-a4(/)
+                            · 927 "type": "addEdge", "edgeId": "1821"
+                          Put-match defs(def-a4-value)
+                            · 928 "type": "addEdge", "edgeId": "1822"
+                          · 929 "type": "forceEnd", "edgeId": "1199"
+                          · 929 "type": "updateEdge", "edgeId": "1199"
+                      · 929 "type": "edgeAligned", "edgeId": "1199"
+                      Force-repair defs(def-b4-node)
+                        · 930 "type": "forceBegin", "edgeId": "1213", "cacheHit": 261
+                        · 930 "type": "repairBegin", "nodeId": ["defs(def-b4-node)","Now","38"]
+                        Repair-aligned defs(def-b4-node)
+                          Force-repair defs(def-b4-step)
+                            · 931 "type": "forceBegin", "edgeId": "1214", "cacheHit": 825
+                            · 931 "type": "repairBegin", "nodeId": ["defs(def-b4-step)","Now","811"]
+                            Repair-reevaluated defs(def-b4-step)
+                              Force-repair check-b4
+                                · 932 "type": "forceBegin", "edgeId": "1715", "cacheHit": 249
+                                · 932 "type": "repairBegin", "nodeId": ["check-b4","Now","239"]
+                                Repair-reevaluated check-b4
+                                  · 932 "type": "removeEdge", "edgeId": "1218"
+                                  · 932 "type": "removeEdge", "edgeId": "1219"
+                                  · 932 "type": "removeEdge", "edgeId": "1220"
+                                  · 932 "type": "removeEdge", "edgeId": "1221"
+                                  · 932 "type": "removeEdge", "edgeId": "1222"
+                                  · 932 "type": "removeEdge", "edgeId": "1223"
+                                  · 932 "type": "removeEdge", "edgeId": "1224"
+                                  · 932 "type": "removeEdge", "edgeId": "1225"
+                                  · 933 "type": "addNode", "nodeId": ["check-b4","Now","933"]
+                                  · 933 "type": "repairEnd", "nodeId": ["check-b4","Now","239"], "outcome": "reevaluated"
+                                  Evaluate check-b4
+                                    · 934 "type": "addEdge", "edgeId": "1823"
+                                    · 935 "type": "addEdge", "edgeId": "1824"
+                                    · 936 "type": "addEdge", "edgeId": "1825"
+                                    · 937 "type": "addEdge", "edgeId": "1826"
+                                    · 938 "type": "addEdge", "edgeId": "1827"
+                                    · 939 "type": "addEdge", "edgeId": "1828"
+                                    · 940 "type": "addEdge", "edgeId": "1829"
+                                    · 941 "type": "addEdge", "edgeId": "1830"
+                                    · 942 "type": "forceEnd", "edgeId": "1715"
+                                    · 942 "type": "updateEdge", "edgeId": "1715"
+                              · 942 "type": "removeEdge", "edgeId": "1713"
+                              · 942 "type": "removeEdge", "edgeId": "1714"
+                              · 942 "type": "removeEdge", "edgeId": "1715"
+                              · 942 "type": "removeEdge", "edgeId": "1716"
+                              · 942 "type": "removeEdge", "edgeId": "1717"
+                              · 942 "type": "removeEdge", "edgeId": "1718"
+                              · 942 "type": "removeEdge", "edgeId": "1719"
+                              · 942 "type": "removeEdge", "edgeId": "1720"
+                              · 942 "type": "removeEdge", "edgeId": "1721"
+                              · 942 "type": "removeEdge", "edgeId": "1722"
+                              · 942 "type": "removeEdge", "edgeId": "1723"
+                              · 942 "type": "removeEdge", "edgeId": "1724"
+                              · 942 "type": "removeEdge", "edgeId": "1725"
+                              · 943 "type": "addNode", "nodeId": ["defs(def-b4-step)","Now","943"]
+                              · 943 "type": "repairEnd", "nodeId": ["defs(def-b4-step)","Now","811"], "outcome": "reevaluated"
+                              Evaluate defs(def-b4-step)
+                                · 944 "type": "addEdge", "edgeId": "1831"
+                                Put-match check-b4
+                                  · 945 "type": "addEdge", "edgeId": "1832"
+                                Force-hit check-b4
+                                  · 946 "type": "forceBegin", "edgeId": "1833", "cacheHit": 942
+                                  · 946 "type": "forceEnd", "edgeId": "1833"
+                                Put-new errors(b4)
+                                  · 947 "type": "addNode", "nodeId": ["errors(b4)","Now","947"]
+                                  · 947 "type": "addEdge", "edgeId": "1834"
+                                  Signal errors(b4)
+                                    · 947 "type": "signalingBegin", "nodeId": ["errors(b4)","Now","947"]
+                                    · 947 "type": "edgeSignaled", "edgeId": "1400"
+                                    · 947 "type": "edgeSignaled", "edgeId": "1497"
+                                    · 947 "type": "edgeSignaled", "edgeId": "1637"
+                                    · 947 "type": "edgeSignaled", "edgeId": "1777"
+                                    · 947 "type": "signalingEnd", "nodeId": ["errors(b4)","Now","947"]
+                                · 948 "type": "addEdge", "edgeId": "1835"
+                                · 949 "type": "addEdge", "edgeId": "1836"
+                                · 950 "type": "addEdge", "edgeId": "1837"
+                                · 951 "type": "addEdge", "edgeId": "1838"
+                                Put-match ctx-b4(/001)
+                                  · 952 "type": "addEdge", "edgeId": "1839"
+                                Put-match ctx-b4(/00)
+                                  · 953 "type": "addEdge", "edgeId": "1840"
+                                Put-match ctx-b4(/0)
+                                  · 954 "type": "addEdge", "edgeId": "1841"
+                                Put-match ctx-b4(/)
+                                  · 955 "type": "addEdge", "edgeId": "1842"
+                                Put-match defs(def-b4-value)
+                                  · 956 "type": "addEdge", "edgeId": "1843"
+                                · 957 "type": "forceEnd", "edgeId": "1214"
+                                · 957 "type": "updateEdge", "edgeId": "1214"
+                          · 957 "type": "edgeAligned", "edgeId": "1214"
+                          · 957 "type": "repairEnd", "nodeId": ["defs(def-b4-node)","Now","38"], "outcome": "aligned"
+                          · 957 "type": "forceEnd", "edgeId": "1213"
+                      · 957 "type": "edgeAligned", "edgeId": "1213"
+                      · 957 "type": "repairEnd", "nodeId": ["defs(def-a4-node)","Now","39"], "outcome": "aligned"
+                      · 957 "type": "forceEnd", "edgeId": "1137"
+                  · 957 "type": "edgeAligned", "edgeId": "1137"
+                  · 957 "type": "repairEnd", "nodeId": ["defs(def-a2-node)","Now","40"], "outcome": "aligned"
+                  · 957 "type": "forceEnd", "edgeId": "1122"
+              · 957 "type": "edgeAligned", "edgeId": "1122"
+              · 957 "type": "repairEnd", "nodeId": ["defs(def-b1-node)","Now","41"], "outcome": "aligned"
+              · 957 "type": "forceEnd", "edgeId": "1065"
+          · 957 "type": "edgeAligned", "edgeId": "1065"
+          · 957 "type": "repairEnd", "nodeId": ["defs(def-a0-node)","Now","42"], "outcome": "aligned"
+          · 957 "type": "forceEnd", "edgeId": "1050"
+      · 957 "type": "edgeAligned", "edgeId": "1050"
+      Force-repair defs(def-a7-node)
+        · 958 "type": "forceBegin", "edgeId": "1250", "cacheHit": 395
+        · 958 "type": "repairBegin", "nodeId": ["defs(def-a7-node)","Now","47"]
+        Repair-aligned defs(def-a7-node)
+          Force-repair defs(def-a6-node)
+            · 959 "type": "forceBegin", "edgeId": "1251", "cacheHit": 352
+            · 959 "type": "repairBegin", "nodeId": ["defs(def-a6-node)","Now","45"]
+            Repair-aligned defs(def-a6-node)
+              Force-repair defs(def-b5-node)
+                · 960 "type": "forceBegin", "edgeId": "1252", "cacheHit": 309
+                · 960 "type": "repairBegin", "nodeId": ["defs(def-b5-node)","Now","43"]
+                Repair-aligned defs(def-b5-node)
+                  Force-repair defs(def-b5-step)
+                    · 961 "type": "forceBegin", "edgeId": "1253", "cacheHit": 308
+                    · 961 "type": "repairBegin", "nodeId": ["defs(def-b5-step)","Now","28"]
+                    Repair-reevaluated defs(def-b5-step)
+                      · 961 "type": "removeEdge", "edgeId": "1254"
+                      · 961 "type": "removeEdge", "edgeId": "1255"
+                      · 961 "type": "removeEdge", "edgeId": "1256"
+                      · 961 "type": "removeEdge", "edgeId": "1265"
+                      · 961 "type": "removeEdge", "edgeId": "1266"
+                      · 961 "type": "removeEdge", "edgeId": "1267"
+                      · 961 "type": "removeEdge", "edgeId": "1268"
+                      · 961 "type": "removeEdge", "edgeId": "1269"
+                      · 961 "type": "removeEdge", "edgeId": "1270"
+                      · 961 "type": "removeEdge", "edgeId": "1271"
+                      · 961 "type": "removeEdge", "edgeId": "1272"
+                      · 961 "type": "removeEdge", "edgeId": "1273"
+                      · 961 "type": "removeEdge", "edgeId": "1274"
+                      · 962 "type": "addNode", "nodeId": ["defs(def-b5-step)","Now","962"]
+                      · 962 "type": "repairEnd", "nodeId": ["defs(def-b5-step)","Now","28"], "outcome": "reevaluated"
+                      Evaluate defs(def-b5-step)
+                        · 963 "type": "addEdge", "edgeId": "1844"
+                        Put-match check-b5
+                          · 964 "type": "addEdge", "edgeId": "1845"
+                        Force-hit check-b5
+                          · 965 "type": "forceBegin", "edgeId": "1846", "cacheHit": 297
+                          · 965 "type": "forceEnd", "edgeId": "1846"
+                        Put-match errors(b5)
+                          · 966 "type": "addEdge", "edgeId": "1847"
+                        · 967 "type": "addEdge", "edgeId": "1848"
+                        · 968 "type": "addEdge", "edgeId": "1849"
+                        · 969 "type": "addEdge", "edgeId": "1850"
+                        · 970 "type": "addEdge", "edgeId": "1851"
+                        Put-new ctx-b5(/000)
+                          · 971 "type": "addNode", "nodeId": ["ctx-b5(/000)","Now","971"]
+                          · 971 "type": "addEdge", "edgeId": "1852"
+                          Signal ctx-b5(/000)
+                            · 971 "type": "signalingBegin", "nodeId": ["ctx-b5(/000)","Now","971"]
+                            · 971 "type": "edgeSignaled", "edgeId": "1320"
+                            · 971 "type": "edgeSignaled", "edgeId": "1312"
+                            · 971 "type": "signalingEnd", "nodeId": ["ctx-b5(/000)","Now","971"]
+                        Put-match ctx-b5(/00)
+                          · 972 "type": "addEdge", "edgeId": "1853"
+                        Put-match ctx-b5(/0)
+                          · 973 "type": "addEdge", "edgeId": "1854"
+                        Put-match ctx-b5(/)
+                          · 974 "type": "addEdge", "edgeId": "1855"
+                        Put-match defs(def-b5-value)
+                          · 975 "type": "addEdge", "edgeId": "1856"
+                        · 976 "type": "forceEnd", "edgeId": "1253"
+                        · 976 "type": "updateEdge", "edgeId": "1253"
+                  · 976 "type": "edgeAligned", "edgeId": "1253"
+                  · 976 "type": "repairEnd", "nodeId": ["defs(def-b5-node)","Now","43"], "outcome": "aligned"
+                  · 976 "type": "forceEnd", "edgeId": "1252"
+              · 976 "type": "edgeAligned", "edgeId": "1252"
+              · 976 "type": "repairEnd", "nodeId": ["defs(def-a6-node)","Now","45"], "outcome": "aligned"
+              · 976 "type": "forceEnd", "edgeId": "1251"
+          · 976 "type": "edgeAligned", "edgeId": "1251"
+          Force-repair defs(def-a7-step)
+            · 977 "type": "forceBegin", "edgeId": "1312", "cacheHit": 368
+            · 977 "type": "repairBegin", "nodeId": ["defs(def-a7-step)","Now","31"]
+            Repair-reevaluated defs(def-a7-step)
+              · 977 "type": "removeEdge", "edgeId": "1313"
+              · 977 "type": "removeEdge", "edgeId": "1314"
+              · 977 "type": "removeEdge", "edgeId": "1315"
+              · 977 "type": "removeEdge", "edgeId": "1316"
+              · 977 "type": "removeEdge", "edgeId": "1317"
+              · 977 "type": "removeEdge", "edgeId": "1318"
+              · 977 "type": "removeEdge", "edgeId": "1319"
+              · 977 "type": "removeEdge", "edgeId": "1320"
+              · 977 "type": "removeEdge", "edgeId": "1321"
+              · 977 "type": "removeEdge", "edgeId": "1322"
+              · 977 "type": "removeEdge", "edgeId": "1323"
+              · 977 "type": "removeEdge", "edgeId": "1324"
+              · 977 "type": "removeEdge", "edgeId": "1325"
+              · 978 "type": "addNode", "nodeId": ["defs(def-a7-step)","Now","978"]
+              · 978 "type": "repairEnd", "nodeId": ["defs(def-a7-step)","Now","31"], "outcome": "reevaluated"
+              Evaluate defs(def-a7-step)
+                · 979 "type": "addEdge", "edgeId": "1857"
+                Put-match check-a7
+                  · 980 "type": "addEdge", "edgeId": "1858"
+                Force-hit check-a7
+                  · 981 "type": "forceBegin", "edgeId": "1859", "cacheHit": 357
+                  · 981 "type": "forceEnd", "edgeId": "1859"
+                Put-match errors(a7)
+                  · 982 "type": "addEdge", "edgeId": "1860"
+                · 983 "type": "addEdge", "edgeId": "1861"
+                · 984 "type": "addEdge", "edgeId": "1862"
+                · 985 "type": "addEdge", "edgeId": "1863"
+                · 986 "type": "addEdge", "edgeId": "1864"
+                Put-new ctx-a7(/000)
+                  · 987 "type": "addNode", "nodeId": ["ctx-a7(/000)","Now","987"]
+                  · 987 "type": "addEdge", "edgeId": "1865"
+                  Signal ctx-a7(/000)
+                    · 987 "type": "signalingBegin", "nodeId": ["ctx-a7(/000)","Now","987"]
+                    · 987 "type": "edgeSignaled", "edgeId": "1394"
+                    · 987 "type": "edgeSignaled", "edgeId": "1491"
+                    · 987 "type": "edgeSignaled", "edgeId": "1631"
+                    · 987 "type": "edgeSignaled", "edgeId": "1771"
+                    · 987 "type": "signalingEnd", "nodeId": ["ctx-a7(/000)","Now","987"]
+                Put-match ctx-a7(/00)
+                  · 988 "type": "addEdge", "edgeId": "1866"
+                Put-match ctx-a7(/0)
+                  · 989 "type": "addEdge", "edgeId": "1867"
+                Put-match ctx-a7(/)
+                  · 990 "type": "addEdge", "edgeId": "1868"
+                Put-match defs(def-a7-value)
+                  · 991 "type": "addEdge", "edgeId": "1869"
+                · 992 "type": "forceEnd", "edgeId": "1312"
+                · 992 "type": "updateEdge", "edgeId": "1312"
+          · 992 "type": "edgeAligned", "edgeId": "1312"
+          · 992 "type": "repairEnd", "nodeId": ["defs(def-a7-node)","Now","47"], "outcome": "aligned"
+          · 992 "type": "forceEnd", "edgeId": "1250"
+      · 992 "type": "edgeAligned", "edgeId": "1250"
+      · 992 "type": "repairEnd", "nodeId": ["defs(def-a5-node)","Now","48"], "outcome": "aligned"
+      · 992 "type": "forceEnd", "edgeId": "1809"
+  · 993 "type": "addEdge", "edgeId": "1870"
+  · 994 "type": "addEdge", "edgeId": "1871"
+  · 995 "type": "addEdge", "edgeId": "1872"
+  · 996 "type": "addEdge", "edgeId": "1873"
+  · 997 "type": "addEdge", "edgeId": "1874"
+  · 998 "type": "addEdge", "edgeId": "1875"
+  · 999 "type": "addEdge", "edgeId": "1876"
+  · 1000 "type": "addEdge", "edgeId": "1877"
+  · 1001 "type": "addEdge", "edgeId": "1878"
+  · 1002 "type": "addEdge", "edgeId": "1879"
+  · 1003 "type": "addEdge", "edgeId": "1880"
+  · 1004 "type": "addEdge", "edgeId": "1881"
+  · 1005 "type": "addEdge", "edgeId": "1882"
+  · 1006 "type": "addEdge", "edgeId": "1883"
+  · 1007 "type": "addEdge", "edgeId": "1884"
+  · 1008 "type": "addEdge", "edgeId": "1885"
+  · 1009 "type": "addEdge", "edgeId": "1886"
+  · 1010 "type": "addEdge", "edgeId": "1887"
+  · 1011 "type": "addEdge", "edgeId": "1888"
+  · 1012 "type": "addEdge", "edgeId": "1889"
+  · 1013 "type": "addEdge", "edgeId": "1890"
+  · 1014 "type": "addEdge", "edgeId": "1891"
+  · 1015 "type": "addEdge", "edgeId": "1892"
+  · 1016 "type": "addEdge", "edgeId": "1893"
+  · 1017 "type": "addEdge", "edgeId": "1894"
+  · 1018 "type": "addEdge", "edgeId": "1895"
+  · 1019 "type": "addEdge", "edgeId": "1896"
+  · 1020 "type": "addEdge", "edgeId": "1897"
+  · 1021 "type": "addEdge", "edgeId": "1898"
+  · 1022 "type": "addEdge", "edgeId": "1899"
+  · 1023 "type": "addEdge", "edgeId": "1900"
+  · 1024 "type": "addEdge", "edgeId": "1901"
+  · 1025 "type": "addEdge", "edgeId": "1902"
+  · 1026 "type": "addEdge", "edgeId": "1903"
+  · 1027 "type": "addEdge", "edgeId": "1904"
+  · 1028 "type": "addEdge", "edgeId": "1905"
+  · 1029 "type": "addEdge", "edgeId": "1906"
+  · 1030 "type": "addEdge", "edgeId": "1907"
+  · 1031 "type": "addEdge", "edgeId": "1908"
+  · 1032 "type": "addEdge", "edgeId": "1909"
+  · 1033 "type": "addEdge", "edgeId": "1910"
+  · 1034 "type": "addEdge", "edgeId": "1911"
+  · 1035 "type": "addEdge", "edgeId": "1912"
+  · 1036 "type": "addEdge", "edgeId": "1913"
+  · 1037 "type": "addEdge", "edgeId": "1914"
+  · 1038 "type": "addEdge", "edgeId": "1915"
+  · 1039 "type": "addEdge", "edgeId": "1916"
+  · 1040 "type": "addEdge", "edgeId": "1917"
+  · 1041 "type": "addEdge", "edgeId": "1918"
+  · 1042 "type": "addEdge", "edgeId": "1919"
+  · 1043 "type": "addEdge", "edgeId": "1920"
+  · 1044 "type": "addEdge", "edgeId": "1921"
+  · 1045 "type": "addEdge", "edgeId": "1922"
+  · 1046 "type": "addEdge", "edgeId": "1923"
+  · 1047 "type": "addEdge", "edgeId": "1924"
+  · 1048 "type": "addEdge", "edgeId": "1925"
+  · 1049 "type": "addEdge", "edgeId": "1926"
+  · 1050 "type": "addEdge", "edgeId": "1927"
+  · 1051 "type": "addEdge", "edgeId": "1928"
+  · 1052 "type": "addEdge", "edgeId": "1929"
+  · 1053 "type": "addEdge", "edgeId": "1930"
+  · 1054 "type": "addEdge", "edgeId": "1931"
+  · 1055 "type": "addEdge", "edgeId": "1932"
+  · 1056 "type": "addEdge", "edgeId": "1933"
+  · 1057 "type": "addEdge", "edgeId": "1934"
+  · 1058 "type": "addEdge", "edgeId": "1935"
+  · 1059 "type": "addEdge", "edgeId": "1936"
+  · 1060 "type": "addEdge", "edgeId": "1937"
+  · 1061 "type": "addEdge", "edgeId": "1938"
+  · 1062 "type": "addEdge", "edgeId": "1939"
+  · 1063 "type": "addEdge", "edgeId": "1940"
+  · 1064 "type": "addEdge", "edgeId": "1941"
+  · 1065 "type": "addEdge", "edgeId": "1942"
+  · 1066 "type": "addEdge", "edgeId": "1943"
+  · 1067 "type": "addEdge", "edgeId": "1944"
+  · 1068 "type": "addEdge", "edgeId": "1945"
+  · 1069 "type": "addEdge", "edgeId": "1946"
+  · 1070 "type": "addEdge", "edgeId": "1947"
+  · 1071 "type": "addEdge", "edgeId": "1948"
+  · 1072 "type": "addEdge", "edgeId": "1949"
+  · 1073 "type": "addEdge", "edgeId": "1950"
+  · 1074 "type": "addEdge", "edgeId": "1951"
+  Put-new defs(def-a4-step)
+    · 1075 "type": "addNode", "nodeId": ["defs(def-a4-step)","Now","1075"]
+    · 1075 "type": "addEdge", "edgeId": "1952"
+    Signal defs(def-a4-step)
+      · 1075 "type": "signalingBegin", "nodeId": ["defs(def-a4-step)","Now","1075"]
+      · 1075 "type": "edgeSignaled", "edgeId": "1199"
+      · 1075 "type": "edgeSignaled", "edgeId": "1137"
+      · 1075 "type": "edgeSignaled", "edgeId": "1122"
+      · 1075 "type": "edgeSignaled", "edgeId": "1065"
+      · 1075 "type": "edgeSignaled", "edgeId": "1050"
+      · 1075 "type": "signalingEnd", "nodeId": ["defs(def-a4-step)","Now","1075"]
+  Force-repair defs(def-a5-node)
+    · 1076 "type": "forceBegin", "edgeId": "1953", "cacheHit": 396
+    · 1076 "type": "repairBegin", "nodeId": ["defs(def-a5-node)","Now","48"]
+    Repair-aligned defs(def-a5-node)
+      Force-repair defs(def-a0-node)
+        · 1077 "type": "forceBegin", "edgeId": "1050", "cacheHit": 265
+        · 1077 "type": "repairBegin", "nodeId": ["defs(def-a0-node)","Now","42"]
+        Repair-aligned defs(def-a0-node)
+          Force-repair defs(def-b1-node)
+            · 1078 "type": "forceBegin", "edgeId": "1065", "cacheHit": 264
+            · 1078 "type": "repairBegin", "nodeId": ["defs(def-b1-node)","Now","41"]
+            Repair-aligned defs(def-b1-node)
+              Force-repair defs(def-a2-node)
+                · 1079 "type": "forceBegin", "edgeId": "1122", "cacheHit": 263
+                · 1079 "type": "repairBegin", "nodeId": ["defs(def-a2-node)","Now","40"]
+                Repair-aligned defs(def-a2-node)
+                  Force-repair defs(def-a4-node)
+                    · 1080 "type": "forceBegin", "edgeId": "1137", "cacheHit": 262
+                    · 1080 "type": "repairBegin", "nodeId": ["defs(def-a4-node)","Now","39"]
+                    Repair-aligned defs(def-a4-node)
+                      Force-miss defs(def-a4-step)
+                        · 1081 "type": "forceBegin", "edgeId": "1199", "cacheMiss": true
+                        Evaluate defs(def-a4-step)
+                          · 1082 "type": "addEdge", "edgeId": "1954"
+                          Put-new check-a4
+                            · 1083 "type": "addNode", "nodeId": ["check-a4","Now","1083"]
+                            · 1083 "type": "addEdge", "edgeId": "1955"
+                            Signal check-a4
+                              · 1083 "type": "signalingBegin", "nodeId": ["check-a4","Now","1083"]
+                              · 1083 "type": "edgeSignaled", "edgeId": "1811"
+                              · 1083 "type": "edgeSignaled", "edgeId": "1812"
+                              · 1083 "type": "signalingEnd", "nodeId": ["check-a4","Now","1083"]
+                          Force-miss check-a4
+                            · 1084 "type": "addEdge", "edgeId": "1956"
+                            · 1084 "type": "forceBegin", "edgeId": "1956", "cacheMiss": true
+                            Evaluate check-a4
+                              · 1085 "type": "forceEnd", "edgeId": "1956"
+                              · 1085 "type": "updateEdge", "edgeId": "1956"
+                          Put-match errors(a4)
+                            · 1086 "type": "addEdge", "edgeId": "1957"
+                          · 1087 "type": "addEdge", "edgeId": "1958"
+                          · 1088 "type": "addEdge", "edgeId": "1959"
+                          · 1089 "type": "addEdge", "edgeId": "1960"
+                          · 1090 "type": "addEdge", "edgeId": "1961"
+                          Put-new ctx-a4(/000)
+                            · 1091 "type": "addNode", "nodeId": ["ctx-a4(/000)","Now","1091"]
+                            · 1091 "type": "addEdge", "edgeId": "1962"
+                            Signal ctx-a4(/000)
+                              · 1091 "type": "signalingBegin", "nodeId": ["ctx-a4(/000)","Now","1091"]
+                              · 1091 "type": "edgeSignaled", "edgeId": "1818"
+                              · 1091 "type": "edgeSignaled", "edgeId": "1826"
+                              · 1091 "type": "edgeSignaled", "edgeId": "1851"
+                              · 1091 "type": "edgeSignaled", "edgeId": "1253"
+                              · 1091 "type": "edgeSignaled", "edgeId": "1252"
+                              · 1091 "type": "edgeSignaled", "edgeId": "1251"
+                              · 1091 "type": "edgeSignaled", "edgeId": "1250"
+                              · 1091 "type": "edgeSignaled", "edgeId": "1953"
+                              · 1091 "type": "edgeSignaled", "edgeId": "1833"
+                              · 1091 "type": "edgeSignaled", "edgeId": "1214"
+                              · 1091 "type": "edgeSignaled", "edgeId": "1213"
+                              · 1091 "type": "signalingEnd", "nodeId": ["ctx-a4(/000)","Now","1091"]
+                          Put-match ctx-a4(/00)
+                            · 1092 "type": "addEdge", "edgeId": "1963"
+                          Put-match ctx-a4(/0)
+                            · 1093 "type": "addEdge", "edgeId": "1964"
+                          Put-match ctx-a4(/)
+                            · 1094 "type": "addEdge", "edgeId": "1965"
+                          Put-match defs(def-a4-value)
+                            · 1095 "type": "addEdge", "edgeId": "1966"
+                          · 1096 "type": "forceEnd", "edgeId": "1199"
+                          · 1096 "type": "updateEdge", "edgeId": "1199"
+                      · 1096 "type": "edgeAligned", "edgeId": "1199"
+                      Force-repair defs(def-b4-node)
+                        · 1097 "type": "forceBegin", "edgeId": "1213", "cacheHit": 261
+                        · 1097 "type": "repairBegin", "nodeId": ["defs(def-b4-node)","Now","38"]
+                        Repair-aligned defs(def-b4-node)
+                          Force-repair defs(def-b4-step)
+                            · 1098 "type": "forceBegin", "edgeId": "1214", "cacheHit": 957
+                            · 1098 "type": "repairBegin", "nodeId": ["defs(def-b4-step)","Now","943"]
+                            Repair-reevaluated defs(def-b4-step)
+                              Force-repair check-b4
+                                · 1099 "type": "forceBegin", "edgeId": "1833", "cacheHit": 942
+                                · 1099 "type": "repairBegin", "nodeId": ["check-b4","Now","933"]
+                                Repair-reevaluated check-b4
+                                  · 1099 "type": "removeEdge", "edgeId": "1823"
+                                  · 1099 "type": "removeEdge", "edgeId": "1824"
+                                  · 1099 "type": "removeEdge", "edgeId": "1825"
+                                  · 1099 "type": "removeEdge", "edgeId": "1826"
+                                  · 1099 "type": "removeEdge", "edgeId": "1827"
+                                  · 1099 "type": "removeEdge", "edgeId": "1828"
+                                  · 1099 "type": "removeEdge", "edgeId": "1829"
+                                  · 1099 "type": "removeEdge", "edgeId": "1830"
+                                  · 1100 "type": "addNode", "nodeId": ["check-b4","Now","1100"]
+                                  · 1100 "type": "repairEnd", "nodeId": ["check-b4","Now","933"], "outcome": "reevaluated"
+                                  Evaluate check-b4
+                                    · 1101 "type": "addEdge", "edgeId": "1967"
+                                    · 1102 "type": "addEdge", "edgeId": "1968"
+                                    · 1103 "type": "addEdge", "edgeId": "1969"
+                                    · 1104 "type": "addEdge", "edgeId": "1970"
+                                    · 1105 "type": "addEdge", "edgeId": "1971"
+                                    · 1106 "type": "addEdge", "edgeId": "1972"
+                                    · 1107 "type": "addEdge", "edgeId": "1973"
+                                    · 1108 "type": "addEdge", "edgeId": "1974"
+                                    · 1109 "type": "forceEnd", "edgeId": "1833"
+                                    · 1109 "type": "updateEdge", "edgeId": "1833"
+                              · 1109 "type": "removeEdge", "edgeId": "1831"
+                              · 1109 "type": "removeEdge", "edgeId": "1832"
+                              · 1109 "type": "removeEdge", "edgeId": "1833"
+                              · 1109 "type": "removeEdge", "edgeId": "1834"
+                              · 1109 "type": "removeEdge", "edgeId": "1835"
+                              · 1109 "type": "removeEdge", "edgeId": "1836"
+                              · 1109 "type": "removeEdge", "edgeId": "1837"
+                              · 1109 "type": "removeEdge", "edgeId": "1838"
+                              · 1109 "type": "removeEdge", "edgeId": "1839"
+                              · 1109 "type": "removeEdge", "edgeId": "1840"
+                              · 1109 "type": "removeEdge", "edgeId": "1841"
+                              · 1109 "type": "removeEdge", "edgeId": "1842"
+                              · 1109 "type": "removeEdge", "edgeId": "1843"
+                              · 1110 "type": "addNode", "nodeId": ["defs(def-b4-step)","Now","1110"]
+                              · 1110 "type": "repairEnd", "nodeId": ["defs(def-b4-step)","Now","943"], "outcome": "reevaluated"
+                              Evaluate defs(def-b4-step)
+                                · 1111 "type": "addEdge", "edgeId": "1975"
+                                Put-match check-b4
+                                  · 1112 "type": "addEdge", "edgeId": "1976"
+                                Force-hit check-b4
+                                  · 1113 "type": "forceBegin", "edgeId": "1977", "cacheHit": 1109
+                                  · 1113 "type": "forceEnd", "edgeId": "1977"
+                                Put-new errors(b4)
+                                  · 1114 "type": "addNode", "nodeId": ["errors(b4)","Now","1114"]
+                                  · 1114 "type": "addEdge", "edgeId": "1978"
+                                  Signal errors(b4)
+                                    · 1114 "type": "signalingBegin", "nodeId": ["errors(b4)","Now","1114"]
+                                    · 1114 "type": "edgeSignaled", "edgeId": "1921"
+                                    · 1114 "type": "signalingEnd", "nodeId": ["errors(b4)","Now","1114"]
+                                · 1115 "type": "addEdge", "edgeId": "1979"
+                                · 1116 "type": "addEdge", "edgeId": "1980"
+                                · 1117 "type": "addEdge", "edgeId": "1981"
+                                · 1118 "type": "addEdge", "edgeId": "1982"
+                                Put-match ctx-b4(/001)
+                                  · 1119 "type": "addEdge", "edgeId": "1983"
+                                Put-match ctx-b4(/00)
+                                  · 1120 "type": "addEdge", "edgeId": "1984"
+                                Put-match ctx-b4(/0)
+                                  · 1121 "type": "addEdge", "edgeId": "1985"
+                                Put-match ctx-b4(/)
+                                  · 1122 "type": "addEdge", "edgeId": "1986"
+                                Put-match defs(def-b4-value)
+                                  · 1123 "type": "addEdge", "edgeId": "1987"
+                                · 1124 "type": "forceEnd", "edgeId": "1214"
+                                · 1124 "type": "updateEdge", "edgeId": "1214"
+                          · 1124 "type": "edgeAligned", "edgeId": "1214"
+                          · 1124 "type": "repairEnd", "nodeId": ["defs(def-b4-node)","Now","38"], "outcome": "aligned"
+                          · 1124 "type": "forceEnd", "edgeId": "1213"
+                      · 1124 "type": "edgeAligned", "edgeId": "1213"
+                      · 1124 "type": "repairEnd", "nodeId": ["defs(def-a4-node)","Now","39"], "outcome": "aligned"
+                      · 1124 "type": "forceEnd", "edgeId": "1137"
+                  · 1124 "type": "edgeAligned", "edgeId": "1137"
+                  · 1124 "type": "repairEnd", "nodeId": ["defs(def-a2-node)","Now","40"], "outcome": "aligned"
+                  · 1124 "type": "forceEnd", "edgeId": "1122"
+              · 1124 "type": "edgeAligned", "edgeId": "1122"
+              · 1124 "type": "repairEnd", "nodeId": ["defs(def-b1-node)","Now","41"], "outcome": "aligned"
+              · 1124 "type": "forceEnd", "edgeId": "1065"
+          · 1124 "type": "edgeAligned", "edgeId": "1065"
+          · 1124 "type": "repairEnd", "nodeId": ["defs(def-a0-node)","Now","42"], "outcome": "aligned"
+          · 1124 "type": "forceEnd", "edgeId": "1050"
+      · 1124 "type": "edgeAligned", "edgeId": "1050"
+      Force-repair defs(def-a7-node)
+        · 1125 "type": "forceBegin", "edgeId": "1250", "cacheHit": 395
+        · 1125 "type": "repairBegin", "nodeId": ["defs(def-a7-node)","Now","47"]
+        Repair-aligned defs(def-a7-node)
+          Force-repair defs(def-a6-node)
+            · 1126 "type": "forceBegin", "edgeId": "1251", "cacheHit": 352
+            · 1126 "type": "repairBegin", "nodeId": ["defs(def-a6-node)","Now","45"]
+            Repair-aligned defs(def-a6-node)
+              Force-repair defs(def-b5-node)
+                · 1127 "type": "forceBegin", "edgeId": "1252", "cacheHit": 309
+                · 1127 "type": "repairBegin", "nodeId": ["defs(def-b5-node)","Now","43"]
+                Repair-aligned defs(def-b5-node)
+                  Force-repair defs(def-b5-step)
+                    · 1128 "type": "forceBegin", "edgeId": "1253", "cacheHit": 976
+                    · 1128 "type": "repairBegin", "nodeId": ["defs(def-b5-step)","Now","962"]
+                    Repair-reevaluated defs(def-b5-step)
+                      · 1128 "type": "removeEdge", "edgeId": "1844"
+                      · 1128 "type": "removeEdge", "edgeId": "1845"
+                      · 1128 "type": "removeEdge", "edgeId": "1846"
+                      · 1128 "type": "removeEdge", "edgeId": "1847"
+                      · 1128 "type": "removeEdge", "edgeId": "1848"
+                      · 1128 "type": "removeEdge", "edgeId": "1849"
+                      · 1128 "type": "removeEdge", "edgeId": "1850"
+                      · 1128 "type": "removeEdge", "edgeId": "1851"
+                      · 1128 "type": "removeEdge", "edgeId": "1852"
+                      · 1128 "type": "removeEdge", "edgeId": "1853"
+                      · 1128 "type": "removeEdge", "edgeId": "1854"
+                      · 1128 "type": "removeEdge", "edgeId": "1855"
+                      · 1128 "type": "removeEdge", "edgeId": "1856"
+                      · 1129 "type": "addNode", "nodeId": ["defs(def-b5-step)","Now","1129"]
+                      · 1129 "type": "repairEnd", "nodeId": ["defs(def-b5-step)","Now","962"], "outcome": "reevaluated"
+                      Evaluate defs(def-b5-step)
+                        · 1130 "type": "addEdge", "edgeId": "1988"
+                        Put-match check-b5
+                          · 1131 "type": "addEdge", "edgeId": "1989"
+                        Force-hit check-b5
+                          · 1132 "type": "forceBegin", "edgeId": "1990", "cacheHit": 297
+                          · 1132 "type": "forceEnd", "edgeId": "1990"
+                        Put-match errors(b5)
+                          · 1133 "type": "addEdge", "edgeId": "1991"
+                        · 1134 "type": "addEdge", "edgeId": "1992"
+                        · 1135 "type": "addEdge", "edgeId": "1993"
+                        · 1136 "type": "addEdge", "edgeId": "1994"
+                        · 1137 "type": "addEdge", "edgeId": "1995"
+                        Put-new ctx-b5(/000)
+                          · 1138 "type": "addNode", "nodeId": ["ctx-b5(/000)","Now","1138"]
+                          · 1138 "type": "addEdge", "edgeId": "1996"
+                          Signal ctx-b5(/000)
+                            · 1138 "type": "signalingBegin", "nodeId": ["ctx-b5(/000)","Now","1138"]
+                            · 1138 "type": "edgeSignaled", "edgeId": "1864"
+                            · 1138 "type": "edgeSignaled", "edgeId": "1312"
+                            · 1138 "type": "signalingEnd", "nodeId": ["ctx-b5(/000)","Now","1138"]
+                        Put-match ctx-b5(/00)
+                          · 1139 "type": "addEdge", "edgeId": "1997"
+                        Put-match ctx-b5(/0)
+                          · 1140 "type": "addEdge", "edgeId": "1998"
+                        Put-match ctx-b5(/)
+                          · 1141 "type": "addEdge", "edgeId": "1999"
+                        Put-match defs(def-b5-value)
+                          · 1142 "type": "addEdge", "edgeId": "2000"
+                        · 1143 "type": "forceEnd", "edgeId": "1253"
+                        · 1143 "type": "updateEdge", "edgeId": "1253"
+                  · 1143 "type": "edgeAligned", "edgeId": "1253"
+                  · 1143 "type": "repairEnd", "nodeId": ["defs(def-b5-node)","Now","43"], "outcome": "aligned"
+                  · 1143 "type": "forceEnd", "edgeId": "1252"
+              · 1143 "type": "edgeAligned", "edgeId": "1252"
+              · 1143 "type": "repairEnd", "nodeId": ["defs(def-a6-node)","Now","45"], "outcome": "aligned"
+              · 1143 "type": "forceEnd", "edgeId": "1251"
+          · 1143 "type": "edgeAligned", "edgeId": "1251"
+          Force-repair defs(def-a7-step)
+            · 1144 "type": "forceBegin", "edgeId": "1312", "cacheHit": 992
+            · 1144 "type": "repairBegin", "nodeId": ["defs(def-a7-step)","Now","978"]
+            Repair-reevaluated defs(def-a7-step)
+              · 1144 "type": "removeEdge", "edgeId": "1857"
+              · 1144 "type": "removeEdge", "edgeId": "1858"
+              · 1144 "type": "removeEdge", "edgeId": "1859"
+              · 1144 "type": "removeEdge", "edgeId": "1860"
+              · 1144 "type": "removeEdge", "edgeId": "1861"
+              · 1144 "type": "removeEdge", "edgeId": "1862"
+              · 1144 "type": "removeEdge", "edgeId": "1863"
+              · 1144 "type": "removeEdge", "edgeId": "1864"
+              · 1144 "type": "removeEdge", "edgeId": "1865"
+              · 1144 "type": "removeEdge", "edgeId": "1866"
+              · 1144 "type": "removeEdge", "edgeId": "1867"
+              · 1144 "type": "removeEdge", "edgeId": "1868"
+              · 1144 "type": "removeEdge", "edgeId": "1869"
+              · 1145 "type": "addNode", "nodeId": ["defs(def-a7-step)","Now","1145"]
+              · 1145 "type": "repairEnd", "nodeId": ["defs(def-a7-step)","Now","978"], "outcome": "reevaluated"
+              Evaluate defs(def-a7-step)
+                · 1146 "type": "addEdge", "edgeId": "2001"
+                Put-match check-a7
+                  · 1147 "type": "addEdge", "edgeId": "2002"
+                Force-hit check-a7
+                  · 1148 "type": "forceBegin", "edgeId": "2003", "cacheHit": 357
+                  · 1148 "type": "forceEnd", "edgeId": "2003"
+                Put-match errors(a7)
+                  · 1149 "type": "addEdge", "edgeId": "2004"
+                · 1150 "type": "addEdge", "edgeId": "2005"
+                · 1151 "type": "addEdge", "edgeId": "2006"
+                · 1152 "type": "addEdge", "edgeId": "2007"
+                · 1153 "type": "addEdge", "edgeId": "2008"
+                Put-new ctx-a7(/000)
+                  · 1154 "type": "addNode", "nodeId": ["ctx-a7(/000)","Now","1154"]
+                  · 1154 "type": "addEdge", "edgeId": "2009"
+                  Signal ctx-a7(/000)
+                    · 1154 "type": "signalingBegin", "nodeId": ["ctx-a7(/000)","Now","1154"]
+                    · 1154 "type": "edgeSignaled", "edgeId": "1915"
+                    · 1154 "type": "signalingEnd", "nodeId": ["ctx-a7(/000)","Now","1154"]
+                Put-match ctx-a7(/00)
+                  · 1155 "type": "addEdge", "edgeId": "2010"
+                Put-match ctx-a7(/0)
+                  · 1156 "type": "addEdge", "edgeId": "2011"
+                Put-match ctx-a7(/)
+                  · 1157 "type": "addEdge", "edgeId": "2012"
+                Put-match defs(def-a7-value)
+                  · 1158 "type": "addEdge", "edgeId": "2013"
+                · 1159 "type": "forceEnd", "edgeId": "1312"
+                · 1159 "type": "updateEdge", "edgeId": "1312"
+          · 1159 "type": "edgeAligned", "edgeId": "1312"
+          · 1159 "type": "repairEnd", "nodeId": ["defs(def-a7-node)","Now","47"], "outcome": "aligned"
+          · 1159 "type": "forceEnd", "edgeId": "1250"
+      · 1159 "type": "edgeAligned", "edgeId": "1250"
+      · 1159 "type": "repairEnd", "nodeId": ["defs(def-a5-node)","Now","48"], "outcome": "aligned"
+      · 1159 "type": "forceEnd", "edgeId": "1953"
+  · 1160 "type": "addEdge", "edgeId": "2014"
+  · 1161 "type": "addEdge", "edgeId": "2015"
+  · 1162 "type": "addEdge", "edgeId": "2016"
+  · 1163 "type": "addEdge", "edgeId": "2017"
+  · 1164 "type": "addEdge", "edgeId": "2018"
+  · 1165 "type": "addEdge", "edgeId": "2019"
+  · 1166 "type": "addEdge", "edgeId": "2020"
+  · 1167 "type": "addEdge", "edgeId": "2021"
+  · 1168 "type": "addEdge", "edgeId": "2022"
+  · 1169 "type": "addEdge", "edgeId": "2023"
+  · 1170 "type": "addEdge", "edgeId": "2024"
+  · 1171 "type": "addEdge", "edgeId": "2025"
+  · 1172 "type": "addEdge", "edgeId": "2026"
+  · 1173 "type": "addEdge", "edgeId": "2027"
+  · 1174 "type": "addEdge", "edgeId": "2028"
+  · 1175 "type": "addEdge", "edgeId": "2029"
+  · 1176 "type": "addEdge", "edgeId": "2030"
+  · 1177 "type": "addEdge", "edgeId": "2031"
+  · 1178 "type": "addEdge", "edgeId": "2032"
+  · 1179 "type": "addEdge", "edgeId": "2033"
+  · 1180 "type": "addEdge", "edgeId": "2034"
+  · 1181 "type": "addEdge", "edgeId": "2035"
+  · 1182 "type": "addEdge", "edgeId": "2036"
+  · 1183 "type": "addEdge", "edgeId": "2037"
+  · 1184 "type": "addEdge", "edgeId": "2038"
+  · 1185 "type": "addEdge", "edgeId": "2039"
+  · 1186 "type": "addEdge", "edgeId": "2040"
+  · 1187 "type": "addEdge", "edgeId": "2041"
+  · 1188 "type": "addEdge", "edgeId": "2042"
+  · 1189 "type": "addEdge", "edgeId": "2043"
+  · 1190 "type": "addEdge", "edgeId": "2044"
+  · 1191 "type": "addEdge", "edgeId": "2045"
+  · 1192 "type": "addEdge", "edgeId": "2046"
+  · 1193 "type": "addEdge", "edgeId": "2047"
+  · 1194 "type": "addEdge", "edgeId": "2048"
+  · 1195 "type": "addEdge", "edgeId": "2049"
+  · 1196 "type": "addEdge", "edgeId": "2050"
+  · 1197 "type": "addEdge", "edgeId": "2051"
+  · 1198 "type": "addEdge", "edgeId": "2052"
+  · 1199 "type": "addEdge", "edgeId": "2053"
+  · 1200 "type": "addEdge", "edgeId": "2054"
+  · 1201 "type": "addEdge", "edgeId": "2055"
+  · 1202 "type": "addEdge", "edgeId": "2056"
+  · 1203 "type": "addEdge", "edgeId": "2057"
+  · 1204 "type": "addEdge", "edgeId": "2058"
+  · 1205 "type": "addEdge", "edgeId": "2059"
+  · 1206 "type": "addEdge", "edgeId": "2060"
+  · 1207 "type": "addEdge", "edgeId": "2061"
+  · 1208 "type": "addEdge", "edgeId": "2062"
+  · 1209 "type": "addEdge", "edgeId": "2063"
+  · 1210 "type": "addEdge", "edgeId": "2064"
+  · 1211 "type": "addEdge", "edgeId": "2065"
+  · 1212 "type": "addEdge", "edgeId": "2066"
+  · 1213 "type": "addEdge", "edgeId": "2067"
+  · 1214 "type": "addEdge", "edgeId": "2068"
+  · 1215 "type": "addEdge", "edgeId": "2069"
+  · 1216 "type": "addEdge", "edgeId": "2070"
+  · 1217 "type": "addEdge", "edgeId": "2071"
+  · 1218 "type": "addEdge", "edgeId": "2072"
+  · 1219 "type": "addEdge", "edgeId": "2073"
+  · 1220 "type": "addEdge", "edgeId": "2074"
+  · 1221 "type": "addEdge", "edgeId": "2075"
+  · 1222 "type": "addEdge", "edgeId": "2076"
+  · 1223 "type": "addEdge", "edgeId": "2077"
+  · 1224 "type": "addEdge", "edgeId": "2078"
+  · 1225 "type": "addEdge", "edgeId": "2079"
+  · 1226 "type": "addEdge", "edgeId": "2080"
+  · 1227 "type": "addEdge", "edgeId": "2081"
+  · 1228 "type": "addEdge", "edgeId": "2082"
+  · 1229 "type": "addEdge", "edgeId": "2083"
+  · 1230 "type": "addEdge", "edgeId": "2084"
+  · 1231 "type": "addEdge", "edgeId": "2085"
+  · 1232 "type": "addEdge", "edgeId": "2086"
+  · 1233 "type": "addEdge", "edgeId": "2087"
+  · 1234 "type": "addEdge", "edgeId": "2088"
+  · 1235 "type": "addEdge", "edgeId": "2089"
+  · 1236 "type": "addEdge", "edgeId": "2090"
+  · 1237 "type": "addEdge", "edgeId": "2091"
+  · 1238 "type": "addEdge", "edgeId": "2092"
+  · 1239 "type": "addEdge", "edgeId": "2093"
+  · 1240 "type": "addEdge", "edgeId": "2094"
+  · 1241 "type": "addEdge", "edgeId": "2095"
+  Put-new defs(def-a7-step)
+    · 1242 "type": "addNode", "nodeId": ["defs(def-a7-step)","Now","1242"]
+    · 1242 "type": "addEdge", "edgeId": "2096"
+    Signal defs(def-a7-step)
+      · 1242 "type": "signalingBegin", "nodeId": ["defs(def-a7-step)","Now","1242"]
+      · 1242 "type": "edgeSignaled", "edgeId": "1312"
+      · 1242 "type": "edgeSignaled", "edgeId": "1250"
+      · 1242 "type": "signalingEnd", "nodeId": ["defs(def-a7-step)","Now","1242"]
+  Force-repair defs(def-a5-node)
+    · 1243 "type": "forceBegin", "edgeId": "2097", "cacheHit": 396
+    · 1243 "type": "repairBegin", "nodeId": ["defs(def-a5-node)","Now","48"]
+    Repair-aligned defs(def-a5-node)
+      Force-repair defs(def-a7-node)
+        · 1244 "type": "forceBegin", "edgeId": "1250", "cacheHit": 395
+        · 1244 "type": "repairBegin", "nodeId": ["defs(def-a7-node)","Now","47"]
+        Repair-aligned defs(def-a7-node)
+          Force-miss defs(def-a7-step)
+            · 1245 "type": "forceBegin", "edgeId": "1312", "cacheMiss": true
+            Evaluate defs(def-a7-step)
+              · 1246 "type": "addEdge", "edgeId": "2098"
+              Put-new check-a7
+                · 1247 "type": "addNode", "nodeId": ["check-a7","Now","1247"]
+                · 1247 "type": "addEdge", "edgeId": "2099"
+                Signal check-a7
+                  · 1247 "type": "signalingBegin", "nodeId": ["check-a7","Now","1247"]
+                  · 1247 "type": "edgeSignaled", "edgeId": "2002"
+                  · 1247 "type": "edgeSignaled", "edgeId": "2003"
+                  · 1247 "type": "signalingEnd", "nodeId": ["check-a7","Now","1247"]
+              Force-miss check-a7
+                · 1248 "type": "addEdge", "edgeId": "2100"
+                · 1248 "type": "forceBegin", "edgeId": "2100", "cacheMiss": true
+                Evaluate check-a7
+                  · 1249 "type": "forceEnd", "edgeId": "2100"
+                  · 1249 "type": "updateEdge", "edgeId": "2100"
+              Put-match errors(a7)
+                · 1250 "type": "addEdge", "edgeId": "2101"
+              · 1251 "type": "addEdge", "edgeId": "2102"
+              · 1252 "type": "addEdge", "edgeId": "2103"
+              · 1253 "type": "addEdge", "edgeId": "2104"
+              · 1254 "type": "addEdge", "edgeId": "2105"
+              Put-match ctx-a7(/000)
+                · 1255 "type": "addEdge", "edgeId": "2106"
+              Put-match ctx-a7(/00)
+                · 1256 "type": "addEdge", "edgeId": "2107"
+              Put-match ctx-a7(/0)
+                · 1257 "type": "addEdge", "edgeId": "2108"
+              Put-match ctx-a7(/)
+                · 1258 "type": "addEdge", "edgeId": "2109"
+              Put-match defs(def-a7-value)
+                · 1259 "type": "addEdge", "edgeId": "2110"
+              · 1260 "type": "forceEnd", "edgeId": "1312"
+              · 1260 "type": "updateEdge", "edgeId": "1312"
+          · 1260 "type": "edgeAligned", "edgeId": "1312"
+          · 1260 "type": "repairEnd", "nodeId": ["defs(def-a7-node)","Now","47"], "outcome": "aligned"
+          · 1260 "type": "forceEnd", "edgeId": "1250"
+      · 1260 "type": "edgeAligned", "edgeId": "1250"
+      · 1260 "type": "repairEnd", "nodeId": ["defs(def-a5-node)","Now","48"], "outcome": "aligned"
+      · 1260 "type": "forceEnd", "edgeId": "2097"
+  · 1261 "type": "addEdge", "edgeId": "2111"
+  · 1262 "type": "addEdge", "edgeId": "2112"
+  · 1263 "type": "addEdge", "edgeId": "2113"
+  · 1264 "type": "addEdge", "edgeId": "2114"
+  · 1265 "type": "addEdge", "edgeId": "2115"
+  · 1266 "type": "addEdge", "edgeId": "2116"
+  · 1267 "type": "addEdge", "edgeId": "2117"
+  · 1268 "type": "addEdge", "edgeId": "2118"
+  · 1269 "type": "addEdge", "edgeId": "2119"
+  · 1270 "type": "addEdge", "edgeId": "2120"
+  · 1271 "type": "addEdge", "edgeId": "2121"
+  · 1272 "type": "addEdge", "edgeId": "2122"
+  · 1273 "type": "addEdge", "edgeId": "2123"
+  · 1274 "type": "addEdge", "edgeId": "2124"
+  · 1275 "type": "addEdge", "edgeId": "2125"
+  · 1276 "type": "addEdge", "edgeId": "2126"
+  · 1277 "type": "addEdge", "edgeId": "2127"
+  · 1278 "type": "addEdge", "edgeId": "2128"
+  · 1279 "type": "addEdge", "edgeId": "2129"
+  · 1280 "type": "addEdge", "edgeId": "2130"
+  · 1281 "type": "addEdge", "edgeId": "2131"
+  · 1282 "type": "addEdge", "edgeId": "2132"
+  · 1283 "type": "addEdge", "edgeId": "2133"
+  · 1284 "type": "addEdge", "edgeId": "2134"
+  · 1285 "type": "addEdge", "edgeId": "2135"
+  · 1286 "type": "addEdge", "edgeId": "2136"
+  · 1287 "type": "addEdge", "edgeId": "2137"
+  · 1288 "type": "addEdge", "edgeId": "2138"
+  · 1289 "type": "addEdge", "edgeId": "2139"
+  · 1290 "type": "addEdge", "edgeId": "2140"
+  · 1291 "type": "addEdge", "edgeId": "2141"
+  · 1292 "type": "addEdge", "edgeId": "2142"
+  · 1293 "type": "addEdge", "edgeId": "2143"
+  · 1294 "type": "addEdge", "edgeId": "2144"
+  · 1295 "type": "addEdge", "edgeId": "2145"
+  · 1296 "type": "addEdge", "edgeId": "2146"
+  · 1297 "type": "addEdge", "edgeId": "2147"
+  · 1298 "type": "addEdge", "edgeId": "2148"
+  · 1299 "type": "addEdge", "edgeId": "2149"
+  · 1300 "type": "addEdge", "edgeId": "2150"
+  · 1301 "type": "addEdge", "edgeId": "2151"
+  · 1302 "type": "addEdge", "edgeId": "2152"
+  · 1303 "type": "addEdge", "edgeId": "2153"
+  · 1304 "type": "addEdge", "edgeId": "2154"
+  · 1305 "type": "addEdge", "edgeId": "2155"
+  · 1306 "type": "addEdge", "edgeId": "2156"
+  · 1307 "type": "addEdge", "edgeId": "2157"
+  · 1308 "type": "addEdge", "edgeId": "2158"
+  · 1309 "type": "addEdge", "edgeId": "2159"
+  · 1310 "type": "addEdge", "edgeId": "2160"
+  · 1311 "type": "addEdge", "edgeId": "2161"
+  · 1312 "type": "addEdge", "edgeId": "2162"
+  · 1313 "type": "addEdge", "edgeId": "2163"
+  · 1314 "type": "addEdge", "edgeId": "2164"
+  · 1315 "type": "addEdge", "edgeId": "2165"
+  · 1316 "type": "addEdge", "edgeId": "2166"
+  · 1317 "type": "addEdge", "edgeId": "2167"
+  · 1318 "type": "addEdge", "edgeId": "2168"
+  · 1319 "type": "addEdge", "edgeId": "2169"
+  · 1320 "type": "addEdge", "edgeId": "2170"
+  · 1321 "type": "addEdge", "edgeId": "2171"
+  · 1322 "type": "addEdge", "edgeId": "2172"
+  · 1323 "type": "addEdge", "edgeId": "2173"
+  · 1324 "type": "addEdge", "edgeId": "2174"
+  · 1325 "type": "addEdge", "edgeId": "2175"
+  · 1326 "type": "addEdge", "edgeId": "2176"
+  · 1327 "type": "addEdge", "edgeId": "2177"
+  · 1328 "type": "addEdge", "edgeId": "2178"
+  · 1329 "type": "addEdge", "edgeId": "2179"
+  · 1330 "type": "addEdge", "edgeId": "2180"
+  · 1331 "type": "addEdge", "edgeId": "2181"
+  · 1332 "type": "addEdge", "edgeId": "2182"
+  · 1333 "type": "addEdge", "edgeId": "2183"
+  · 1334 "type": "addEdge", "edgeId": "2184"
+  · 1335 "type": "addEdge", "edgeId": "2185"
+  · 1336 "type": "addEdge", "edgeId": "2186"
+  · 1337 "type": "addEdge", "edgeId": "2187"
+  · 1338 "type": "addEdge", "edgeId": "2188"
+  · 1339 "type": "addEdge", "edgeId": "2189"
+  · 1340 "type": "addEdge", "edgeId": "2190"
+  · 1341 "type": "addEdge", "edgeId": "2191"
+  · 1342 "type": "addEdge", "edgeId": "2192"
+  Put-new defs(def-a7-step)
+    · 1343 "type": "addNode", "nodeId": ["defs(def-a7-step)","Now","1343"]
+    · 1343 "type": "addEdge", "edgeId": "2193"
+    Signal defs(def-a7-step)
+      · 1343 "type": "signalingBegin", "nodeId": ["defs(def-a7-step)","Now","1343"]
+      · 1343 "type": "edgeSignaled", "edgeId": "1312"
+      · 1343 "type": "edgeSignaled", "edgeId": "1250"
+      · 1343 "type": "edgeSignaled", "edgeId": "2097"
+      · 1343 "type": "signalingEnd", "nodeId": ["defs(def-a7-step)","Now","1343"]
+  Force-repair defs(def-a5-node)
+    · 1344 "type": "forceBegin", "edgeId": "2194", "cacheHit": 396
+    · 1344 "type": "repairBegin", "nodeId": ["defs(def-a5-node)","Now","48"]
+    Repair-aligned defs(def-a5-node)
+      Force-repair defs(def-a7-node)
+        · 1345 "type": "forceBegin", "edgeId": "1250", "cacheHit": 395
+        · 1345 "type": "repairBegin", "nodeId": ["defs(def-a7-node)","Now","47"]
+        Repair-aligned defs(def-a7-node)
+          Force-miss defs(def-a7-step)
+            · 1346 "type": "forceBegin", "edgeId": "1312", "cacheMiss": true
+            Evaluate defs(def-a7-step)
+              · 1347 "type": "addEdge", "edgeId": "2195"
+              Put-new check-a7
+                · 1348 "type": "addNode", "nodeId": ["check-a7","Now","1348"]
+                · 1348 "type": "addEdge", "edgeId": "2196"
+                Signal check-a7
+                  · 1348 "type": "signalingBegin", "nodeId": ["check-a7","Now","1348"]
+                  · 1348 "type": "edgeSignaled", "edgeId": "2099"
+                  · 1348 "type": "edgeSignaled", "edgeId": "2100"
+                  · 1348 "type": "signalingEnd", "nodeId": ["check-a7","Now","1348"]
+              Force-miss check-a7
+                · 1349 "type": "addEdge", "edgeId": "2197"
+                · 1349 "type": "forceBegin", "edgeId": "2197", "cacheMiss": true
+                Evaluate check-a7
+                  · 1350 "type": "forceEnd", "edgeId": "2197"
+                  · 1350 "type": "updateEdge", "edgeId": "2197"
+              Put-match errors(a7)
+                · 1351 "type": "addEdge", "edgeId": "2198"
+              · 1352 "type": "addEdge", "edgeId": "2199"
+              · 1353 "type": "addEdge", "edgeId": "2200"
+              · 1354 "type": "addEdge", "edgeId": "2201"
+              · 1355 "type": "addEdge", "edgeId": "2202"
+              Put-new ctx-a7(/000)
+                · 1356 "type": "addNode", "nodeId": ["ctx-a7(/000)","Now","1356"]
+                · 1356 "type": "addEdge", "edgeId": "2203"
+                Signal ctx-a7(/000)
+                  · 1356 "type": "signalingBegin", "nodeId": ["ctx-a7(/000)","Now","1356"]
+                  · 1356 "type": "edgeSignaled", "edgeId": "1334"
+                  · 1356 "type": "edgeSignaled", "edgeId": "1424"
+                  · 1356 "type": "edgeSignaled", "edgeId": "1521"
+                  · 1356 "type": "edgeSignaled", "edgeId": "1661"
+                  · 1356 "type": "edgeSignaled", "edgeId": "1801"
+                  · 1356 "type": "edgeSignaled", "edgeId": "1945"
+                  · 1356 "type": "edgeSignaled", "edgeId": "2009"
+                  · 1356 "type": "edgeSignaled", "edgeId": "2089"
+                  · 1356 "type": "edgeSignaled", "edgeId": "2106"
+                  · 1356 "type": "edgeSignaled", "edgeId": "2186"
+                  · 1356 "type": "edgeSignaled", "edgeId": "1330"
+                  · 1356 "type": "edgeSignaled", "edgeId": "1327"
+                  · 1356 "type": "edgeSignaled", "edgeId": "1326"
+                  · 1356 "type": "signalingEnd", "nodeId": ["ctx-a7(/000)","Now","1356"]
+              Put-match ctx-a7(/00)
+                · 1357 "type": "addEdge", "edgeId": "2204"
+              Put-match ctx-a7(/0)
+                · 1358 "type": "addEdge", "edgeId": "2205"
+              Put-match ctx-a7(/)
+                · 1359 "type": "addEdge", "edgeId": "2206"
+              Put-match defs(def-a7-value)
+                · 1360 "type": "addEdge", "edgeId": "2207"
+              · 1361 "type": "forceEnd", "edgeId": "1312"
+              · 1361 "type": "updateEdge", "edgeId": "1312"
+          · 1361 "type": "edgeAligned", "edgeId": "1312"
+          Force-repair defs(def-b7-node)
+            · 1362 "type": "forceBegin", "edgeId": "1326", "cacheHit": 394
+            · 1362 "type": "repairBegin", "nodeId": ["defs(def-b7-node)","Now","46"]
+            Repair-aligned defs(def-b7-node)
+              Force-repair defs(def-b7-step)
+                · 1363 "type": "forceBegin", "edgeId": "1327", "cacheHit": 393
+                · 1363 "type": "repairBegin", "nodeId": ["defs(def-b7-step)","Now","32"]
+                Repair-reevaluated defs(def-b7-step)
+                  Force-repair check-b7
+                    · 1364 "type": "forceBegin", "edgeId": "1330", "cacheHit": 382
+                    · 1364 "type": "repairBegin", "nodeId": ["check-b7","Now","372"]
+                    Repair-reevaluated check-b7
+                      · 1364 "type": "removeEdge", "edgeId": "1331"
+                      · 1364 "type": "removeEdge", "edgeId": "1332"
+                      · 1364 "type": "removeEdge", "edgeId": "1333"
+                      · 1364 "type": "removeEdge", "edgeId": "1334"
+                      · 1364 "type": "removeEdge", "edgeId": "1335"
+                      · 1364 "type": "removeEdge", "edgeId": "1336"
+                      · 1364 "type": "removeEdge", "edgeId": "1337"
+                      · 1364 "type": "removeEdge", "edgeId": "1338"
+                      · 1365 "type": "addNode", "nodeId": ["check-b7","Now","1365"]
+                      · 1365 "type": "repairEnd", "nodeId": ["check-b7","Now","372"], "outcome": "reevaluated"
+                      Evaluate check-b7
+                        · 1366 "type": "addEdge", "edgeId": "2208"
+                        · 1367 "type": "addEdge", "edgeId": "2209"
+                        · 1368 "type": "addEdge", "edgeId": "2210"
+                        · 1369 "type": "addEdge", "edgeId": "2211"
+                        · 1370 "type": "addEdge", "edgeId": "2212"
+                        · 1371 "type": "addEdge", "edgeId": "2213"
+                        · 1372 "type": "addEdge", "edgeId": "2214"
+                        · 1373 "type": "addEdge", "edgeId": "2215"
+                        · 1374 "type": "forceEnd", "edgeId": "1330"
+                        · 1374 "type": "updateEdge", "edgeId": "1330"
+                  · 1374 "type": "removeEdge", "edgeId": "1328"
+                  · 1374 "type": "removeEdge", "edgeId": "1329"
+                  · 1374 "type": "removeEdge", "edgeId": "1330"
+                  · 1374 "type": "removeEdge", "edgeId": "1339"
+                  · 1374 "type": "removeEdge", "edgeId": "1340"
+                  · 1374 "type": "removeEdge", "edgeId": "1341"
+                  · 1374 "type": "removeEdge", "edgeId": "1342"
+                  · 1374 "type": "removeEdge", "edgeId": "1343"
+                  · 1374 "type": "removeEdge", "edgeId": "1344"
+                  · 1374 "type": "removeEdge", "edgeId": "1345"
+                  · 1374 "type": "removeEdge", "edgeId": "1346"
+                  · 1374 "type": "removeEdge", "edgeId": "1347"
+                  · 1374 "type": "removeEdge", "edgeId": "1348"
+                  · 1375 "type": "addNode", "nodeId": ["defs(def-b7-step)","Now","1375"]
+                  · 1375 "type": "repairEnd", "nodeId": ["defs(def-b7-step)","Now","32"], "outcome": "reevaluated"
+                  Evaluate defs(def-b7-step)
+                    · 1376 "type": "addEdge", "edgeId": "2216"
+                    Put-match check-b7
+                      · 1377 "type": "addEdge", "edgeId": "2217"
+                    Force-hit check-b7
+                      · 1378 "type": "forceBegin", "edgeId": "2218", "cacheHit": 1374
+                      · 1378 "type": "forceEnd", "edgeId": "2218"
+                    Put-new errors(b7)
+                      · 1379 "type": "addNode", "nodeId": ["errors(b7)","Now","1379"]
+                      · 1379 "type": "addEdge", "edgeId": "2219"
+                      Signal errors(b7)
+                        · 1379 "type": "signalingBegin", "nodeId": ["errors(b7)","Now","1379"]
+                        · 1379 "type": "edgeSignaled", "edgeId": "1430"
+                        · 1379 "type": "edgeSignaled", "edgeId": "1527"
+                        · 1379 "type": "edgeSignaled", "edgeId": "1667"
+                        · 1379 "type": "edgeSignaled", "edgeId": "1807"
+                        · 1379 "type": "edgeSignaled", "edgeId": "1951"
+                        · 1379 "type": "edgeSignaled", "edgeId": "2095"
+                        · 1379 "type": "edgeSignaled", "edgeId": "2192"
+                        · 1379 "type": "signalingEnd", "nodeId": ["errors(b7)","Now","1379"]
+                    · 1380 "type": "addEdge", "edgeId": "2220"
+                    · 1381 "type": "addEdge", "edgeId": "2221"
+                    · 1382 "type": "addEdge", "edgeId": "2222"
+                    · 1383 "type": "addEdge", "edgeId": "2223"
+                    Put-match ctx-b7(/110)
+                      · 1384 "type": "addEdge", "edgeId": "2224"
+                    Put-match ctx-b7(/11)
+                      · 1385 "type": "addEdge", "edgeId": "2225"
+                    Put-match ctx-b7(/1)
+                      · 1386 "type": "addEdge", "edgeId": "2226"
+                    Put-match ctx-b7(/)
+                      · 1387 "type": "addEdge", "edgeId": "2227"
+                    Put-match defs(def-b7-value)
+                      · 1388 "type": "addEdge", "edgeId": "2228"
+                    · 1389 "type": "forceEnd", "edgeId": "1327"
+                    · 1389 "type": "updateEdge", "edgeId": "1327"
+              · 1389 "type": "edgeAligned", "edgeId": "1327"
+              · 1389 "type": "repairEnd", "nodeId": ["defs(def-b7-node)","Now","46"], "outcome": "aligned"
+              · 1389 "type": "forceEnd", "edgeId": "1326"
+          · 1389 "type": "edgeAligned", "edgeId": "1326"
+          · 1389 "type": "repairEnd", "nodeId": ["defs(def-a7-node)","Now","47"], "outcome": "aligned"
+          · 1389 "type": "forceEnd", "edgeId": "1250"
+      · 1389 "type": "edgeAligned", "edgeId": "1250"
+      · 1389 "type": "repairEnd", "nodeId": ["defs(def-a5-node)","Now","48"], "outcome": "aligned"
+      · 1389 "type": "forceEnd", "edgeId": "2194"
+  · 1390 "type": "addEdge", "edgeId": "2229"
+  · 1391 "type": "addEdge", "edgeId": "2230"
+  · 1392 "type": "addEdge", "edgeId": "2231"
+  · 1393 "type": "addEdge", "edgeId": "2232"
+  · 1394 "type": "addEdge", "edgeId": "2233"
+  · 1395 "type": "addEdge", "edgeId": "2234"
+  · 1396 "type": "addEdge", "edgeId": "2235"
+  · 1397 "type": "addEdge", "edgeId": "2236"
+  · 1398 "type": "addEdge", "edgeId": "2237"
+  · 1399 "type": "addEdge", "edgeId": "2238"
+  · 1400 "type": "addEdge", "edgeId": "2239"
+  · 1401 "type": "addEdge", "edgeId": "2240"
+  · 1402 "type": "addEdge", "edgeId": "2241"
+  · 1403 "type": "addEdge", "edgeId": "2242"
+  · 1404 "type": "addEdge", "edgeId": "2243"
+  · 1405 "type": "addEdge", "edgeId": "2244"
+  · 1406 "type": "addEdge", "edgeId": "2245"
+  · 1407 "type": "addEdge", "edgeId": "2246"
+  · 1408 "type": "addEdge", "edgeId": "2247"
+  · 1409 "type": "addEdge", "edgeId": "2248"
+  · 1410 "type": "addEdge", "edgeId": "2249"
+  · 1411 "type": "addEdge", "edgeId": "2250"
+  · 1412 "type": "addEdge", "edgeId": "2251"
+  · 1413 "type": "addEdge", "edgeId": "2252"
+  · 1414 "type": "addEdge", "edgeId": "2253"
+  · 1415 "type": "addEdge", "edgeId": "2254"
+  · 1416 "type": "addEdge", "edgeId": "2255"
+  · 1417 "type": "addEdge", "edgeId": "2256"
+  · 1418 "type": "addEdge", "edgeId": "2257"
+  · 1419 "type": "addEdge", "edgeId": "2258"
+  · 1420 "type": "addEdge", "edgeId": "2259"
+  · 1421 "type": "addEdge", "edgeId": "2260"
+  · 1422 "type": "addEdge", "edgeId": "2261"
+  · 1423 "type": "addEdge", "edgeId": "2262"
+  · 1424 "type": "addEdge", "edgeId": "2263"
+  · 1425 "type": "addEdge", "edgeId": "2264"
+  · 1426 "type": "addEdge", "edgeId": "2265"
+  · 1427 "type": "addEdge", "edgeId": "2266"
+  · 1428 "type": "addEdge", "edgeId": "2267"
+  · 1429 "type": "addEdge", "edgeId": "2268"
+  · 1430 "type": "addEdge", "edgeId": "2269"
+  · 1431 "type": "addEdge", "edgeId": "2270"
+  · 1432 "type": "addEdge", "edgeId": "2271"
+  · 1433 "type": "addEdge", "edgeId": "2272"
+  · 1434 "type": "addEdge", "edgeId": "2273"
+  · 1435 "type": "addEdge", "edgeId": "2274"
+  · 1436 "type": "addEdge", "edgeId": "2275"
+  · 1437 "type": "addEdge", "edgeId": "2276"
+  · 1438 "type": "addEdge", "edgeId": "2277"
+  · 1439 "type": "addEdge", "edgeId": "2278"
+  · 1440 "type": "addEdge", "edgeId": "2279"
+  · 1441 "type": "addEdge", "edgeId": "2280"
+  · 1442 "type": "addEdge", "edgeId": "2281"
+  · 1443 "type": "addEdge", "edgeId": "2282"
+  · 1444 "type": "addEdge", "edgeId": "2283"
+  · 1445 "type": "addEdge", "edgeId": "2284"
+  · 1446 "type": "addEdge", "edgeId": "2285"
+  · 1447 "type": "addEdge", "edgeId": "2286"
+  · 1448 "type": "addEdge", "edgeId": "2287"
+  · 1449 "type": "addEdge", "edgeId": "2288"
+  · 1450 "type": "addEdge", "edgeId": "2289"
+  · 1451 "type": "addEdge", "edgeId": "2290"
+  · 1452 "type": "addEdge", "edgeId": "2291"
+  · 1453 "type": "addEdge", "edgeId": "2292"
+  · 1454 "type": "addEdge", "edgeId": "2293"
+  · 1455 "type": "addEdge", "edgeId": "2294"
+  · 1456 "type": "addEdge", "edgeId": "2295"
+  · 1457 "type": "addEdge", "edgeId": "2296"
+  · 1458 "type": "addEdge", "edgeId": "2297"
+  · 1459 "type": "addEdge", "edgeId": "2298"
+  · 1460 "type": "addEdge", "edgeId": "2299"
+  · 1461 "type": "addEdge", "edgeId": "2300"
+  · 1462 "type": "addEdge", "edgeId": "2301"
+  · 1463 "type": "addEdge", "edgeId": "2302"
+  · 1464 "type": "addEdge", "edgeId": "2303"
+  · 1465 "type": "addEdge", "edgeId": "2304"
+  · 1466 "type": "addEdge", "edgeId": "2305"
+  · 1467 "type": "addEdge", "edgeId": "2306"
+  · 1468 "type": "addEdge", "edgeId": "2307"
+  · 1469 "type": "addEdge", "edgeId": "2308"
+  · 1470 "type": "addEdge", "edgeId": "2309"
+  · 1471 "type": "addEdge", "edgeId": "2310"

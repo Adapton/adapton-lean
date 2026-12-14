@@ -1,13 +1,24 @@
 /-
-Fumola's own pinned histories (crates/fumola/tests/test_adapton_graphical.rs, and the poke tests adapton-rs's
-tests/history.rs and adapton-ml's test/test_adapton.ml check too), as theorems about the evaluator: the same events,
-edge ids, node ids and meta-times.
+Theorems about the evaluator, each checked by the kernel when `lake build` builds this file: `decide +kernel` runs the
+program in the kernel itself, with the specification's storage (`ListGraph`), and with no compiled-code axiom. Read after
+Core/Engine.lean; these are the smallest whole programs in the repository, and a good place to start running things
+(`adapton-lean history test_events`).
+
+- Fumola's own pinned histories (crates/fumola/tests/test_adapton_graphical.rs, and the poke tests adapton-rs's
+  tests/history.rs and adapton-ml's test/test_adapton.ml check too): the same events, edge ids, node ids and meta-times;
+- a recursive function inside thunks;
+- projected gets and forces (adapton-ml's test/test_adapton.ml, "projections").
+
+The programs are written with the constructors of `Exp` directly, not Core/Notation.lean, to read as Fumola's tests.
 -/
-import AdaptonLean.Engine
+import AdaptonLean.Core.Engine
 
 namespace Adapton.Tests
 open Exp
 
+/-! ## Fumola's pinned histories -/
+
+/-- the node id of name `i`'s version made at meta-time `m` -/
 private def n (i m : Nat) : NodeId := ⟨some (.nat i), m⟩
 
 /-- Fumola: `force (1 := thunk { force (2 := thunk { 44 }) })`. -/
@@ -51,10 +62,7 @@ theorem test_poke_signals_repair :
       (v == .nat 2, s.history.events.any (·.2 == .repairEnd (n 8 2) .reevaluated))) = some (true, true) := by
   decide +kernel
 
-end Adapton.Tests
-
-namespace Adapton.Tests
-open Exp
+/-! ## A recursive function inside thunks -/
 
 /-- A recursive function over a list, inside thunks: each element's double, summed, by a thunk per suffix named by
 its length. -/
@@ -68,12 +76,7 @@ def sumDoublesProg : Exp :=
 
 theorem sum_doubles : ((run 400 sumDoublesProg).toOption.map (·.1 == .nat 12)) = some true := by decide +kernel
 
-end Adapton.Tests
-
 /-! ## Projections (adapton-ml's test/test_adapton.ml, "projections: an edge that depends on part of a value") -/
-
-namespace Adapton.Tests
-open Exp
 
 private def txt (s : String) : Exp := sym (.text s)
 private def path : List Exp → Exp

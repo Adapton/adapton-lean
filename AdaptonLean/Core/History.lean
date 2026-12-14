@@ -10,20 +10,29 @@ Fumola's identities, and the JSON Fumola's `IntoJSON` writes, as adapton-rs (src
 - An edge id counts from 1001.
 
 Values and thunk bodies are kept as text, as each implementation keeps them; the standard compares everything else.
+So the types here are the engine's records (Graph.lean) as text: `HNode` is a `Node`, `HEdge` an `Edge`, `HAction` an
+`Action`, the `H` for "history". The engine makes them (Engine.lean's `logNode` and `logEdge`); a derivation carries
+them (Deriv.lean); `History.json` writes them.
 -/
-import AdaptonLean.Syntax
+import AdaptonLean.Core.Syntax
 
 namespace Adapton
 
+/-! ## Identities, events, nodes and edges -/
+
+/-- A node version's id: its name (`none`, the top level) and the meta-time it was made at. The time, always `Now`,
+is left out. -/
 structure NodeId where
   space : Option Sym
   metaTime : Nat
   deriving Repr, BEq, DecidableEq, Inhabited
 
+/-- How a repair ended: every edge realigned, or the thunk re-evaluated. -/
 inductive Outcome where
   | aligned | reevaluated
   deriving Repr, BEq, DecidableEq, Inhabited
 
+/-- The events, as the standard names them. -/
 inductive Event where
   /-- a put made a node (a version) -/
   | addNode (n : NodeId)
@@ -45,11 +54,13 @@ inductive Event where
   | edgeAligned (e : Nat)
   deriving Repr, BEq, DecidableEq, Inhabited
 
+/-- A node as it stood, as text. -/
 inductive HNode where
   | nonThunk (value : String)
   | thunk (body : String) (trace : List Nat) (space : Option Sym) (result : Option (Nat × String))
   deriving Repr, BEq, DecidableEq, Inhabited
 
+/-- What an edge records, as text. -/
 inductive HAction where
   /-- a force under way: the thunk, as text, and its projection, if any -/
   | forceBegin (thunk : String) (proj : Option String)
@@ -61,6 +72,7 @@ inductive HAction where
   | get (value : String) (proj : Option String)
   deriving Repr, BEq, DecidableEq, Inhabited
 
+/-- An edge as it stood, as text: `signaled` is the edge's status. -/
 structure HEdge where
   source : NodeId
   target : NodeId
@@ -69,6 +81,7 @@ structure HEdge where
   signaled : Bool
   deriving Repr, BEq, DecidableEq, Inhabited
 
+/-- A history: the standard's three lists. -/
 structure History where
   /-- (meta-time, event), in order -/
   events : List (Nat × Event)
@@ -82,7 +95,7 @@ structure History where
 
 private def hex4 (n : Nat) : String :=
   let d := (Nat.toDigits 16 n)
-  String.mk (List.replicate (4 - d.length) '0' ++ d)
+  String.ofList (List.replicate (4 - d.length) '0' ++ d)
 
 def jsonString (s : String) : String :=
   "\"" ++ String.join (s.toList.map fun c =>

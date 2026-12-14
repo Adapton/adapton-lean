@@ -7,25 +7,93 @@ Every history comes from a derivation tree.
 The aim is for this to become the standard itself. adapton-consensus compares histories from Fumola, adapton-rs and
 adapton-ml. A Lean version can do the same and also prove things about them.
 
+## How to read this code
+
+The Lean source is in `AdaptonLean/`, in four folders by role. `AdaptonLean.lean` imports every module in the order
+below; each module's docstring says what it is, what to read before it, and what is in it, in order.
+
+```
+AdaptonLean/
+  Core/          the semantics
+    Syntax.lean      the calculus: Sym, Prim, Exp, Value
+    Projection.lean  a part of a value, by a path (for projected gets and forces)
+    Symbol.lean      a symbol's hash and level (SipHash-1-3, as the other implementations)
+    Graph.lean       the DCG's nodes and edges; the Store interface, ListGraph and TreeGraph
+    History.lean     the history: events, node and edge records, ids, and its JSON
+    Deriv.lean       derivations as data, and the history read off one
+    Engine.lean      the evaluator: put, signal, force, repair, evaluate; it builds the derivation
+    Notation.lean    Lean helpers for writing calculus programs
+  Lib/           calculus programs the experiments share
+    Lists.lean       pure list functions
+    HashTrie.lean    hash tries, with lookups by projected gets
+    Loop.lean        loops as level trees of thunks
+  Experiments/   programs in the calculus
+    MergeSort.lean   adapton-consensus's merge sort
+    Typecheck.lean   adapton-consensus's typecheck
+    Stress.lean      a timing probe
+  Tests/
+    Kernel.lean      theorems: pinned histories, checked by the kernel when `lake build` builds them
+    Compiled.lean    tests run compiled, by `adapton-lean test`
+Main.lean        the executable's commands
+examples/        what the executable writes for each experiment, and the command that made it
+```
+
+**Reading order.** For the semantics:
+
+1. `Core/Syntax.lean`: the four types. `Exp` is the language; Adapton's primitives (`put`, `get`, `force`, `thunk`,
+   `poke`, `within`, and the projected `getAt`, `forceAt`) are among its constructors.
+2. `Core/Graph.lean`: what the graph holds while a program runs: `Node` (a cell, or a thunk with its cached result and
+   trace) and `Edge` (a get, force or allocation, and whether it is signaled), and the `Store` interface they are kept
+   behind.
+3. `Core/History.lean`, then `Core/Deriv.lean`: what a run produces. A `Deriv` is a tree of rule instances (`Rule`),
+   each with its body, the history entries (`Entry`) its own step logs interleaved with its premises' derivations; the
+   history is `Deriv.history`, the entries read in order.
+4. `Core/Engine.lean`: the evaluator, in the monad `M` over one `State`. `withRule` opens a rule instance around each
+   step; `putNode` and `signal` handle a change; the mutual block `eval`, `forceNamed`, `repair`, `walk`, `evaluate` is
+   the rest; `run` runs a program from the empty graph. The state keeps no log besides the derivation, so
+   `State.history` is `Deriv.history` of `State.deriv`, by definition.
+5. `Tests/Kernel.lean`: the smallest whole programs, with the events they must log, as theorems.
+
+`Core/Projection.lean` and `Core/Symbol.lean` can wait until a projected get or a symbol's level comes up.
+
+For the experiments: `Core/Notation.lean` (how a calculus program is written in Lean here: named functions bound by
+`lets`, then a body), then `Experiments/MergeSort.lean`; for typecheck, `Lib/Lists.lean`, `Lib/HashTrie.lean`,
+`Lib/Loop.lean`, then `Experiments/Typecheck.lean`. `Main.lean` runs them.
+
+**Where things live.**
+
+| | |
+|---|---|
+| the calculus | `Exp`, `Value` in `Core/Syntax.lean` |
+| the graphical semantics | `Core/Engine.lean`: `eval`, `putNode`, `signal`, `forceNamed`, `repair` (Algorithm 1), `evaluate` |
+| the graph and its storage | `Node`, `Edge`, `Store`, `ListGraph` (the specification), `TreeGraph` (for real runs) in `Core/Graph.lean` |
+| the derivation | `Rule`, `Deriv`, `Item`, `Entry` in `Core/Deriv.lean`; built by `withRule` and `logEntry` in `Core/Engine.lean` |
+| the history | `History`, `Event`, `HNode`, `HEdge` in `Core/History.lean`; read off a derivation by `Deriv.history` |
+| the history's JSON | `History.json` in `Core/History.lean` |
+| the theorems | `Tests/Kernel.lean` |
+
+Two names to know: the `H` in `HNode`, `HEdge` and `HAction` is for "history" (they are the engine's `Node`, `Edge` and
+`Action` as text, as a history records them); and `fuel`, everywhere in the evaluator and the projections, is a natural
+every recursive call spends, so that every function is total and the kernel can evaluate it.
+
 ## What is here
 
-- `AdaptonLean/Syntax.lean`: the core calculus, which is Fumola's core with Adapton's primitives. A program can put a
-  cell or a thunk under a name, get, force, poke, make a thunk (capturing only the variables its body names), and run
-  inside a space.
-- `AdaptonLean/Engine.lean`: the graphical semantics, runnable. The pieces are put, signal, force, repair (Algorithm 1)
-  and evaluate, step for step as Fumola's graphical engine in history mode does them, and as adapton-rs and adapton-ml
-  do them too. Recursion is on fuel, so every function is total, and running out of fuel is an error, never a wrong
-  answer.
-- `AdaptonLean/Deriv.lean`: derivations as data. A derivation is a tree of rule instances (`Put-new`, `Signal`,
+- **The core calculus** (`Core/Syntax.lean`): Fumola's core with Adapton's primitives. A program can put a cell or a
+  thunk under a name, get, force, poke, make a thunk (capturing only the variables its body names), and run inside a
+  space; it can also get or force one part of a value (`Core/Projection.lean`).
+- **The graphical semantics, runnable** (`Core/Engine.lean`): put, signal, force, repair (Algorithm 1) and evaluate,
+  step for step as Fumola's graphical engine in history mode does them, and as adapton-rs and adapton-ml do them too.
+  Recursion is on fuel, so every function is total, and running out of fuel is an error, never a wrong answer.
+- **Derivations as data** (`Core/Deriv.lean`): a derivation is a tree of rule instances (`Put-new`, `Signal`,
   `Force-repair`, `Repair-reevaluated`, `Evaluate`, one rule per expression form, and so on). Each rule's body is the
   entries its own step logs, interleaved in order with its premises' derivations. The evaluator builds the derivation
   as it runs and keeps no other log, so a history is `Deriv.history` of a derivation, by definition.
-- `AdaptonLean/History.lean`: events, node versions and edges, with Fumola's identities (meta-times, node ids, edge
-  ids from 1001). It also writes Fumola's `IntoJSON` shape, character for character as adapton-ml writes it.
-- `AdaptonLean/Symbol.lean`: a symbol's level, SipHash-1-3 over its printed form, as the other implementations compute
-  it.
-- `AdaptonLean/HashTrie.lean`, `AdaptonLean/Loop.lean`, `AdaptonLean/Typecheck.lean`: the second experiment (below).
-- `AdaptonLean/Tests.lean`: Fumola's pinned histories as theorems, checked by the kernel (`decide +kernel`, with no
+- **The history** (`Core/History.lean`): events, node versions and edges, with Fumola's identities (meta-times, node
+  ids, edge ids from 1001). It also writes Fumola's `IntoJSON` shape, character for character as adapton-ml writes it.
+- **Symbols' levels** (`Core/Symbol.lean`): SipHash-1-3 over a symbol's printed form, as the other implementations
+  compute it.
+- **The two experiments** (`Experiments/`, below), and the hash trie and loop the second needs (`Lib/`).
+- **Theorems** (`Tests/Kernel.lean`): Fumola's pinned histories, checked by the kernel (`decide +kernel`, with no
   compiled-code axiom). They come from `crates/fumola/tests/test_adapton_graphical.rs` and the poke tests adapton-rs
   and adapton-ml share.
 
@@ -38,7 +106,7 @@ The engine is written once, against a small storage interface (`Store`). It has 
 
 On every program tried, both give the same history (`adapton-lean stress N EDITS tree-same` checks it).
 
-A feasibility probe, `AdaptonLean/Stress.lean`, builds a chain of N thunks over N cells, then pokes cells and repairs
+A feasibility probe, `AdaptonLean/Experiments/Stress.lean`, builds a chain of N thunks over N cells, then pokes cells and repairs
 the chain. Times are the compiled executable on 2 cores, with `TreeGraph`:
 
 | N × edits | events | derivation items | run | history from the derivation | JSON | memory |
@@ -55,8 +123,10 @@ logarithmic.
 
 ```
 lake build                                              # also checks the theorems
+lake exe adapton-lean test                              # the tests run compiled
 lake exe adapton-lean history test_poke_signals_repair  # the history, as JSON
 lake exe adapton-lean derivation test_poke_signals_repair
+lake exe adapton-lean derivation-engine test_poke_signals_repair  # its graphical part
 ```
 
 The derivation prints as an outline:
@@ -75,9 +145,19 @@ Force-repair 8
     ...
 ```
 
-## The standard experiment
+The small programs are `AdaptonLean/Tests/Kernel.lean`'s: `test_events`, `test_poke_events`, `test_poke_signals`,
+`test_poke_signals_repair` and `sum_doubles`. The runs below need a big stack (`ulimit -s unlimited`).
 
-`AdaptonLean/MergeSort.lean` is adapton-consensus's merge sort, written in the calculus. It follows Fumola's program as
+## The experiments
+
+adapton-consensus's standard is version 2: two experiments, `mergesort` and `typecheck`. adapton-lean agrees with it
+on both, item for item, in adapton-consensus's CI (and this repository's `consensus` job). Each experiment's folder in
+`examples/` holds its outputs and the graphical part of its derivation, with a README naming the command that made
+them.
+
+### Merge sort
+
+`AdaptonLean/Experiments/MergeSort.lean` is adapton-consensus's merge sort, written in the calculus. It follows Fumola's program as
 adapton-ml ports it, with the same cell and thunk names and the same effects in the same order. Chunks are lists, and a
 merge accumulates cons cells and reverses them. Every memoized call is `f(arg)`, a thunk that names just the function
 and its argument.
@@ -91,34 +171,37 @@ Its history agrees with `standard/mergesort.json` item for item: 21,536 events, 
 `examples/mergesort/derivation-engine.txt` is the graphical part: the 6,479 put, poke, signal, force, repair and
 evaluate instances with their events, nested up to 36 deep, and the expression rules between them flattened.
 
-## The second experiment: type checking (proposed)
+### Type checking
 
-adapton-consensus's `typecheck` experiment (proposed in Adapton/adapton-consensus#2, WORKFLOW.md's situation 2) keeps
-the statics of a toy program of top-level definitions up to date across edits to one definition at a time. It needs
-three things the merge sort does not, each ported from adapton-ml (Adapton/adapton-ml#3) effect for effect:
+adapton-consensus's `typecheck` experiment (adopted in standard version 2, agreed 4 of 4 by Fumola, adapton-rs,
+adapton-ml and adapton-lean: Adapton/adapton-consensus#2 and #3) keeps the statics of a toy program of top-level
+definitions up to date across edits to one definition at a time. It needs three things the merge sort does not, each
+ported from adapton-ml (Adapton/adapton-ml#3) effect for effect:
 
 - **Projected gets** (and forces), in the calculus and the engine: `getAt p proj` is `E[get p]` for the projection
   `proj`, a value: a path of steps (`0` the first of a pair, `1` the second, `(2, k)` the value under the key `k` in a
   list of pairs, `(3, [p, q])` several at once). The edge records the projection and the part it saw; signaling
   re-applies the projection to the new value and marks the edge only if that part changed, and a repair compares the
   projected parts. A history writes an edge's projection only when it has one. The functions stay total: projections
-  recurse on fuel (`Value.project`), and the empty path, every other edge's, is answered at once, so the kernel still
-  evaluates the theorems.
-- **A hash trie** (`AdaptonLean/HashTrie.lean`): nodes are cells named by version and path, each keeping its subtree's
-  size first; the empty map is built whole to a fixed depth; lookups are projected gets.
-- **A loop** (`AdaptonLean/Loop.lean`): a level tree of thunks over the steps, chunked at whole level K, each step
+  recurse on fuel (`Value.project`, in `AdaptonLean/Core/Projection.lean`), and the empty path, every other edge's, is
+  answered at once, so the kernel still evaluates the theorems.
+- **A hash trie** (`AdaptonLean/Lib/HashTrie.lean`): nodes are cells named by version and path, each keeping its
+  subtree's size first; the empty map is built whole to a fixed depth; lookups are projected gets.
+- **A loop** (`AdaptonLean/Lib/Loop.lean`): a level tree of thunks over the steps, chunked at whole level K, each step
   putting its value in a destination cell.
 
-`AdaptonLean/Typecheck.lean` is the experiment, as adapton-consensus's OCaml driver runs it:
+`AdaptonLean/Experiments/Typecheck.lean` is the experiment, as adapton-consensus's OCaml driver runs it:
 
 ```
-lake exe adapton-lean typecheck history typecheck small 8 0 0:same,0:new,0:orig,4:new,4:orig,7:same,7:new history.json
+lake exe adapton-lean typecheck history typecheck small 8 0 0:same,0:new,0:orig,4:new,4:orig,7:same,7:new history.json [derivation.txt]
 ```
 
-Its history agrees with the proposed `standard/typecheck.json` item for item (2,439 events, 290 nodes, 1,582 edges),
-and with adapton-ml's, statuses included, with all 8 outputs right. `lake exe adapton-lean test` runs the tests of the
-trie, the loop and the experiment's outputs (ported from adapton-ml's); they hash symbols, so they run compiled rather
-than as theorems.
+Its history agrees with `standard/typecheck.json` item for item (2,439 events, 290 nodes, 1,582 edges), and with
+adapton-ml's, statuses included, with all 8 outputs right. Its derivation has 102,286 rule instances.
+`examples/typecheck/derivation-engine.txt` is the graphical part: the 620 put, poke, signal, force, repair and evaluate
+instances with their events, nested up to 20 deep. `lake exe adapton-lean test` runs the tests of the trie, the loop and
+the experiment's outputs (ported from adapton-ml's, in `AdaptonLean/Tests/Compiled.lean`); they hash symbols, so they
+run compiled rather than as theorems.
 
 For four smaller programs (Fumola's pinned tests), the histories also agree with adapton-ml's item for item, edge
 statuses included.

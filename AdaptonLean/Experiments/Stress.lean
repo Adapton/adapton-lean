@@ -2,9 +2,9 @@
 A feasibility probe: a program of about the standard's size, to time the evaluator and measure its derivation.
 
 N cells `c(i)` and a chain of thunks `t(i)`, each the sum of its cell and the next thunk; then `edits` pokes, each
-followed by a force of the chain's head, which repairs it.
+followed by a force of the chain's head, which repairs it. `adapton-lean stress N EDITS MODE` (Main.lean) runs it.
 -/
-import AdaptonLean.Engine
+import AdaptonLean.Core.Engine
 
 namespace Adapton.Stress
 open Exp
@@ -28,14 +28,5 @@ def prog (n edits : Nat) : Exp :=
         (lett "_" (force (var "top")) (app (var "edit") (prim .add (var "k") (nat 1)))))
       unit)) <|
   app (var "edit") (nat 0)
-
-mutual
-def derivSize : Deriv → Nat
-  | .node _ body => 1 + itemsSize body
-def itemsSize : List Item → Nat
-  | [] => 0
-  | .log _ :: rest => 1 + itemsSize rest
-  | .sub d :: rest => derivSize d + itemsSize rest
-end
 
 end Adapton.Stress

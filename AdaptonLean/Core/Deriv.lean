@@ -10,12 +10,19 @@ reports is, by construction, the history of a derivation.
 What a derivation does not yet carry is the judgment at each node (states before and after) and a validity predicate
 checking each rule instance against them; that is the next step toward proving theorems about derivations themselves
 rather than about particular runs (see PLAN.md).
+
+The file, in order: the rules (`ExpRule`, `Rule`); derivations (`Deriv`, `Item`, `Entry`) and the history read off one
+(`Deriv.history`); and two outlines for people to read, the whole derivation (`Deriv.outline`) and its graphical part
+alone (`Deriv.engineOutlineOnto`, the `derivation-engine` files in examples/).
 -/
-import AdaptonLean.History
+import AdaptonLean.Core.History
 
 namespace Adapton
 
-/-- The rules for the expression forms. -/
+/-! ## Rules -/
+
+/-- The rules for the expression forms: one per form of `Exp`, and two for each branching form (`ifTrue`/`ifFalse`,
+`caseNil`/`caseCons`, `caseNone`/`caseSome`). -/
 inductive ExpRule where
   | var | nat | bool | unit | sym | symCall | lett | ifTrue | ifFalse | prim | put | get | force | thunk | poke | within
   | lam | app | fix | pair | fst | snd | nil | cons | caseNil | caseCons
@@ -52,6 +59,8 @@ inductive Rule where
   | evaluate (n : Sym)
   deriving Repr, BEq, DecidableEq, Inhabited
 
+/-! ## Derivations, and the history read off one -/
+
 /-- A history entry: an event, a node as it stood, or an edge as it stood, each at its meta-time. -/
 inductive Entry where
   | event (m : Nat) (e : Event)
@@ -60,10 +69,12 @@ inductive Entry where
   deriving Repr, BEq, DecidableEq, Inhabited
 
 mutual
+/-- A rule instance: its rule, and its body, in order. -/
 inductive Deriv where
   | node (rule : Rule) (body : List Item)
   deriving Repr, Inhabited
 
+/-- An item of a rule instance's body: an entry its own step logs, or a premise's derivation. -/
 inductive Item where
   | log (e : Entry)
   | sub (d : Deriv)
@@ -95,8 +106,21 @@ def Item.rulesOnto : List Item → List Rule → List Rule
   | .sub d :: rest, acc => d.rulesOnto (Item.rulesOnto rest acc)
 end
 
+/-- The rule instances in a derivation, in order (pre-order). -/
 def Deriv.rules (d : Deriv) : List Rule := d.rulesOnto []
 
+mutual
+/-- A derivation's size: its rule instances and their entries. -/
+def Deriv.size : Deriv → Nat
+  | .node _ body => 1 + Item.size body
+
+def Item.size : List Item → Nat
+  | [] => 0
+  | .log _ :: rest => 1 + Item.size rest
+  | .sub d :: rest => d.size + Item.size rest
+end
+
+/-- Entries sorted into a history's three lists, each kept in order. -/
 def historyOfEntries (es : List Entry) : History :=
   ⟨es.filterMap (fun | .event m e => some (m, e) | _ => none),
    es.filterMap (fun | .node m id n => some (m, id, n) | _ => none),
@@ -105,10 +129,9 @@ def historyOfEntries (es : List Entry) : History :=
 /-- The history a derivation records. -/
 def Deriv.history (d : Deriv) : History := historyOfEntries d.entries
 
-end Adapton
+/-! ## Outlines, for people to read -/
 
-namespace Adapton
-
+/-- A rule as an outline prints it: `E-var`, `Put-new name`, `Force-repair name`, ... -/
 def Rule.print : Rule → String
   | .top => "Top"
   | .exp r => "E-" ++ (match r with
@@ -131,8 +154,9 @@ def Rule.print : Rule → String
   | .repairReevaluated n => "Repair-reevaluated " ++ n.print
   | .evaluate n => "Evaluate " ++ n.print
 
+/-- An event as an outline prints it: its JSON, without the meta-time and the braces. -/
 def Event.print : Event → String
-  | e => String.mk ((Event.json (0, e)).toList.drop 16 |>.dropLast)
+  | e => String.ofList ((Event.json (0, e)).toList.drop 16 |>.dropLast)
 
 mutual
 /-- A derivation as an indented outline: each rule instance, then its body (events only; node and edge records are
@@ -147,10 +171,7 @@ def Item.outline (indent : String) : List Item → List String
   | .sub d :: rest => Deriv.outline indent d ++ Item.outline indent rest
 end
 
-end Adapton
-
-namespace Adapton
-
+/-- Whether a rule is an expression form's (else the engine's). -/
 def Rule.isExp : Rule → Bool
   | .exp _ => true
   | _ => false

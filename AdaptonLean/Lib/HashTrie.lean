@@ -14,23 +14,19 @@ Hash tries in the core calculus: finite maps from symbols whose lookups are them
 - A new version (`add`) remakes the cells on one key's path, the leaf first and the root last, sharing the rest.
 
 A map version is `(name, (depth, root))`, the root a pointer.
+
+`fns` are the trie's functions, `trieEmpty`, `trieAdd`, `trieRemove`, `trieFind`, `trieSize` and `trieBindings` the ones
+to call; bind `Lists.fns` before them (they use `len` and `append`).
 -/
-import AdaptonLean.MergeSort
+import AdaptonLean.Lib.Lists
 
 namespace Adapton.HashTrie
-open Exp Adapton.MergeSort
+open Exp Adapton.Notation
 
-def or_ (a b : Exp) : Exp := ite a (bool true) b
-/-- a projection path, as a list of step values (see `Value.project`) -/
-def path : List Exp → Exp
-  | [] => nil
-  | s :: rest => cons s (path rest)
-/-- the projection step: in a list of pairs, the value under `k` -/
-def keyStep (k : Exp) : Exp := pair (n 2) k
-
-def mName (m : Exp) : Exp := proj m 0 3
-def mDepth (m : Exp) : Exp := proj m 1 3
-def mRoot (m : Exp) : Exp := proj m 2 3
+-- the parts of a map version
+def mName (m : Exp) : Exp := tupAt m 0 3
+def mDepth (m : Exp) : Exp := tupAt m 1 3
+def mRoot (m : Exp) : Exp := tupAt m 2 3
 
 def fns : List (String × Exp) :=
   [ -- (the empty map's cells at `path` and below, the right subtree first; `lvl` is the path's length)
@@ -65,14 +61,14 @@ def fns : List (String × Exp) :=
                  ("sub", ap (v "trieVersionNode") [v "name", v "depth",
                     prim .textCat (v "path") (ite (eq (v "b") (n 0)) (txt "0") (txt "1")), add (v "lvl") (n 1),
                     v "k", v "op", ite (eq (v "b") (n 0)) (v "l") (v "r")]),
-                 ("cnt", sub (add (fst (v "nd")) (proj (v "sub") 1 3)) (proj (v "sub") 2 3)),
+                 ("cnt", sub (add (fst (v "nd")) (tupAt (v "sub") 1 3)) (tupAt (v "sub") 2 3)),
                  ("c", put (symCall (v "name") (v "path"))
-                    (ite (eq (v "b") (n 0)) (pair (v "cnt") (pair (proj (v "sub") 0 3) (v "r")))
-                      (pair (v "cnt") (pair (v "l") (proj (v "sub") 0 3)))))]
+                    (ite (eq (v "b") (n 0)) (pair (v "cnt") (pair (tupAt (v "sub") 0 3) (v "r")))
+                      (pair (v "cnt") (pair (v "l") (tupAt (v "sub") 0 3)))))]
             (tup [v "c", v "cnt", fst (v "nd")]))))),
     ("trieChange", fn ["m", "name", "k", "op"]
       (tup [v "name", mDepth (v "m"),
-        proj (ap (v "trieVersionNode") [v "name", mDepth (v "m"), txt "/", n 0, v "k", v "op", mRoot (v "m")]) 0 3])),
+        tupAt (ap (v "trieVersionNode") [v "name", mDepth (v "m"), txt "/", n 0, v "k", v "op", mRoot (v "m")]) 0 3])),
     ("trieAdd", fn ["m", "name", "k", "x"] (ap (v "trieChange") [v "m", v "name", v "k", some (v "x")])),
     ("trieRemove", fn ["m", "name", "k"] (ap (v "trieChange") [v "m", v "name", v "k", none])),
     -- (a lookup: the cells on `k`'s path, each by a projected get)

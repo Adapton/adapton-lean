@@ -11,15 +11,20 @@ The language: definitions `x = e`, in order, each seeing the ones before it.
 An expression is a value: `(0, n)` an integer, `(1, 15)` the float 1.5 (no float's value matters to a type), `(2, x)` a
 variable, `(3, (op, (a, b)))` arithmetic, `(4, (a, b))` a comparison, `(5, (c, (a, b)))` a conditional.
 
-The incremental program: the context is a hash trie (HashTrie.lean), keys the variables, values their types, the
-version after definition `x` named `ctx-x`; the definitions are the steps of a loop (Loop.lean), chunked at whole level
+The incremental program: the context is a hash trie (Lib/HashTrie.lean), keys the variables, values their types, the
+version after definition `x` named `ctx-x`; the definitions are the steps of a loop (Lib/Loop.lean), chunked at whole level
 K; each definition's check is a thunk of its own, `check-x`, given the version before it, which looks up each variable
 its definition uses by projected gets; the step puts the errors in the cell `errors(x)` and adds `x` to the trie.
+
+The file, in order: the toy language's expressions (`E`), the program and its edits; the checker and the incremental
+program, as calculus functions (`fns`) and the experiment (`prog`), which Main.lean's `typecheck` command runs; and the
+statics from scratch (`statics`), which Tests/Compiled.lean checks the outputs against.
 -/
-import AdaptonLean.Loop
+import AdaptonLean.Lib.HashTrie
+import AdaptonLean.Lib.Loop
 
 namespace Adapton.Typecheck
-open Exp Adapton.MergeSort Adapton.HashTrie
+open Exp Adapton.Notation Adapton.HashTrie
 
 /-! ## Expressions, as the program builds them -/
 
@@ -96,7 +101,7 @@ def fns : List (String × Exp) :=
       (ite (le (v "tag") (n 1)) (v "acc")
       (ite (eq (v "tag") (n 2)) (ite (ap (v "tcMem") [v "acc", v "b"]) (v "acc") (cons (v "b") (v "acc")))
       (ite (eq (v "tag") (n 5))
-        (ap (v "tcVarsGo") [ap (v "tcVarsGo") [ap (v "tcVarsGo") [v "acc", proj (v "b") 0 3], proj (v "b") 1 3], proj (v "b") 2 3])
+        (ap (v "tcVarsGo") [ap (v "tcVarsGo") [ap (v "tcVarsGo") [v "acc", tupAt (v "b") 0 3], tupAt (v "b") 1 3], tupAt (v "b") 2 3])
         (lets [("ops", ite (eq (v "tag") (n 3)) (snd (v "b")) (v "b"))]
           (ap (v "tcVarsGo") [ap (v "tcVarsGo") [v "acc", fst (v "ops")], snd (v "ops")]))))))),
     ("tcFindAll", rfn "tcFindAll" ["trie", "xs"] (caseList (v "xs") nil "x" "rest"
@@ -133,7 +138,7 @@ def prog (large : Bool) (count k : Nat) (edits : List (Nat × E)) (depth : Optio
   let items := defs.foldr (fun (x, e) acc => cons (pair (txt ("def-" ++ x)) (input x e)) acc) nil
   let editList := edits.foldr (fun (j, e) acc =>
     cons (pair (n j) (input (defs.getD j ("", .int 0)).1 e)) acc) nil
-  lets (listFns ++ HashTrie.fns ++ Loop.fns ++ fns) <|
+  lets (Lists.fns ++ HashTrie.fns ++ Loop.fns ++ fns) <|
   lets
     [ ("empty", ap (v "trieEmpty") [txt "ctx", n d]),
       ("lp", ap (v "loopMake") [txt "defs", n k, items, v "empty", v "tcStep"]),
@@ -146,7 +151,9 @@ def prog (large : Bool) (count k : Nat) (edits : List (Nat × E)) (depth : Optio
           (cons (v "o") (ap (v "edits") [v "lp2", v "rest"]))))) ] <|
   cons (v "o0") (ap (v "edits") [v "lp", editList])
 
-/-- The outputs from scratch (typecheck_ref.py's), for the tests. -/
+/-! ## The statics from scratch, for the tests -/
+
+/-- A definition's type and errors from scratch (typecheck_ref.py's), for the tests. -/
 def checkE (ctx : List (String × Nat)) : E → Nat × Nat
   | .int _ => (0, 0)
   | .float => (1, 0)
@@ -162,6 +169,7 @@ def checkE (ctx : List (String × Nat)) : E → Nat × Nat
     (if ta == 3 then tb else ta,
      ec + ea + eb + (if tc == 0 || tc == 1 then 1 else 0) + (if ta != tb && ta != 3 && tb != 3 then 1 else 0))
 
+/-- The outputs from scratch: each definition's type's code times 100 plus its errors. -/
 def statics (defs : List (String × E)) : List Nat :=
   (defs.foldl (fun (ctx, out) (x, e) => let (t, er) := checkE ctx e; ((x, t) :: ctx, out ++ [100 * t + er])) ([], [])).2
 

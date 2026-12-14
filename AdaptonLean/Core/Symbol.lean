@@ -2,8 +2,11 @@
 A symbol's level: SipHash-1-3 (both keys zero) over its printed form, packed as Fumola's `geometric_pack`, exactly as
 Fumola, adapton-rs and adapton-ml compute it, so a symbol here has the level the same symbol has there. Levels decide
 the shapes of level trees and where chunks are cut.
+
+The engine uses it for three expressions: `symLevel` (`Sym.level`), and the primitives `hashBit` (a hash trie's path)
+and `symLt` (`Sym.mlCompare`, adapton-ml's order of symbols, for a hash trie's leaves). Nothing else needs to read it.
 -/
-import AdaptonLean.Syntax
+import AdaptonLean.Core.Syntax
 
 namespace Adapton
 
