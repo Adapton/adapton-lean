@@ -2,12 +2,13 @@
 
 This plan goes from what the code does now to a Lean standard for adapton-consensus. Revise it as the work goes.
 
-## Done (2026-12-13)
+## Done (2026-12-14)
 
-- The core calculus, the runnable graphical semantics, and the history with its JSON.
-- Derivations as data. The history is a function of the derivation.
-- Fumola's pinned histories as kernel-checked theorems.
+- The core calculus, the runnable graphical semantics, and the history with its JSON (`AdaptonLean/Core/`).
+- Derivations as data. The history is a function of the derivation (`AdaptonLean/Core/Deriv.lean`).
+- Fumola's pinned histories as kernel-checked theorems (`AdaptonLean/Tests/Kernel.lean`).
 - Agreement with adapton-ml on those programs, checked by hand with adapton-consensus's comparator.
+- Both of adapton-consensus's experiments (standard version 2), agreeing with the standard in its CI (section 2).
 
 ## 1. Judgments on derivations
 
@@ -21,13 +22,15 @@ Today a derivation records the rules and what they log, but not the states each 
 
 The rules then read as the graphical semantics, on paper: the recipe's figures, with the history as their output.
 
-## 2. The standard experiment: done (2026-12-13)
+## 2. The standard's experiments: done (2026-12-14)
 
-The calculus has grown functions, recursion, pairs, lists, options, symbol levels and `peek`. Merge sort runs in it,
-and its history agrees with the standard. Next:
+The calculus has grown functions, recursion, pairs, lists, options, symbol levels, `peek` and projected gets and
+forces. Merge sort (`AdaptonLean/Experiments/MergeSort.lean`) and typecheck (`AdaptonLean/Experiments/Typecheck.lean`,
+on `AdaptonLean/Lib/HashTrie.lean` and `AdaptonLean/Lib/Loop.lean`) run in it, and their histories agree with the
+standard. adapton-consensus runs this executable as its fourth implementation (its `drivers/lean`); typecheck was adopted
+as standard version 2, agreed 4 of 4 (Adapton/adapton-consensus#2 and #3). Next:
 
-- add an `adapton-lean` driver to adapton-consensus as the fourth implementation;
-- once it agrees there, propose making the standard the Lean evaluator's output, with the JSON file kept as a cache.
+- propose making the standard the Lean evaluator's output, with the JSON file kept as a cache.
 
 ## 3. Theorems worth having
 
