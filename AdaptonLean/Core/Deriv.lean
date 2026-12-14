@@ -11,7 +11,7 @@ What a derivation does not yet carry is the judgment at each node (states before
 checking each rule instance against them; that is the next step toward proving theorems about derivations themselves
 rather than about particular runs (see PLAN.md).
 -/
-import AdaptonLean.History
+import AdaptonLean.Core.History
 
 namespace Adapton
 

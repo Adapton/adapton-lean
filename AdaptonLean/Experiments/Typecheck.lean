@@ -16,10 +16,10 @@ version after definition `x` named `ctx-x`; the definitions are the steps of a l
 K; each definition's check is a thunk of its own, `check-x`, given the version before it, which looks up each variable
 its definition uses by projected gets; the step puts the errors in the cell `errors(x)` and adds `x` to the trie.
 -/
-import AdaptonLean.Loop
+import AdaptonLean.Lib.Loop
 
 namespace Adapton.Typecheck
-open Exp Adapton.MergeSort Adapton.HashTrie
+open Exp Adapton.Notation Adapton.Lists Adapton.HashTrie
 
 /-! ## Expressions, as the program builds them -/
 

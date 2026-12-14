@@ -4,7 +4,7 @@ A feasibility probe: a program of about the standard's size, to time the evaluat
 N cells `c(i)` and a chain of thunks `t(i)`, each the sum of its cell and the next thunk; then `edits` pokes, each
 followed by a force of the chain's head, which repairs it.
 -/
-import AdaptonLean.Engine
+import AdaptonLean.Core.Engine
 
 namespace Adapton.Stress
 open Exp

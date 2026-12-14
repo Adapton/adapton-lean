@@ -15,10 +15,10 @@ Hash tries in the core calculus: finite maps from symbols whose lookups are them
 
 A map version is `(name, (depth, root))`, the root a pointer.
 -/
-import AdaptonLean.MergeSort
+import AdaptonLean.Core.Notation
 
 namespace Adapton.HashTrie
-open Exp Adapton.MergeSort
+open Exp Adapton.Notation
 
 def or_ (a b : Exp) : Exp := ite a (bool true) b
 /-- a projection path, as a list of step values (see `Value.project`) -/

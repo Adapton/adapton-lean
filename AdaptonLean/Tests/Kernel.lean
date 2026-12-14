@@ -3,7 +3,7 @@ Fumola's own pinned histories (crates/fumola/tests/test_adapton_graphical.rs, an
 tests/history.rs and adapton-ml's test/test_adapton.ml check too), as theorems about the evaluator: the same events,
 edge ids, node ids and meta-times.
 -/
-import AdaptonLean.Engine
+import AdaptonLean.Core.Engine
 
 namespace Adapton.Tests
 open Exp

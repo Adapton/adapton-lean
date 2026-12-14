@@ -13,61 +13,11 @@ Records and variants are nested pairs:
 - a chunk cell: (chunk, name, next thunk);
 - a level tree: (0, ()) empty, (1, (symbol, x)) an element, (2, (symbol, level, left, right)) a division.
 -/
-import AdaptonLean.Engine
+import AdaptonLean.Lib.Lists
 
 namespace Adapton.MergeSort
-open Exp
+open Exp Adapton.Notation Adapton.Lists
 
-/-! ## A little notation for writing programs -/
-
-def v (x : String) : Exp := var x
-def txt (s : String) : Exp := sym (.text s)
-def n (k : Nat) : Exp := nat k
-def fn : List String → Exp → Exp
-  | [], b => b
-  | x :: xs, b => lam x (fn xs b)
-/-- a recursive function of several arguments, curried -/
-def rfn (f : String) : List String → Exp → Exp
-  | [], b => b
-  | x :: xs, b => fix f x (fn xs b)
-def ap (f : Exp) (args : List Exp) : Exp := args.foldl app f
-def tup : List Exp → Exp
-  | [] => unit
-  | [a] => a
-  | a :: rest => pair a (tup rest)
-/-- the `i`th of an `k`-tuple -/
-def proj (e : Exp) : Nat → Nat → Exp
-  | 0, 1 => e
-  | 0, _ => fst e
-  | i + 1, k => proj (snd e) i (k - 1)
-def lets : List (String × Exp) → Exp → Exp
-  | [], b => b
-  | (x, e) :: r, b => lett x e (lets r b)
-/-- `let (x₁, …, xₖ) = e in b` -/
-def destr (xs : List String) (e : Exp) (b : Exp) : Exp :=
-  let t := "$" ++ ",".intercalate xs
-  lett t e (lets ((List.range xs.length).zip xs |>.map fun (i, x) => (x, proj (v t) i xs.length)) b)
-def add (a b : Exp) : Exp := prim .add a b
-def sub (a b : Exp) : Exp := prim .sub a b
-def lt (a b : Exp) : Exp := prim .lt a b
-def le (a b : Exp) : Exp := prim .le a b
-def eq (a b : Exp) : Exp := prim .eq a b
-def not_ (a : Exp) : Exp := ite a (bool false) (bool true)
-def and_ (a b : Exp) : Exp := ite a b (bool false)
-/-- the value in an option known to be `some` -/
-def oget (e : Exp) : Exp := caseOpt e unit "$o" (v "$o")
-def hd (e : Exp) : Exp := caseList e unit "$h" "$t" (v "$h")
-
-/-- `force (name := thunk { f(arg) })`: a memoized call, the thunk naming only `f` and its argument -/
-def memo (name : Exp) (f : String) (arg : Exp) : Exp :=
-  lett "$a" arg (force (put name (thunk (app (v f) (v "$a")))))
-/-- `name := thunk { f(arg) }`, not forced -/
-def thunkPut (name : Exp) (f : String) (arg : Exp) : Exp :=
-  lett "$a" arg (put name (thunk (app (v f) (v "$a"))))
-/-- `Counters.add(name, k)`: the counter's cell, named by the counter alone, read without an edge and poked -/
-def counterAdd (name : String) (k : Exp) : Exp := poke (txt name) (add k (peek (txt name) (n 0)))
-
-def levelUnitE : Exp := n levelUnit
 def stickyName : Exp := symCall (txt "levelTree") (txt "stickyLevel")
 /-- (no level reaches this) -/
 def never : Exp := n (2 ^ 62)
@@ -87,24 +37,6 @@ def chunkOf (c : Exp) : Exp := proj c 0 3
 def nameOf (c : Exp) : Exp := proj c 1 3
 
 /-! ## The program: its functions, bound in order, then the experiment -/
-
-/-- Pure list functions (no graph effects). -/
-def listFns : List (String × Exp) :=
-  [ ("len", rfn "len" ["l"] (caseList (v "l") (n 0) "h" "t" (add (n 1) (ap (v "len") [v "t"])))),
-    ("nth", rfn "nth" ["l", "i"] (caseList (v "l") unit "h" "t" (ite (eq (v "i") (n 0)) (v "h") (ap (v "nth") [v "t", sub (v "i") (n 1)])))),
-    ("revOnto", rfn "revOnto" ["l", "acc"] (caseList (v "l") (v "acc") "h" "t" (ap (v "revOnto") [v "t", cons (v "h") (v "acc")]))),
-    ("append", rfn "append" ["l", "r"] (caseList (v "l") (v "r") "h" "t" (cons (v "h") (ap (v "append") [v "t", v "r"])))),
-    ("swapAll", rfn "swapAll" ["l"] (caseList (v "l") nil "h" "t" (cons (pair (snd (v "h")) (fst (v "h"))) (ap (v "swapAll") [v "t"])))),
-    ("firsts", rfn "firsts" ["l"] (caseList (v "l") nil "h" "t" (cons (fst (v "h")) (ap (v "firsts") [v "t"])))),
-    -- (the pairs whose symbol, first, is not `s`; whether any is)
-    ("without", rfn "without" ["l", "s"] (caseList (v "l") nil "h" "t"
-        (ite (eq (fst (v "h")) (v "s")) (ap (v "without") [v "t", v "s"]) (cons (v "h") (ap (v "without") [v "t", v "s"]))))),
-    ("hasSym", rfn "hasSym" ["l", "s"] (caseList (v "l") (bool false) "h" "t"
-        (ite (eq (fst (v "h")) (v "s")) (bool true) (ap (v "hasSym") [v "t", v "s"])))),
-    -- (a stable insertion sort by `le` on the first of each pair: an element goes before the first not below it)
-    ("ins", rfn "ins" ["le", "x", "l"] (caseList (v "l") (cons (v "x") nil) "y" "r"
-        (ite (ap (v "le") [fst (v "x"), fst (v "y")]) (cons (v "x") (v "l")) (cons (v "y") (ap (v "ins") [v "le", v "x", v "r"]))))),
-    ("isort", rfn "isort" ["le", "l"] (caseList (v "l") nil "h" "t" (ap (v "ins") [v "le", v "h", ap (v "isort") [v "le", v "t"]]))) ]
 
 /-- The input: Fumola's randomInput (a Lehmer generator in wrapping 32-bit arithmetic), sticky symbols, chunks. -/
 def inputFns : List (String × Exp) :=

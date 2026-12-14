@@ -11,7 +11,7 @@ Fumola's identities, and the JSON Fumola's `IntoJSON` writes, as adapton-rs (src
 
 Values and thunk bodies are kept as text, as each implementation keeps them; the standard compares everything else.
 -/
-import AdaptonLean.Syntax
+import AdaptonLean.Core.Syntax
 
 namespace Adapton
 

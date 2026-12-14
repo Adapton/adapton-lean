@@ -10,10 +10,10 @@ maps, the whole state in one structure, every step a state change in `M`.
 The evaluator takes fuel: every recursive call spends one, so each function is total (structurally recursive on the
 fuel) and running out is an error, never a wrong answer.
 -/
-import AdaptonLean.Syntax
-import AdaptonLean.History
-import AdaptonLean.Deriv
-import AdaptonLean.Symbol
+import AdaptonLean.Core.Syntax
+import AdaptonLean.Core.History
+import AdaptonLean.Core.Deriv
+import AdaptonLean.Core.Symbol
 import Std.Data.TreeMap
 
 namespace Adapton

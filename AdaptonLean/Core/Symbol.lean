@@ -3,7 +3,7 @@ A symbol's level: SipHash-1-3 (both keys zero) over its printed form, packed as 
 Fumola, adapton-rs and adapton-ml compute it, so a symbol here has the level the same symbol has there. Levels decide
 the shapes of level trees and where chunks are cut.
 -/
-import AdaptonLean.Syntax
+import AdaptonLean.Core.Syntax
 
 namespace Adapton
 

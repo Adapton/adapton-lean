@@ -3,10 +3,10 @@ Tests of the hash trie, the loop and the typecheck experiment (adapton-ml's test
 "loops as level trees", ported). Their programs hash symbols, which the kernel does not evaluate quickly, so they run
 as compiled code: `adapton-lean test` (CI runs it), not as theorems.
 -/
-import AdaptonLean.Typecheck
+import AdaptonLean.Experiments.Typecheck
 
 namespace Adapton.LibTests
-open Exp Adapton.MergeSort Adapton.HashTrie
+open Exp Adapton.Notation Adapton.Lists Adapton.HashTrie
 
 def withLib (body : Exp) : Exp := lets (listFns ++ HashTrie.fns ++ Loop.fns) body
 

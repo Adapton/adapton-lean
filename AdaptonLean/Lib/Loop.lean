@@ -16,10 +16,11 @@ Names, within the loop's name `n`, for a chunk whose first step has symbol `s`: 
 A loop is `(name, symbols, inputs, destinations, init, chunks, root, f)`: lists where adapton-ml has arrays, each chunk
 `(first, stop)`, the root an optional pointer, `f` the step function (`f before s x`).
 -/
-import AdaptonLean.HashTrie
+import AdaptonLean.Lib.HashTrie
+import AdaptonLean.Lib.Lists
 
 namespace Adapton.Loop
-open Exp Adapton.MergeSort Adapton.HashTrie
+open Exp Adapton.Notation Adapton.HashTrie
 
 def lpName (l : Exp) : Exp := proj l 0 8
 def lpSyms (l : Exp) : Exp := proj l 1 8
