@@ -1,8 +1,23 @@
+/-
+The executable, `adapton-lean`. Its commands (adapton-consensus's tools/run.py and CI call the first two):
+
+- `mergesort NAME N K STICKY_ABOVE SEED p,q,... history.json [derivation.txt]`: the standard experiment
+  (Experiments/MergeSort.lean), as adapton-consensus's drivers run it;
+- `typecheck [history] NAME SHAPE N K i:kind,... history.json [derivation.txt]`: the second experiment
+  (Experiments/Typecheck.lean);
+- `test`: the tests run compiled (Tests/Compiled.lean);
+- `stress N EDITS MODE`: the timing probe (Experiments/Stress.lean);
+- `history`, `derivation` or `derivation-engine` `PROGRAM`: a small program's history as JSON, its derivation as an
+  outline, or the derivation's graphical part (the programs are Tests/Kernel.lean's).
+-/
 import AdaptonLean
 import Std.Data.TreeMap
 
 open Adapton
 
+/-! ## Small programs, and the timing probe -/
+
+/-- The programs `history`, `derivation` and `derivation-engine` know. -/
 def programs : List (String × Exp) :=
   [ ("test_events", Tests.testEventsProg),
     ("test_poke_events", Tests.testPokeEventsProg),
@@ -35,53 +50,68 @@ def stress (σ : Type) [Store σ] (n edits : Nat) (mode : String) : IO UInt32 :=
       IO.println s!"json_bytes={j.length} json_ms={t3 - t2}"
     pure 0
 
+/-! ## adapton-consensus's experiments -/
+
 partial def natList : Value → List Nat
   | .cons (.nat k) t => k :: natList t
   | _ => []
 
+/-- An experiment's value: its outputs, each a list of naturals. -/
 partial def outList : Value → List (List Nat)
   | .cons o t => natList o :: outList t
   | _ => []
 
-/-- adapton-consensus's experiment: `mergesort NAME N K STICKY_ABOVE SEED p,q,... history.json`, as its other drivers
-take it. Prints one line per force of the output and writes the history. -/
+/-- One `OUT [...]` line per output, as adapton-consensus's drivers print them. -/
+def printOutputs (v : Value) : IO Unit :=
+  for o in outList v do
+    IO.println ("OUT [" ++ ", ".intercalate (o.map toString) ++ "]")
+
+/-- The graphical part of a derivation written to `path` (`Deriv.engineOutlineOnto`), and its rule instances counted
+on stderr. -/
+def writeDerivation (d : Deriv) (path : String) : IO Unit := do
+  IO.FS.writeFile path ("\n".intercalate (d.engineOutlineOnto 0 []) ++ "\n")
+  let names := d.rules.map fun r => (r.print.splitOn " ").head!
+  let counts := names.foldl (fun (m : Std.TreeMap String Nat compare) r => m.insert r ((m.getD r 0) + 1)) {}
+  IO.eprintln s!"derivation: {names.length} rule instances, {d.entries.length} entries"
+  for (r, c) in counts.toList do IO.eprintln s!"  {r} {c}"
+
+/-- Run an experiment with the tree storage: print its outputs, write its history to `out` and, unless `derivOut` is
+empty, the graphical part of its derivation to `derivOut`. -/
+def runExperiment (prog : Exp) (out derivOut : String) : IO UInt32 := do
+  let t0 ← IO.monoMsNow
+  match runWith TreeGraph 1000000000 prog with
+  | .error msg => IO.eprintln s!"error: {msg}"; pure 1
+  | .ok (v, s) =>
+    IO.eprintln s!"tree storage: run_ms={(← IO.monoMsNow) - t0}"
+    printOutputs v
+    IO.FS.writeFile out s.history.json
+    if derivOut != "" then writeDerivation s.deriv derivOut
+    pure 0
+
+/-- adapton-consensus's experiment: `mergesort NAME N K STICKY_ABOVE SEED p,q,... history.json [derivation.txt]`, as
+its other drivers take it. Prints one line per force of the output and writes the history. -/
 partial def mergesortTo (args : List String) : IO UInt32 := do
   match args with
   | [name, size, k, sticky, seed, removals, out] => mergesortTo [name, size, k, sticky, seed, removals, out, ""]
   | [_name, size, k, sticky, seed, removals, out, derivOut] =>
     let rs := (removals.splitOn ",").filterMap String.toNat?
+    let prog := MergeSort.prog size.toNat! k.toNat! sticky.toNat! seed.toNat! rs
     -- (ADAPTON_LEAN_STORE=list runs it with the specification's storage, to compare)
     if (← IO.getEnv "ADAPTON_LEAN_STORE") == some "list" then
       let t0 ← IO.monoMsNow
-      match runWith ListGraph 1000000000 (MergeSort.prog size.toNat! k.toNat! sticky.toNat! seed.toNat! rs) with
+      match runWith ListGraph 1000000000 prog with
       | .error msg => IO.eprintln s!"error: {msg}"; return 1
       | .ok (v, s) =>
         IO.eprintln s!"list storage: run_ms={(← IO.monoMsNow) - t0}"
-        for o in outList v do
-          IO.println ("OUT [" ++ ", ".intercalate (o.map toString) ++ "]")
+        printOutputs v
         IO.FS.writeFile out s.history.json
         return 0
-    let t0 ← IO.monoMsNow
-    match runWith TreeGraph 1000000000 (MergeSort.prog size.toNat! k.toNat! sticky.toNat! seed.toNat! rs) with
-    | .error msg => IO.eprintln s!"error: {msg}"; pure 1
-    | .ok (v, s) =>
-      IO.eprintln s!"tree storage: run_ms={(← IO.monoMsNow) - t0}"
-      for o in outList v do
-        IO.println ("OUT [" ++ ", ".intercalate (o.map toString) ++ "]")
-      IO.FS.writeFile out s.history.json
-      if derivOut != "" then
-        let d := s.deriv
-        IO.FS.writeFile derivOut ("\n".intercalate (d.engineOutlineOnto 0 []) ++ "\n")
-        let names := d.rules.map fun r => (r.print.splitOn " ").head!
-        let counts := names.foldl (fun (m : Std.TreeMap String Nat compare) r => m.insert r ((m.getD r 0) + 1)) {}
-        IO.eprintln s!"derivation: {names.length} rule instances, {d.entries.length} entries"
-        for (r, c) in counts.toList do IO.eprintln s!"  {r} {c}"
-      pure 0
+    runExperiment prog out derivOut
   | _ => IO.eprintln "usage: adapton-lean mergesort NAME N K STICKY_ABOVE SEED p,q,... history.json"; pure 2
 
-/-- adapton-consensus's `typecheck` experiment: `typecheck [history] NAME SHAPE N K i:kind,... history.json`, as its OCaml
-driver (drivers/ocaml/typecheck.ml) takes it. Prints one line per force of the program's statics and writes the
-history. -/
+/-- adapton-consensus's `typecheck` experiment: `typecheck [history] NAME SHAPE N K i:kind,... history.json
+[derivation.txt]`, as its OCaml driver (drivers/ocaml/typecheck.ml) takes it. Prints one line per force of the
+program's statics and writes the history. -/
 partial def typecheckTo (args : List String) : IO UInt32 := do
   match args with
   | "history" :: rest => typecheckTo rest
@@ -92,23 +122,10 @@ partial def typecheckTo (args : List String) : IO UInt32 := do
       | _ => none
     if parsed.length != ((edits.splitOn ",").filter (· != "")).length then
       IO.eprintln s!"typecheck: bad edits {edits}"; return 2
-    let t0 ← IO.monoMsNow
-    match runWith TreeGraph 1000000000 (Typecheck.prog (shape == "large") size.toNat! k.toNat! parsed) with
-    | .error msg => IO.eprintln s!"error: {msg}"; pure 1
-    | .ok (v, s) =>
-      IO.eprintln s!"tree storage: run_ms={(← IO.monoMsNow) - t0}"
-      for o in outList v do
-        IO.println ("OUT [" ++ ", ".intercalate (o.map toString) ++ "]")
-      IO.FS.writeFile out s.history.json
-      if derivOut != "" then
-        let d := s.deriv
-        IO.FS.writeFile derivOut ("\n".intercalate (d.engineOutlineOnto 0 []) ++ "\n")
-        let names := d.rules.map fun r => (r.print.splitOn " ").head!
-        let counts := names.foldl (fun (m : Std.TreeMap String Nat compare) r => m.insert r ((m.getD r 0) + 1)) {}
-        IO.eprintln s!"derivation: {names.length} rule instances, {d.entries.length} entries"
-        for (r, c) in counts.toList do IO.eprintln s!"  {r} {c}"
-      pure 0
+    runExperiment (Typecheck.prog (shape == "large") size.toNat! k.toNat! parsed) out derivOut
   | _ => IO.eprintln "usage: adapton-lean typecheck [history] NAME SHAPE N K i:kind,... history.json [derivation.txt]"; pure 2
+
+/-! ## The command line -/
 
 def main (args : List String) : IO UInt32 := do
   match args with
@@ -116,8 +133,8 @@ def main (args : List String) : IO UInt32 := do
   | "typecheck" :: rest => typecheckTo rest
   | ["test"] =>
     let mut failed := 0
-    for (name, r) in LibTests.all do
-      match r with
+    for (name, t) in Tests.Compiled.all do
+      match t () with
       | .ok true => IO.println s!"ok    {name}"
       | .ok false => IO.println s!"FAIL  {name}"; failed := failed + 1
       | .error msg => IO.println s!"FAIL  {name}: {msg}"; failed := failed + 1

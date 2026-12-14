@@ -1,6 +1,6 @@
 /-
-Pure list functions in the core calculus, no graph effects: lengths, indexing, reversal, append, and the pair-list
-helpers the experiments share. Split out of MergeSort.lean, where they began.
+Pure list functions in the core calculus, with no graph effects: lengths, indexing, reversal, append, the pair-list
+helpers and an insertion sort. Every program here binds them first.
 -/
 import AdaptonLean.Core.Notation
 
@@ -8,7 +8,7 @@ namespace Adapton.Lists
 open Exp Adapton.Notation
 
 /-- Pure list functions (no graph effects). -/
-def listFns : List (String × Exp) :=
+def fns : List (String × Exp) :=
   [ ("len", rfn "len" ["l"] (caseList (v "l") (n 0) "h" "t" (add (n 1) (ap (v "len") [v "t"])))),
     ("nth", rfn "nth" ["l", "i"] (caseList (v "l") unit "h" "t" (ite (eq (v "i") (n 0)) (v "h") (ap (v "nth") [v "t", sub (v "i") (n 1)])))),
     ("revOnto", rfn "revOnto" ["l", "acc"] (caseList (v "l") (v "acc") "h" "t" (ap (v "revOnto") [v "t", cons (v "h") (v "acc")]))),

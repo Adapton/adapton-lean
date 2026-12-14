@@ -22,4 +22,4 @@ import AdaptonLean.Experiments.Stress
 
 -- Tests: theorems the kernel checks (by `lake build`), and tests run compiled (by `adapton-lean test`).
 import AdaptonLean.Tests.Kernel
-import AdaptonLean.Tests.Lib
+import AdaptonLean.Tests.Compiled

@@ -15,28 +15,32 @@ Names, within the loop's name `n`, for a chunk whose first step has symbol `s`: 
 
 A loop is `(name, symbols, inputs, destinations, init, chunks, root, f)`: lists where adapton-ml has arrays, each chunk
 `(first, stop)`, the root an optional pointer, `f` the step function (`f before s x`).
+
+`fns` are the loop's functions, `loopMake`, `loopRun`, `loopReplace`, `loopValueAfter` and `loopChunkCount` the ones to
+call; bind `Lists.fns` before them.
 -/
-import AdaptonLean.Lib.HashTrie
 import AdaptonLean.Lib.Lists
 
 namespace Adapton.Loop
-open Exp Adapton.Notation Adapton.HashTrie
+open Exp Adapton.Notation
 
-def lpName (l : Exp) : Exp := proj l 0 8
-def lpSyms (l : Exp) : Exp := proj l 1 8
-def lpInputs (l : Exp) : Exp := proj l 2 8
-def lpValues (l : Exp) : Exp := proj l 3 8
-def lpInit (l : Exp) : Exp := proj l 4 8
-def lpChunks (l : Exp) : Exp := proj l 5 8
-def lpRoot (l : Exp) : Exp := proj l 6 8
-def lpF (l : Exp) : Exp := proj l 7 8
+-- the parts of a loop
+def lpName (l : Exp) : Exp := tupAt l 0 8
+def lpSyms (l : Exp) : Exp := tupAt l 1 8
+def lpInputs (l : Exp) : Exp := tupAt l 2 8
+def lpValues (l : Exp) : Exp := tupAt l 3 8
+def lpInit (l : Exp) : Exp := tupAt l 4 8
+def lpChunks (l : Exp) : Exp := tupAt l 5 8
+def lpRoot (l : Exp) : Exp := tupAt l 6 8
+def lpF (l : Exp) : Exp := tupAt l 7 8
 
 /-- the loop with its root, or its inputs, replaced -/
 def withPart (l : Exp) (i : Nat) (x : Exp) : Exp :=
-  tup ((List.range 8).map fun j => if j == i then x else proj l j 8)
+  tup ((List.range 8).map fun j => if j == i then x else tupAt l j 8)
 
 def fns : List (String × Exp) :=
-  [ ("seconds", rfn "seconds" ["l"] (caseList (v "l") nil "h" "t" (cons (snd (v "h")) (ap (v "seconds") [v "t"])))),
+  [ -- (two list helpers the loop needs)
+    ("seconds", rfn "seconds" ["l"] (caseList (v "l") nil "h" "t" (cons (snd (v "h")) (ap (v "seconds") [v "t"])))),
     ("setNth", rfn "setNth" ["l", "i", "x"] (caseList (v "l") nil "h" "t"
       (ite (eq (v "i") (n 0)) (cons (v "x") (v "t")) (cons (v "h") (ap (v "setNth") [v "t", sub (v "i") (n 1), v "x"]))))),
     -- (the destinations: pointers, nothing put)

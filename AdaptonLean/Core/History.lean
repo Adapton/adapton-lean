@@ -95,7 +95,7 @@ structure History where
 
 private def hex4 (n : Nat) : String :=
   let d := (Nat.toDigits 16 n)
-  String.mk (List.replicate (4 - d.length) '0' ++ d)
+  String.ofList (List.replicate (4 - d.length) '0' ++ d)
 
 def jsonString (s : String) : String :=
   "\"" ++ String.join (s.toList.map fun c =>

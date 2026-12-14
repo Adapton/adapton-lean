@@ -12,11 +12,14 @@ Records and variants are nested pairs:
 - a list cell: (element, symbol, next cell);
 - a chunk cell: (chunk, name, next thunk);
 - a level tree: (0, ()) empty, (1, (symbol, x)) an element, (2, (symbol, level, left, right)) a division.
+
+The program is four lists of calculus functions, bound in order (`Lists.fns`, `inputFns`, `sortFns`, `outputFns`), then
+the experiment (`prog`), which Main.lean's `mergesort` command runs.
 -/
 import AdaptonLean.Lib.Lists
 
 namespace Adapton.MergeSort
-open Exp Adapton.Notation Adapton.Lists
+open Exp Adapton.Notation
 
 def stickyName : Exp := symCall (txt "levelTree") (txt "stickyLevel")
 /-- (no level reaches this) -/
@@ -30,11 +33,11 @@ def tElem (s x : Exp) : Exp := pair (n 1) (pair s x)
 def tBin (s l left right : Exp) : Exp := pair (n 2) (tup [s, l, left, right])
 
 -- the parts of a list cell and of a chunk cell
-def elemOf (c : Exp) : Exp := proj c 0 3
-def symOfCell (c : Exp) : Exp := proj c 1 3
-def nextOf (c : Exp) : Exp := proj c 2 3
-def chunkOf (c : Exp) : Exp := proj c 0 3
-def nameOf (c : Exp) : Exp := proj c 1 3
+def elemOf (c : Exp) : Exp := tupAt c 0 3
+def symOfCell (c : Exp) : Exp := tupAt c 1 3
+def nextOf (c : Exp) : Exp := tupAt c 2 3
+def chunkOf (c : Exp) : Exp := tupAt c 0 3
+def nameOf (c : Exp) : Exp := tupAt c 1 3
 
 /-! ## The program: its functions, bound in order, then the experiment -/
 
@@ -107,7 +110,7 @@ def sortFns : List (String × Exp) :=
           (lets [("best2", ite (le (v "lo") (v "i"))
                     (lets [("l", symLevel (symOfCell (v "d")))]
                       (caseOpt (v "best") (some (tup [v "i", v "cur", symOfCell (v "d"), v "l"])) "b"
-                        (ite (lt (v "l") (proj (v "b") 3 4)) (v "best") (some (tup [v "i", v "cur", symOfCell (v "d"), v "l"])))))
+                        (ite (lt (v "l") (tupAt (v "b") 3 4)) (v "best") (some (tup [v "i", v "cur", symOfCell (v "d"), v "l"])))))
                     (v "best"))]
             (ite (le (add (v "i") (n 1)) (v "hi"))
               (lets [("nx", get (nextOf (v "d")))] (ap (v "cutGo") [v "nx", add (v "i") (n 1), v "lo", v "hi", v "best2"]))
@@ -120,7 +123,7 @@ def sortFns : List (String × Exp) :=
          ("cur", get (v "next")),
          ("best", ap (v "cutGo") [v "cur", n 1, v "lo", v "hi", none])]
         (caseOpt (v "best") (tup [v "lo", get (v "next"), v "first"]) "b"
-          (tup [proj (v "b") 0 4, proj (v "b") 1 4, proj (v "b") 2 4])))),
+          (tup [tupAt (v "b") 0 4, tupAt (v "b") 1 4, tupAt (v "b") 2 4])))),
     -- (a run of chunks, or, flagged, the right side of one: Fumola's balancedChunkRun and its right-hand closure)
     ("bcr", rfn "bcr" ["a"] (ite (fst (v "a"))
         (destr ["cell", "k", "best", "kk", "le", "nil"] (snd (v "a"))
@@ -165,7 +168,7 @@ def outputFns : List (String × Exp) :=
     ("walk", rfn "walk" ["t"] (lets [("nd", get (v "t"))]
         (ite (eq (fst (v "nd")) (n 0)) nil
           (ite (eq (fst (v "nd")) (n 1)) (ap (v "firsts") [snd (snd (v "nd"))])
-            (lets [("l", ap (v "walk") [proj (snd (v "nd")) 2 4]), ("r", ap (v "walk") [proj (snd (v "nd")) 3 4])]
+            (lets [("l", ap (v "walk") [tupAt (snd (v "nd")) 2 4]), ("r", ap (v "walk") [tupAt (snd (v "nd")) 3 4])]
               (ap (v "append") [v "l", v "r"])))))),
     ("vals", fn ["t"] (caseOpt (v "t") nil "r" (ap (v "walk") [v "r"]))),
     -- (List.Edit: replace the element at a cell; remove the element at a cell)
@@ -192,7 +195,7 @@ def outputFns : List (String × Exp) :=
 /-- The experiment, as adapton-consensus's drivers run it: the input made and sorted, the output forced, then each
 removal followed by a force of the output. Its value is the output after each force, in order. -/
 def prog (size k stickyAbove seed : Nat) (removals : List Nat) : Exp :=
-  lets (listFns ++ inputFns ++ sortFns ++ outputFns) <|
+  lets (Lists.fns ++ inputFns ++ sortFns ++ outputFns) <|
   lets
     [ ("le", fn ["x", "y"] (le (v "x") (v "y"))),
       ("_", put stickyName (n ((k + stickyAbove) * levelUnit))),

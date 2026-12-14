@@ -156,7 +156,7 @@ def Rule.print : Rule → String
 
 /-- An event as an outline prints it: its JSON, without the meta-time and the braces. -/
 def Event.print : Event → String
-  | e => String.mk ((Event.json (0, e)).toList.drop 16 |>.dropLast)
+  | e => String.ofList ((Event.json (0, e)).toList.drop 16 |>.dropLast)
 
 mutual
 /-- A derivation as an indented outline: each rule instance, then its body (events only; node and edge records are
