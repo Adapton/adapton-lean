@@ -1,20 +1,30 @@
 /-
-The core calculus: Fumola's core, with Adapton's primitives.
+The core calculus: Fumola's core, with Adapton's primitives. Read this file first.
 
-A symbol is a name (Fumola: `3`, `` `name ``, `s(t)`, `` s-`tag ``); a value is a natural, a boolean, unit, a symbol, a
-pointer (a node's full name) or a thunk (a closure: the bindings its body names, and the body); an expression is the
-small language a program is written in. Adapton's primitives are expressions:
+It defines the four types everything else is about: `Sym` (names), `Prim` (primitive operations), `Exp` (expressions:
+the programs) and `Value` (what expressions evaluate to), with value equality, the variables an expression mentions
+(what a thunk captures), and how a value prints in a history. Projections of values are in Projection.lean; how an
+expression runs is in Engine.lean.
+
+A symbol is a name (Fumola: `3`, `` `name ``, `s(t)`, `` s-`tag ``). A value is a natural, a boolean, unit, a symbol, a
+pointer (a node's full name), a thunk (a suspended expression with the bindings its body names), a function, a pair, a
+list or an option. The language around Adapton's primitives is a small functional one (lets, conditionals, functions
+and recursion, pairs, lists, options); Adapton's primitives are expressions too:
 
 - `put n e`: put the value of `e` under the name `n` in the current space (Fumola: `n := e`); a thunk value makes a thunk
   node, any other value a cell. Its value is the pointer.
 - `get p`: read the cell `p` points to (Fumola: `@p`).
 - `force p`: force the thunk `p` points to (Fumola: `force p`).
+- `getAt p proj`, `forceAt p proj`: the same, depending on one part of the value only (Projection.lean).
 - `thunk e`: a suspended computation (Fumola: `thunk { e }`), capturing the bindings `e` names (Fumola's rule since
   Adapton/fumola#162: a thunk captures only what its body mentions).
 - `poke p e`: write the cell `p` points to without an allocation edge (Fumola: `A.poke`).
+- `peek p d`: read a cell without an edge (Fumola: `A.peek`).
 - `within s e`: evaluate `e` with the current space extended by `s` (Fumola: `do within space s { e }`).
 -/
 namespace Adapton
+
+/-! ## Names and primitive operations -/
 
 /-- A name: a natural, a piece of text, one symbol applied to another, or a symbol tagged by another. -/
 inductive Sym where
@@ -41,6 +51,8 @@ inductive Prim where
   /-- bit `i` of a symbol's hash (SipHash-1-3 of its printed form), bit 0 the lowest: a hash trie's path -/
   | hashBit
   deriving Repr, BEq, DecidableEq, Inhabited
+
+/-! ## Expressions and values -/
 
 /-- Expressions. -/
 inductive Exp where
@@ -83,7 +95,7 @@ inductive Exp where
   | peek (p dflt : Exp)
   /-- a number or symbol as a symbol (Fumola writes a natural as a symbol directly: `3`) -/
   | symOf (e : Exp)
-  /-- `E[get p]` for the projection `E` that `proj` evaluates to (see `Value.project`): the edge records the projection
+  /-- `E[get p]` for the projection `E` that `proj` evaluates to (see Projection.lean): the edge records the projection
   and depends on that part alone (adapton-ml: `get_at`) -/
   | getAt (p proj : Exp)
   /-- `E[force p]`, likewise (adapton-ml: `force_at`) -/
@@ -110,6 +122,8 @@ inductive Value where
   | none
   | some (v : Value)
   deriving Repr, Inhabited
+
+/-! ## Operations on values and expressions -/
 
 mutual
 /-- Equal values: structurally (a total definition, so that the kernel can decide it, where a derived one for this
@@ -175,80 +189,6 @@ def Value.showEnv : List (String × Value) → String
   | [] => ""
   | [(x, v)] => x ++ " = " ++ v.show
   | (x, v) :: rest => x ++ " = " ++ v.show ++ ", " ++ Value.showEnv rest
-end
-
-/-! ## Projections
-
-A projection is data: a path of steps, each a value, applied left to right (adapton-ml's `Proj`, for this calculus's
-values, whose tuples are nested pairs):
-- `0`: the first of a pair;
-- `1`: the second of a pair;
-- `(2, k)`: in a list of pairs, `some v` for the first `(k', v)` with `k'` equal to `k`, or `none`;
-- `(3, [p, q, ...])`: several projections of the same value, their parts as a list.
-The empty path (`[]`) is the whole value. A value without the shape a step expects has no part: then the part counts as
-changed. -/
-
-/-- In a list of pairs, the value paired with the first key equal to `k`, as an option; `none` (no part) for a value
-that is not a list of pairs. (Recursion on fuel, a natural, as the evaluator's: the kernel reduces it where recursion on
-a value, a nested inductive, it does not.) -/
-def Value.assocPart (k : Value) : Nat → Value → Option Value
-  | 0, _ => Option.none
-  | _ + 1, .nil => Option.some Value.none
-  | f + 1, .cons (.pair k' v) rest => if Value.beq k k' then Option.some (Value.some v) else Value.assocPart k f rest
-  | _, _ => Option.none
-
-mutual
-def Value.projectF : Nat → Value → Value → Option Value
-  | 0, _, _ => Option.none
-  | _ + 1, .nil, v => Option.some v
-  | f + 1, .cons s rest, v => match Value.projectStepF f s v with
-    | Option.some w => Value.projectF f rest w
-    | Option.none => Option.none
-  | _, _, _ => Option.none
-
-def Value.projectStepF : Nat → Value → Value → Option Value
-  | 0, _, _ => Option.none
-  | _ + 1, .nat 0, .pair a _ => Option.some a
-  | _ + 1, .nat 1, .pair _ b => Option.some b
-  | f + 1, .pair (.nat 2) k, l => Value.assocPart k f l
-  | f + 1, .pair (.nat 3) ps, v => Value.projectPickF f ps v
-  | _, _, _ => Option.none
-
-def Value.projectPickF : Nat → Value → Value → Option Value
-  | 0, _, _ => Option.none
-  | _ + 1, .nil, _ => Option.some .nil
-  | f + 1, .cons p ps, v => match Value.projectF f p v, Value.projectPickF f ps v with
-    | Option.some a, Option.some r => Option.some (.cons a r)
-    | _, _ => Option.none
-  | _, _, _ => Option.none
-end
-
-/-- The part of `v` that the path `p` projects. Its fuel bounds a path's length, a leaf's length and the nesting of
-picks; a projection that needs more has no part (so counts as changed), never a wrong one. -/
-def Value.project (p v : Value) : Option Value := Value.projectF 100000 p v
-
-/-- `Value.project`, with the empty path (every unprojected edge's) answered at once. -/
-def Value.part (p v : Value) : Option Value := match p with
-  | .nil => Option.some v
-  | p => Value.project p v
-
-mutual
-/-- A projection as text: `.0`, `.1`, `{k}`, `(p, q)`, one after another, as adapton-ml writes its own. -/
-def Value.projText : Value → String
-  | .cons s rest => Value.projStepText s ++ Value.projText rest
-  | _ => ""
-
-def Value.projStepText : Value → String
-  | .nat i => "." ++ toString i
-  | .pair (.nat 2) k => "{" ++ k.show ++ "}"
-  | .pair (.nat 3) ps => "(" ++ Value.projPickText ps ++ ")"
-  | v => "?" ++ v.show
-
-def Value.projPickText : Value → String
-  | .nil => ""
-  | .cons p .nil => Value.projText p
-  | .cons p ps => Value.projText p ++ ", " ++ Value.projPickText ps
-  | _ => ""
 end
 
 end Adapton

@@ -24,7 +24,7 @@ def stress (σ : Type) [Store σ] (n edits : Nat) (mode : String) : IO UInt32 :=
     let h := d.history
     let ev := h.events.length
     let t2 ← IO.monoMsNow
-    IO.println s!"n={n} edits={edits} events={ev} nodes={h.nodes.length} edges={h.edges.length} graphEdges={Store.edgeCount s.g} derivItems={Stress.derivSize d} run_ms={t1 - t0} history_ms={t2 - t1}"
+    IO.println s!"n={n} edits={edits} events={ev} nodes={h.nodes.length} edges={h.edges.length} graphEdges={Store.edgeCount s.g} derivItems={d.size} run_ms={t1 - t0} history_ms={t2 - t1}"
     if (mode.splitOn "same").length > 1 then
       match runWith ListGraph 100000000 (Stress.prog n edits) with
       | .ok (_, s') => IO.println s!"same history as ListGraph: {decide (s'.history = h)}"

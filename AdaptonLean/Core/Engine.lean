@@ -1,158 +1,62 @@
 /-
-The graphical semantics, runnable: the demanded computation graph (DCG) a program builds as it runs, its change
-propagation (signal, then repair), and the history it logs.
+The graphical semantics, runnable: the evaluator, which runs an expression over the demanded computation graph (DCG,
+Graph.lean), propagates changes (signal, then repair), and builds the derivation (Deriv.lean) whose entries are the
+history. This is the heart of the repository; read Syntax.lean and Graph.lean first.
 
 This is the engine Adapton/adapton-consensus's standard was made from, as Fumola's graphical engine in history mode
 does it and adapton-rs and adapton-ml do it too (their `put_node`, `signal`, `force_named`, `repair` and `evaluate`
-are these functions, step for step). Written to be read as a specification: association lists rather than efficient
-maps, the whole state in one structure, every step a state change in `M`.
+are these functions, step for step). It is written to be read as a specification: the whole state in one structure
+(`State`), every step a state change in the monad `M`, and the graph behind the small interface `Store`.
+
+The file, in order:
+- the state and the derivation it builds: `withRule` opens a rule instance around a step, `logEntry` adds an entry to
+  the innermost one; the state keeps no other log, so `State.history` is `Deriv.history` of `State.deriv`;
+- the history's entries for nodes and edges (`logNode`, `logEdge`), the engine's records turned into text;
+- graph operations: making, removing and signaling edges;
+- signaling (`signal`) and putting (`putNode`, which puts and pokes);
+- the evaluator, one mutual block: `eval` (one case per expression form), `forceNamed`, `repair` (Algorithm 1, with
+  `repairLoop` and `walk`) and `evaluate`;
+- running a program (`runWith`, `run`, `historyOf`).
 
 The evaluator takes fuel: every recursive call spends one, so each function is total (structurally recursive on the
 fuel) and running out is an error, never a wrong answer.
 -/
-import AdaptonLean.Core.Syntax
-import AdaptonLean.Core.History
+import AdaptonLean.Core.Graph
+import AdaptonLean.Core.Projection
 import AdaptonLean.Core.Deriv
 import AdaptonLean.Core.Symbol
-import Std.Data.TreeMap
 
 namespace Adapton
 
-abbrev Env := List (String × Value)
+open Store
 
-/-- What an allocation edge records: what was put. -/
-inductive Alloc where
-  | cell (v : Value)
-  | thunk (env : Env) (body : Exp) (space : Option Sym)
-  deriving Repr, BEq
+/-! ## The state, and the derivation it builds -/
 
-/-- What an edge records about its target. -/
-inductive Action where
-  /-- a cell read, with the value seen, projected by `proj` (`[]`: all of it) -/
-  | get (seen : Value) (proj : Value)
-  /-- a thunk forced, with the result seen, projected (`none` while the force is under way) -/
-  | force (seen : Option Value) (proj : Value)
-  /-- an allocation: a put under this name, with what it put -/
-  | put (a : Alloc)
-  deriving Repr, BEq
-
-structure Edge where
-  /-- the thunk whose trace this edge is in; `none` for the top level -/
-  source : Option Sym
-  /-- the meta-time of that thunk's version (0 for the top level) -/
-  sourceMeta : Nat
-  target : Sym
-  /-- the meta-time of the access; for an allocation, of the version it made -/
-  targetMeta : Nat
-  action : Action
-  /-- when it began and ended: equal, but for a completed force -/
-  metaTimes : Nat × Nat
-  /-- marked by a change upstream; cleared when a repair finds what it saw still holds -/
-  signaled : Bool
-  deriving Repr, BEq
-
-structure ThunkNode where
-  env : Env
-  body : Exp
-  space : Option Sym
-  /-- the cached result, with the meta-time it was made at -/
-  result : Option (Nat × Value)
-  trace : List Nat
-  deriving Repr, BEq
-
-inductive Node where
-  | cell (v : Value)
-  | thunk (t : ThunkNode)
-  deriving Repr, BEq
-
+/-- A thunk evaluation under way: one per thunk on the stack. -/
 structure Frame where
+  /-- the thunk being evaluated -/
   node : Sym
   /-- the meta-time of the version being evaluated -/
   version : Nat
   /-- the meta-time the evaluation began at -/
   metaBegin : Nat
-  /-- newest first -/
+  /-- the edges this evaluation has made so far, newest first: its trace, once reversed -/
   ftrace : List Nat
+  /-- the space to restore when the evaluation ends -/
   savedSpace : Option Sym
   deriving Repr
 
-/-! ## The graph's storage
-
-The engine is written once against `Store`: the nodes by name, the edges by id (with the live edges into each node, in
-id order), and each name's newest version. Two instances: `ListGraph`, association lists, the specification, which the
-kernel can evaluate (the theorems use it); and `TreeGraph`, balanced trees, for runs of real size. -/
-
-def alookup [BEq α] (l : List (α × β)) (k : α) : Option β := (l.find? (·.1 == k)).map (·.2)
-
-def aset [BEq α] (l : List (α × β)) (k : α) (v : β) : List (α × β) :=
-  if l.any (·.1 == k) then l.map fun p => if p.1 == k then (k, v) else p else l ++ [(k, v)]
-
-class Store (σ : Type) where
-  empty : σ
-  getNode : σ → Sym → Option Node
-  setNode : σ → Sym → Node → σ
-  getEdge : σ → Nat → Option Edge
-  /-- a new edge, or a new state of one (its target unchanged) -/
-  setEdge : σ → Nat → Edge → σ
-  eraseEdge : σ → Nat → σ
-  /-- the live edges into a node, in id order -/
-  readers : σ → Sym → List Nat
-  edgeCount : σ → Nat
-  getVersion : σ → Sym → Option Nat
-  setVersion : σ → Sym → Nat → σ
-
-/-- The specification's storage: association lists (edges in id order, as ids only grow). -/
-structure ListGraph where
-  nodes : List (Sym × Node) := []
-  edges : List (Nat × Edge) := []
-  versions : List (Sym × Nat) := []
-
-instance : Store ListGraph where
-  empty := {}
-  getNode g n := alookup g.nodes n
-  setNode g n x := { g with nodes := aset g.nodes n x }
-  getEdge g i := alookup g.edges i
-  setEdge g i e := { g with edges := aset g.edges i e }
-  eraseEdge g i := { g with edges := g.edges.filter (·.1 != i) }
-  readers g t := (g.edges.filter fun p => p.2.target == t).map (·.1)
-  edgeCount g := g.edges.length
-  getVersion g n := alookup g.versions n
-  setVersion g n v := { g with versions := aset g.versions n v }
-
-/-- Storage for real runs: balanced trees, and an index of each node's readers. -/
-structure TreeGraph where
-  nodes : Std.TreeMap Sym Node compare := {}
-  edges : Std.TreeMap Nat Edge compare := {}
-  readersIx : Std.TreeMap Sym (Std.TreeMap Nat Unit compare) compare := {}
-  versions : Std.TreeMap Sym Nat compare := {}
-
-instance : Store TreeGraph where
-  empty := {}
-  getNode g n := g.nodes.get? n
-  setNode g n x := { g with nodes := g.nodes.insert n x }
-  getEdge g i := g.edges.get? i
-  setEdge g i e :=
-    let rs : Std.TreeMap Nat Unit compare := (g.readersIx.get? e.target).getD {}
-    { g with edges := g.edges.insert i e, readersIx := g.readersIx.insert e.target (rs.insert i ()) }
-  eraseEdge g i := match g.edges.get? i with
-    | some e =>
-      let ix := match g.readersIx.get? e.target with
-        | some rs => g.readersIx.insert e.target (rs.erase i)
-        | none => g.readersIx
-      { g with edges := g.edges.erase i, readersIx := ix }
-    | none => g
-  readers g t := ((g.readersIx.get? t).map (·.keys)).getD []
-  edgeCount g := g.edges.size
-  getVersion g n := g.versions.get? n
-  setVersion g n v := { g with versions := g.versions.insert n v }
-
-open Store
-
+/-- The engine's whole state, over storage `σ` (`ListGraph` or `TreeGraph`). -/
 structure State (σ : Type) [Store σ] where
+  /-- the graph -/
   g : σ := Store.empty
+  /-- the next edge's id -/
   nextEdge : Nat := 1001
+  /-- the thunk evaluations under way, innermost first -/
   stack : List Frame := []
+  /-- the current space: names put now are put under it (`within`) -/
   space : Option Sym := none
+  /-- counts the engine's steps; every history item carries the meta-time it was made at -/
   metaTime : Nat := 0
   /-- The derivation in progress: the rule instances open now, innermost first, each with its body so far (newest
   item first). The whole run's (`Rule.top`) is last. The state keeps no other log. -/
@@ -170,14 +74,14 @@ def closeAll : List (Rule × List Item) → Deriv
 
 variable {σ : Type} [Store σ]
 
+/-- The derivation so far. -/
 def State.deriv (s : State σ) : Deriv := closeAll s.open_
 
 /-- The history: the derivation's. -/
 def State.history (s : State σ) : History := s.deriv.history
 
+/-- The engine's monad: a state change that may fail (out of fuel, a type error, a double use of a name). -/
 abbrev M (σ : Type) [Store σ] := StateT (State σ) (Except String)
-
-/-! ## The history -/
 
 /-- An entry in the body of the innermost open rule instance. -/
 def logEntry (e : Entry) : M σ Unit := modify fun s =>
@@ -200,17 +104,25 @@ def setRule (r : Rule) : M σ Unit := modify fun s =>
   | (_, items) :: rest => { s with open_ := (r, items) :: rest }
   | [] => s
 
+/-! ## History entries -/
+
+/-- An event, at the current meta-time. -/
 def ev (e : Event) : M σ Unit := do logEntry (.event (← get).metaTime e)
+/-- One more step: the meta-time ticks (at each put, poke, get, force, end of an evaluation and re-evaluation). -/
 def tick : M σ Unit := modify fun s => { s with metaTime := s.metaTime + 1 }
+/-- A name's newest version: the meta-time it was made at. -/
 def versionOf (s : State σ) (n : Sym) : Nat := (getVersion s.g n).getD 0
+/-- A name's newest version as a history's node id. -/
 def nodeId (s : State σ) (n : Sym) : NodeId := ⟨some n, versionOf s n⟩
 
+/-- A thunk's body as a history prints it. -/
 def showBody (env : Env) (body : Exp) : String := (Value.thunk env body).show
 def bodyOf (s : State σ) (n : Sym) : String :=
   match getNode s.g n with
   | some (.thunk t) => showBody t.env t.body
   | _ => ""
 
+/-- An edge as a history records it: values and thunk bodies as text. -/
 def edgeRecord (s : State σ) (x : Edge) : HEdge :=
   let projText (p : Value) : Option String := match p with | .nil => none | p => some p.projText
   let action : HAction := match x.action with
@@ -221,12 +133,14 @@ def edgeRecord (s : State σ) (x : Edge) : HEdge :=
     | .put (Alloc.thunk env body _) => .put (showBody env body)
   ⟨⟨x.source, x.sourceMeta⟩, ⟨some x.target, x.targetMeta⟩, action, x.metaTimes, x.signaled⟩
 
+/-- The edge `id` as it stands now, as a history entry. -/
 def logEdge (id : Nat) : M σ Unit := do
   let s ← get
   match getEdge s.g id with
   | some x => logEntry (.edge s.metaTime id (edgeRecord s x))
   | none => pure ()
 
+/-- The node `n` as it stands now, as a history entry for its version `ver`. -/
 def logNode (n : Sym) (ver : Nat) : M σ Unit := do
   let s ← get
   let node : Option HNode := match (getNode s.g n : Option Node) with
@@ -237,8 +151,9 @@ def logNode (n : Sym) (ver : Nat) : M σ Unit := do
   | some h => logEntry (.node s.metaTime ⟨some n, ver⟩ h)
   | none => pure ()
 
-/-! ## The graph -/
+/-! ## Graph operations -/
 
+/-- A name put now: under the current space, if any. -/
 def resolve (s : State σ) (n : Sym) : Sym := match s.space with | none => n | some sp => .call sp n
 
 /-- Every live edge that reads `t`, in id order. -/
@@ -262,15 +177,18 @@ def newEdge (target : Sym) (targetMeta : Nat) (action : Action) : M σ Nat := do
   logEdge id
   pure id
 
+/-- What a put of this node records on its allocation edge. -/
 def allocOf : Node → Alloc
   | .cell v => .cell v
   | .thunk t => .thunk t.env t.body t.space
 
+/-- Whether an allocation edge's record still matches the node under its name. -/
 def allocSame : Alloc → Node → Bool
   | .cell x, .cell y => x == y
   | .thunk env body sp, .thunk t => sp == t.space && env == t.env && body == t.body
   | _, _ => false
 
+/-- Whether a put of `new` over `old` is a matched put (the same cell value, or the same thunk). -/
 def sameNode : Node → Node → Bool
   | .cell a, .cell b => a == b
   | .thunk a, .thunk b => a.space == b.space && a.env == b.env && a.body == b.body
@@ -342,6 +260,8 @@ def signal (target : Sym) (fresh : Option Value) (from_ : NodeId) : M σ Unit :=
     signalLoop fresh (getNode s.g target) (edgeCount s.g + 2) [(target, false)]
     ev (.signalingEnd from_)
 
+/-! ## Putting -/
+
 /-- Nominal Adapton's double use of one name, asked at the put: a thunk whose body is still running (that version of
 it) holds an allocation edge to this name recording something else. -/
 def checkDoubleUse (id : Sym) (node : Node) : M σ Unit := do
@@ -386,8 +306,13 @@ def putNode (poke : Bool) (id : Sym) (node : Node) : M σ Unit := do
         ev (.addEdge eid)
       if existed then signal id (match node with | .cell v => some v | .thunk _ => none) nid
 
-/-! ## The evaluator -/
+/-! ## The evaluator
 
+`eval` has one case per expression form; each runs inside its own rule instance (`withRule (.exp ...)`). The
+primitives that touch the graph call `putNode`, `getPart` and `forceNamed`; a force may repair (`repair`) or evaluate
+(`evaluate`) a thunk, which runs `eval` again on its body. -/
+
+/-- A value used as a name. -/
 def toSym : Value → M σ Sym
   | .sym s => pure s
   | .nat n => pure (.nat n)
@@ -400,6 +325,7 @@ def toPtr : Value → M σ Sym
   | .nat n => pure (.nat n)
   | v => throw s!"not a pointer: {v.show}"
 
+/-- A primitive operation on two values. -/
 def primOp : Prim → Value → Value → M σ Value
   | .add, .nat a, .nat b => pure (.nat (a + b))
   | .sub, .nat a, .nat b => pure (.nat (a - b))
@@ -427,6 +353,7 @@ def expRule : Exp → ExpRule
   | .caseOpt _ _ _ _ => .caseNone | .symTag _ _ => .symTag | .symLevel _ => .symLevel | .peek _ _ => .peek | .symOf _ => .symOf
   | .getAt _ _ => .getAt | .forceAt _ _ => .forceAt | .pointer _ => .pointer
 
+/-- The thunk node under `id`, or an error. -/
 def thunkNode (id : Sym) : M σ ThunkNode := do
   match getNode (← get).g id with
   | some (.thunk t) => pure t
@@ -709,6 +636,8 @@ def evaluate : Nat → Sym → Nat → M σ Value
       pure v
 end
 
+/-! ## Running a program -/
+
 /-- Run a program from the empty graph, with storage `τ`. -/
 def runWith (τ : Type) [Store τ] (fuel : Nat) (e : Exp) : Except String (Value × State τ) := (eval fuel [] e).run {}
 
@@ -718,6 +647,7 @@ def run (fuel : Nat) (e : Exp) : Except String (Value × State ListGraph) := run
 /-- A program's history, or its error. -/
 def historyOf (e : Exp) (fuel : Nat := 100000) : Except String History := (run fuel e).map (·.2.history)
 
+/-- A program's events, or `none` for an error: what the theorems in Tests/Kernel.lean compare. -/
 def eventsOf (e : Exp) (fuel : Nat := 100000) : Option (List (Nat × Event)) :=
   match historyOf e fuel with
   | .ok h => some h.events
