@@ -30,7 +30,8 @@ AdaptonLean/
   Experiments/   programs in the calculus
     MergeSort.lean   adapton-consensus's merge sort
     Typecheck.lean   adapton-consensus's typecheck
-    ListTree.lean    adapton-consensus's list-tree experiments (listtree-list, listtree-tree)
+    ListTree.lean    adapton-consensus's list-tree experiments (listtree-list, listtree-tree), and the merge sort
+                     on the list tree (mergesort-tree, mergesort-list)
     Stress.lean      a timing probe
   Tests/
     Kernel.lean      theorems: pinned histories, checked by the kernel when `lake build` builds them
@@ -231,6 +232,31 @@ Both agree with the proposed standards (`standard/listtree-*.json`) item for ite
 included, with all 25 outputs right; the merge sort and `typecheck` still agree with theirs. (`listtree-tree` has more
 expression rules for its position lookups, a linear scan of the table.) This repository's `consensus-ref` names the
 proposal's branch, `list-tree-proposal`, until it merges.
+
+### The merge sort on the list tree (proposed)
+
+adapton-consensus's proposal Adapton/adapton-consensus#10 adds two experiments, `mergesort-tree` and `mergesort-list`:
+the same treeFromList preparation step, then a sort of the same shape as the tree-to-stream reduction, with a merge
+where the append was (adapton-ml's `List_tree.sorted_stream`). `ListTree.lean`'s `sortTreeFns` is the port: reduceUp
+over the input tree with an environment (K and the order) inside each node's memo argument (`reduceEnv`, each node a
+thunk named by its symbol, the left side first); each leaf's chunk sorted by the thunk `chunkSort(head)`
+(MergeSort.lean's `leafSort`); each node's sides merged lazily within the space `cmerge(symbol)` (MergeSort.lean's
+`cmb`), the merged stream re-cut into chunks at whole level K; the sorted stream becomes the output tree. The same 24
+edits, to the tree (`sort-tree`) or to the list (`sort-list`), in the same spans.
+
+```
+lake exe adapton-lean listtree history mergesort-tree sort-tree 300 2 10 0:remove,107:753,... history.json [derivation.txt]
+```
+
+| | events | nodes | edges | rule instances | graphical ones |
+|---|---|---|---|---|---|
+| `mergesort-tree` | 33,624 | 6,330 | 14,144 | 3,200,300 | 14,145 |
+| `mergesort-list` | 35,831 | 6,429 | 14,782 | 2,857,587 | 14,891 |
+
+Both agree with the proposed standards (`standard/mergesort-tree.json`, `standard/mergesort-list.json`) item for item,
+the 100 span events and the 50 spans' counts included, with all 25 outputs right (the sort of the list as edited so
+far); the four earlier experiments still agree with theirs. This repository's `consensus-ref` names the proposal's
+branch, `mergesort-tree-proposal`, until the proposal is adopted; then it goes back to `main`.
 `examples/typecheck/derivation-engine.txt` is the graphical part: the 620 put, poke, signal, force, repair and evaluate
 instances with their events, nested up to 20 deep. `lake exe adapton-lean test` runs the tests of the trie, the loop and
 the experiment's outputs (ported from adapton-ml's, in `AdaptonLean/Tests/Compiled.lean`); they hash symbols, so they
