@@ -197,6 +197,10 @@ def allocSame : Alloc → Node → Bool
   | .thunk env body sp, .thunk t => sp == t.space && env == t.env && body == t.body
   | _, _ => false
 
+/-- Whether an edge that saw `seen` through the projection `p` sees the same in `now`. A value with no such part counts
+as changed. -/
+def stillSees (p seen now : Value) : Bool := match Value.part p now with | some x => x == seen | none => false
+
 def edgeSignaled (s : State σ) (id : Nat) : Bool := match getEdge s.g id with | some x => x.signaled | none => false
 def anySignaled (s : State σ) (trace : List Nat) : Bool := trace.any (edgeSignaled s)
 
@@ -232,7 +236,7 @@ def signalReaders (forcesOnly : Bool) (fresh : Option Value) (now : Option Node)
     match getEdge s.g id with
     | some edge =>
       let misaligned := !edge.signaled && match edge.action with
-        | .get seen p => !forcesOnly && (match fresh.bind (Value.part p) with | none => true | some n => !(seen == n))
+        | .get seen p => !forcesOnly && !fresh.any (stillSees p seen)
         | .force _ _ => true
         | .put a => !forcesOnly && edge.source.isSome && (match now with | some n => !allocSame a n | none => false)
       if misaligned then
@@ -585,13 +589,13 @@ def walk : Nat → List Nat → M σ Bool
         let holds ← match edge.action with
           | .put a => pure (match getNode s.g edge.target with | some n => allocSame a n | none => false)
           | .get seen p => pure (match getNode s.g edge.target with
-            | some (.cell now) => (match Value.part p now with | some x => x == seen | none => false)
+            | some (.cell now) => stillSees p seen now
             | _ => false)
           | .force (some seen) p =>
             match getNode s.g edge.target with
             | some (.thunk _) => do
               let v ← forceNamed f (some eid) p edge.target
-              pure ((match Value.part p v with | some x => x == seen | none => false) && !thunkDirty (← get) edge.target)
+              pure (stillSees p seen v && !thunkDirty (← get) edge.target)
             | _ => pure false
           | .force none _ => pure false
         if holds then
