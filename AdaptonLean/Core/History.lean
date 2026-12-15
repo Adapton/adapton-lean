@@ -120,25 +120,28 @@ private def edgeIdJson (e : Nat) : String := jsonString (toString e)
 
 def Event.json : Nat × Event → String
   | (m, ev) =>
+    let typed (t : String) := ", \"type\": " ++ jsonString t
+    let ofNode t n := typed t ++ ", \"nodeId\": " ++ nodeIdJson n
+    let ofEdge t x := typed t ++ ", \"edgeId\": " ++ edgeIdJson x
+    let ofSpan t l := typed t ++ ", \"span\": " ++ jsonString l
     let body := match ev with
-      | .addNode n => ", \"type\": \"addNode\", \"nodeId\": " ++ nodeIdJson n
-      | .pokeNode n => ", \"type\": \"pokeNode\", \"nodeId\": " ++ nodeIdJson n
-      | .addEdge x => ", \"type\": \"addEdge\", \"edgeId\": " ++ edgeIdJson x
-      | .updateEdge x => ", \"type\": \"updateEdge\", \"edgeId\": " ++ edgeIdJson x
-      | .removeEdge x => ", \"type\": \"removeEdge\", \"edgeId\": " ++ edgeIdJson x
-      | .forceBegin x hit => ", \"type\": \"forceBegin\", \"edgeId\": " ++ edgeIdJson x ++
+      | .addNode n => ofNode "addNode" n
+      | .pokeNode n => ofNode "pokeNode" n
+      | .addEdge x => ofEdge "addEdge" x
+      | .updateEdge x => ofEdge "updateEdge" x
+      | .removeEdge x => ofEdge "removeEdge" x
+      | .forceBegin x hit => ofEdge "forceBegin" x ++
           (match hit with | none => ", \"cacheMiss\": true" | some m => ", \"cacheHit\": " ++ toString m)
-      | .forceEnd x => ", \"type\": \"forceEnd\", \"edgeId\": " ++ edgeIdJson x
-      | .signalingBegin n => ", \"type\": \"signalingBegin\", \"nodeId\": " ++ nodeIdJson n
-      | .signalingEnd n => ", \"type\": \"signalingEnd\", \"nodeId\": " ++ nodeIdJson n
-      | .edgeSignaled x => ", \"type\": \"edgeSignaled\", \"edgeId\": " ++ edgeIdJson x
-      | .repairBegin n => ", \"type\": \"repairBegin\", \"nodeId\": " ++ nodeIdJson n
-      | .repairEnd n o => ", \"type\": \"repairEnd\", \"nodeId\": " ++ nodeIdJson n ++ ", \"outcome\": " ++
+      | .forceEnd x => ofEdge "forceEnd" x
+      | .signalingBegin n => ofNode "signalingBegin" n
+      | .signalingEnd n => ofNode "signalingEnd" n
+      | .edgeSignaled x => ofEdge "edgeSignaled" x
+      | .repairBegin n => ofNode "repairBegin" n
+      | .repairEnd n o => ofNode "repairEnd" n ++ ", \"outcome\": " ++
           (match o with | .aligned => "\"aligned\"" | .reevaluated => "\"reevaluated\"")
-      | .edgeAligned x => ", \"type\": \"edgeAligned\", \"edgeId\": " ++ edgeIdJson x
-      | .timeBegin l => ", \"type\": \"timeBegin\", \"span\": " ++ jsonString l
-      | .timeEnd l c => ", \"type\": \"timeEnd\", \"span\": " ++ jsonString l ++ ", \"counts\": [" ++
-          ",".intercalate (c.map toString) ++ "]"
+      | .edgeAligned x => ofEdge "edgeAligned" x
+      | .timeBegin l => ofSpan "timeBegin" l
+      | .timeEnd l c => ofSpan "timeEnd" l ++ ", \"counts\": [" ++ ",".intercalate (c.map toString) ++ "]"
     "{ \"metaTime\":" ++ toString m ++ body ++ "}"
 
 def HNode.json : HNode → String

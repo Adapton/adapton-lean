@@ -197,11 +197,9 @@ def allocSame : Alloc → Node → Bool
   | .thunk env body sp, .thunk t => sp == t.space && env == t.env && body == t.body
   | _, _ => false
 
-/-- Whether a put of `new` over `old` is a matched put (the same cell value, or the same thunk). -/
-def sameNode : Node → Node → Bool
-  | .cell a, .cell b => a == b
-  | .thunk a, .thunk b => a.space == b.space && a.env == b.env && a.body == b.body
-  | _, _ => false
+/-- Whether an edge that saw `seen` through the projection `p` sees the same in `now`. A value with no such part counts
+as changed. -/
+def stillSees (p seen now : Value) : Bool := match Value.part p now with | some x => x == seen | none => false
 
 def edgeSignaled (s : State σ) (id : Nat) : Bool := match getEdge s.g id with | some x => x.signaled | none => false
 def anySignaled (s : State σ) (trace : List Nat) : Bool := trace.any (edgeSignaled s)
@@ -238,7 +236,7 @@ def signalReaders (forcesOnly : Bool) (fresh : Option Value) (now : Option Node)
     match getEdge s.g id with
     | some edge =>
       let misaligned := !edge.signaled && match edge.action with
-        | .get seen p => !forcesOnly && (match fresh.bind (Value.part p) with | none => true | some n => !(seen == n))
+        | .get seen p => !forcesOnly && !fresh.any (stillSees p seen)
         | .force _ _ => true
         | .put a => !forcesOnly && edge.source.isSome && (match now with | some n => !allocSame a n | none => false)
       if misaligned then
@@ -288,9 +286,10 @@ else a new version, its AddNode event and allocation edge, and its readers signa
 allocation edge, and a PokeNode event for its version. -/
 def putNode (poke : Bool) (id : Sym) (node : Node) : M σ Unit := do
   let s ← get
-  let (existed, same) := match getNode s.g id with
-    | none => (false, false)
-    | some old => (true, sameNode old node)
+  let old := getNode s.g id
+  let existed := old.isSome
+  -- a matched put: the name holds what this put would record on its allocation edge
+  let same := old.any (allocSame (allocOf node))
   let rule : Rule := match poke, same with
     | false, false => .putNew id
     | false, true => .putMatch id
@@ -509,34 +508,31 @@ def eval : Nat → Env → Exp → M σ Value
     | .timed l e => withSpan l (eval f env e)
 
 /-- Force the thunk named `id`: by a new edge from the running thunk (or the top level), or, for a repair checking one
-of its edges, by that edge (`repairing`). A cached result whose trace holds no signaled edge is the answer; one whose
-trace does is repaired first; no result, the thunk is evaluated. -/
+of its edges, by that edge (`repairing`). A cached result whose trace holds no signaled edge is the answer
+(Force-hit); one whose trace does is repaired first (Force-repair); no result, the thunk is evaluated (Force-miss). -/
 def forceNamed : Nat → Option Nat → Value → Sym → M σ Value
   | 0, _, _, _ => throw "out of fuel"
   | f + 1, repairing, proj, id => do
     tick
     let t ← thunkNode id
     let m := (← get).metaTime
-    let dirty := thunkDirty (← get) id
-    let rule : Rule := match t.result with
-      | some _ => if dirty then .forceRepair id else .forceHit id
-      | none => .forceMiss id
-    withRule rule <|
     match t.result with
-    | some (rm, r) => do
-      -- (the edge of a force that finds a result is made with no AddEdge event, as Fumola's)
-      let eid ← match repairing with
-        | some x => pure x
-        | none => newEdge id m (.force (some (Value.part proj r |>.getD r)) proj)
-      ev (.forceBegin eid (some rm))
-      if !thunkDirty (← get) id then
-        ev (.forceEnd eid)
-        pure r
-      else
-        let nid := nodeId (← get) id
-        ev (.repairBegin nid)
-        repair f id nid eid t.trace
-    | none => do
+    | some (rm, r) =>
+      let dirty := thunkDirty (← get) id
+      withRule (if dirty then .forceRepair id else .forceHit id) do
+        -- (the edge of a force that finds a result is made with no AddEdge event, as Fumola's)
+        let eid ← match repairing with
+          | some x => pure x
+          | none => newEdge id m (.force (some (Value.part proj r |>.getD r)) proj)
+        ev (.forceBegin eid (some rm))
+        if dirty then
+          let nid := nodeId (← get) id
+          ev (.repairBegin nid)
+          repair f id nid eid t.trace
+        else
+          ev (.forceEnd eid)
+          pure r
+    | none => withRule (.forceMiss id) do
       let eid ← match repairing with
         | some x => pure x
         | none => do
@@ -593,13 +589,13 @@ def walk : Nat → List Nat → M σ Bool
         let holds ← match edge.action with
           | .put a => pure (match getNode s.g edge.target with | some n => allocSame a n | none => false)
           | .get seen p => pure (match getNode s.g edge.target with
-            | some (.cell now) => (match Value.part p now with | some x => x == seen | none => false)
+            | some (.cell now) => stillSees p seen now
             | _ => false)
           | .force (some seen) p =>
             match getNode s.g edge.target with
             | some (.thunk _) => do
               let v ← forceNamed f (some eid) p edge.target
-              pure ((match Value.part p v with | some x => x == seen | none => false) && !thunkDirty (← get) edge.target)
+              pure (stillSees p seen v && !thunkDirty (← get) edge.target)
             | _ => pure false
           | .force none _ => pure false
         if holds then

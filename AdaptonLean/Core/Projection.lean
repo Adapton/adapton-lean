@@ -25,8 +25,7 @@ The empty path (`[]`) is the whole value. A value without the shape a step expec
 changed. -/
 
 /-- In a list of pairs, the value paired with the first key equal to `k`, as an option; `none` (no part) for a value
-that is not a list of pairs. (Recursion on fuel, a natural, as the evaluator's: the kernel reduces it where recursion on
-a value, a nested inductive, it does not.) -/
+that is not a list of pairs. -/
 def Value.assocPart (k : Value) : Nat → Value → Option Value
   | 0, _ => Option.none
   | _ + 1, .nil => Option.some Value.none

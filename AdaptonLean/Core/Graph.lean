@@ -132,11 +132,7 @@ instance : Store TreeGraph where
     let rs : Std.TreeMap Nat Unit compare := (g.readersIx.get? e.target).getD {}
     { g with edges := g.edges.insert i e, readersIx := g.readersIx.insert e.target (rs.insert i ()) }
   eraseEdge g i := match g.edges.get? i with
-    | some e =>
-      let ix := match g.readersIx.get? e.target with
-        | some rs => g.readersIx.insert e.target (rs.erase i)
-        | none => g.readersIx
-      { g with edges := g.edges.erase i, readersIx := ix }
+    | some e => { g with edges := g.edges.erase i, readersIx := g.readersIx.modify e.target (·.erase i) }
     | none => g
   readers g t := ((g.readersIx.get? t).map (·.keys)).getD []
   edgeCount g := g.edges.size

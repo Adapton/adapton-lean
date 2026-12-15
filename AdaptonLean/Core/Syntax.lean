@@ -16,8 +16,8 @@ and recursion, pairs, lists, options); Adapton's primitives are expressions too:
 - `get p`: read the cell `p` points to (Fumola: `@p`).
 - `force p`: force the thunk `p` points to (Fumola: `force p`).
 - `getAt p proj`, `forceAt p proj`: the same, depending on one part of the value only (Projection.lean).
-- `thunk e`: a suspended computation (Fumola: `thunk { e }`), capturing the bindings `e` names (Fumola's rule since
-  Adapton/fumola#162: a thunk captures only what its body mentions).
+- `thunk e`: a suspended computation (Fumola: `thunk { e }`), capturing the bindings `e` names (Fumola's rule: a thunk
+  captures only what its body mentions).
 - `poke p e`: write the cell `p` points to without an allocation edge (Fumola: `A.poke`).
 - `peek p d`: read a cell without an edge (Fumola: `A.peek`).
 - `within s e`: evaluate `e` with the current space extended by `s` (Fumola: `do within space s { e }`).
