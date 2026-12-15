@@ -7,7 +7,8 @@ Core/Engine.lean; these are the smallest whole programs in the repository, and a
 - Fumola's own pinned histories (crates/fumola/tests/test_adapton_graphical.rs, and the poke tests adapton-rs's
   tests/history.rs and adapton-ml's test/test_adapton.ml check too): the same events, edge ids, node ids and meta-times;
 - a recursive function inside thunks;
-- projected gets and forces (adapton-ml's test/test_adapton.ml, "projections").
+- projected gets and forces (adapton-ml's test/test_adapton.ml, "projections");
+- timed spans, and the counts their ends carry.
 
 The programs are written with the constructors of `Exp` directly, not Core/Notation.lean, to read as Fumola's tests.
 -/
@@ -145,6 +146,24 @@ theorem proj_history :
        s.history.edges.all (fun e => match e.2.2.action with
          | .force _ _ p | .forceBegin _ p => p == Option.none
          | _ => true))) = some (true, true) := by
+  decide +kernel
+
+/-! ## Timed spans (adapton-ml's `Engine.timed`): no meta-time at either end, and the counts at the end -/
+
+/-- `t := thunk { 44 }; timed "first" { force t }; timed "again" { force t }`: the first span's force misses and runs
+the body, the second's reuses the result. Each `timeEnd` carries its span's counts (puts, gets, forces, misses,
+re-evaluations, reuses), the graphical rules' instances within it (Core/Deriv.lean's `Counts`). -/
+def testTimedProg : Exp :=
+  lett "t" (put (nat 1) (thunk (nat 44))) <|
+  lett "_" (timed "first" (force (var "t"))) <|
+  timed "again" (force (var "t"))
+
+theorem test_timed :
+    eventsOf testTimedProg = some
+      [ (1, .addNode (n 1 1)), (1, .addEdge 1001), (1, .timeBegin "first"), (2, .addEdge 1002),
+        (2, .forceBegin 1002 none), (3, .forceEnd 1002), (3, .updateEdge 1002), (3, .timeEnd "first" [0, 0, 1, 1, 0, 0]),
+        (3, .timeBegin "again"), (4, .forceBegin 1003 (some 3)), (4, .forceEnd 1003),
+        (4, .timeEnd "again" [0, 0, 1, 0, 0, 1]) ] := by
   decide +kernel
 
 end Adapton.Tests

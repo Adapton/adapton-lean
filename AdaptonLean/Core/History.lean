@@ -8,6 +8,7 @@ Fumola's identities, and the JSON Fumola's `IntoJSON` writes, as adapton-rs (src
 - A node id is (space, time, meta-time): the node's full name (`none`: the top level, Fumola's `Here`), the time (always
   `Now`: no symbolic time here) and the meta-time of the version.
 - An edge id counts from 1001.
+- A timed span's two events, `timeBegin` and `timeEnd`, take no meta-time; the end carries the span's counts.
 
 Values and thunk bodies are kept as text, as each implementation keeps them; the standard compares everything else.
 So the types here are the engine's records (Graph.lean) as text: `HNode` is a `Node`, `HEdge` an `Edge`, `HAction` an
@@ -52,6 +53,11 @@ inductive Event where
   | repairBegin (n : NodeId)
   | repairEnd (n : NodeId) (o : Outcome)
   | edgeAligned (e : Nat)
+  /-- a timed span begins (it takes no meta-time) -/
+  | timeBegin (label : String)
+  /-- the timed span ends, with what was counted within it: puts, gets, forces, misses, re-evaluations, reuses (the
+  instances of the graphical rules within the span, Deriv.lean's `Counts`) -/
+  | timeEnd (label : String) (counts : List Nat)
   deriving Repr, BEq, DecidableEq, Inhabited
 
 /-- A node as it stood, as text. -/
@@ -130,6 +136,9 @@ def Event.json : Nat × Event → String
       | .repairEnd n o => ", \"type\": \"repairEnd\", \"nodeId\": " ++ nodeIdJson n ++ ", \"outcome\": " ++
           (match o with | .aligned => "\"aligned\"" | .reevaluated => "\"reevaluated\"")
       | .edgeAligned x => ", \"type\": \"edgeAligned\", \"edgeId\": " ++ edgeIdJson x
+      | .timeBegin l => ", \"type\": \"timeBegin\", \"span\": " ++ jsonString l
+      | .timeEnd l c => ", \"type\": \"timeEnd\", \"span\": " ++ jsonString l ++ ", \"counts\": [" ++
+          ",".intercalate (c.map toString) ++ "]"
     "{ \"metaTime\":" ++ toString m ++ body ++ "}"
 
 def HNode.json : HNode → String

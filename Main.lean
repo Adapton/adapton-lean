@@ -5,6 +5,9 @@ The executable, `adapton-lean`. Its commands (adapton-consensus's tools/run.py a
   (Experiments/MergeSort.lean), as adapton-consensus's drivers run it;
 - `typecheck [history] NAME SHAPE N K i:kind,... history.json [derivation.txt]`: the second experiment
   (Experiments/Typecheck.lean);
+- `listtree history NAME MODE N K SEED p:remove,p:VALUE,... history.json [derivation.txt]`: the list-tree experiments
+  (Experiments/ListTree.lean), MODE `list` or `tree`, as adapton-consensus's OCaml driver (drivers/ocaml/listtree.ml)
+  takes them;
 - `test`: the tests run compiled (Tests/Compiled.lean);
 - `stress N EDITS MODE`: the timing probe (Experiments/Stress.lean);
 - `history`, `derivation` or `derivation-engine` `PROGRAM`: a small program's history as JSON, its derivation as an
@@ -23,7 +26,8 @@ def programs : List (String × Exp) :=
     ("test_poke_events", Tests.testPokeEventsProg),
     ("test_poke_signals", Tests.testPokeSignalsProg false),
     ("test_poke_signals_repair", Tests.testPokeSignalsProg true),
-    ("sum_doubles", Tests.sumDoublesProg) ]
+    ("sum_doubles", Tests.sumDoublesProg),
+    ("test_timed", Tests.testTimedProg) ]
 
 def usage : String :=
   "usage: adapton-lean (history|derivation) PROGRAM\n  programs: " ++ ", ".intercalate (programs.map (·.1))
@@ -125,12 +129,31 @@ partial def typecheckTo (args : List String) : IO UInt32 := do
     runExperiment (Typecheck.prog (shape == "large") size.toNat! k.toNat! parsed) out derivOut
   | _ => IO.eprintln "usage: adapton-lean typecheck [history] NAME SHAPE N K i:kind,... history.json [derivation.txt]"; pure 2
 
+/-- adapton-consensus's list-tree experiments: `listtree history NAME MODE N K SEED EDITS history.json
+[derivation.txt]`, as its OCaml driver takes them. Prints one line per output (after the first run and after each
+repair) and writes the history. -/
+partial def listtreeTo (args : List String) : IO UInt32 := do
+  match args with
+  | "history" :: rest => listtreeTo rest
+  | [name, mode, size, k, seed, edits, out] => listtreeTo [name, mode, size, k, seed, edits, out, ""]
+  | [_name, mode, size, k, seed, edits, out, derivOut] =>
+    let items := (edits.splitOn ",").filter (· != "")
+    let parsed := items.filterMap fun e => match e.splitOn ":" with
+      | [p, "remove"] => p.toNat?.map (·, none)
+      | [p, x] => p.toNat?.bind fun p => x.toNat?.map fun x => (p, some x)
+      | _ => none
+    if parsed.length != items.length || !(mode == "list" || mode == "tree") then
+      IO.eprintln s!"listtree: bad mode {mode} or edits {edits}"; return 2
+    runExperiment (ListTree.prog (mode == "tree") size.toNat! k.toNat! seed.toNat! parsed) out derivOut
+  | _ => IO.eprintln "usage: adapton-lean listtree history NAME MODE N K SEED p:remove,p:VALUE,... history.json [derivation.txt]"; pure 2
+
 /-! ## The command line -/
 
 def main (args : List String) : IO UInt32 := do
   match args with
   | "mergesort" :: rest => mergesortTo rest
   | "typecheck" :: rest => typecheckTo rest
+  | "listtree" :: rest => listtreeTo rest
   | ["test"] =>
     let mut failed := 0
     for (name, t) in Tests.Compiled.all do

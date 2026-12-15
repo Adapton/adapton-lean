@@ -21,6 +21,9 @@ and recursion, pairs, lists, options); Adapton's primitives are expressions too:
 - `poke p e`: write the cell `p` points to without an allocation edge (Fumola: `A.poke`).
 - `peek p d`: read a cell without an edge (Fumola: `A.peek`).
 - `within s e`: evaluate `e` with the current space extended by `s` (Fumola: `do within space s { e }`).
+- `timed l e`: evaluate `e` as a timed span labelled `l` (Fumola: `A.timeBegin(l); e; A.timeEnd(l)`; adapton-ml:
+  `Engine.timed`). It takes no meta-time; the history shows where it begins and ends (`timeBegin`, `timeEnd`), and the
+  end carries the counts of the graphical rules' instances within it (Deriv.lean's `Counts`).
 -/
 namespace Adapton
 
@@ -102,6 +105,8 @@ inductive Exp where
   | forceAt (p proj : Exp)
   /-- the cell named `e` alone, in no space, as a pointer, with no effect (Fumola: `A.pointer`; adapton-ml: `cell_at`) -/
   | pointer (e : Exp)
+  /-- `e` as a timed span labelled `l` (adapton-ml: `Engine.timed l`): no meta-time passes at its ends -/
+  | timed (l : String) (e : Exp)
   deriving Repr, BEq, Inhabited
 
 /-- Values. A thunk's environment holds the bindings its body names, in the order the body first names them. -/
@@ -166,7 +171,7 @@ def Exp.mentions : Exp → List String
   | .caseList e n _ _ c | .caseOpt e n _ c => (e.mentions ++ n.mentions ++ c.mentions).eraseDups
   | .some p | .symLevel p | .symOf p => p.mentions
   | .symTag a b | .peek a b | .getAt a b | .forceAt a b => (a.mentions ++ b.mentions).eraseDups
-  | .pointer p => p.mentions
+  | .pointer p | .timed _ p => p.mentions
 
 mutual
 /-- A value as text, for a history: as each implementation prints its own values. -/
