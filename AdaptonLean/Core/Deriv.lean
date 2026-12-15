@@ -15,8 +15,9 @@ A timed span is a rule instance too (`Rule.span`): the history reads its `timeBe
 the counts its `timeEnd` carries are its premise's graphical rule instances (`Counts`). So both the history and the
 counts are functions of the derivation.
 
-The file, in order: the rules (`ExpRule`, `Rule`); derivations (`Deriv`, `Item`, `Entry`); the counts within a span
-(`Counts`, `Deriv.counts`); the history read off a derivation (`Deriv.history`); and two outlines for people to read, the whole derivation (`Deriv.outline`) and its graphical part
+The file, in order: the rules (`ExpRule`, `Rule`); derivations (`Deriv`, `Item`, `Entry`); a derivation's rule
+instances (`Deriv.rules`) and the counts within a span (`Counts`, `Deriv.counts`); the history read off a derivation
+(`Deriv.history`); and two outlines for people to read, the whole derivation (`Deriv.outline`) and its graphical part
 alone (`Deriv.engineOutlineOnto`, the `derivation-engine` files in examples/).
 -/
 import AdaptonLean.Core.History
@@ -89,6 +90,22 @@ inductive Item where
   deriving Repr, Inhabited
 end
 
+/-! ## The rule instances in a derivation -/
+
+mutual
+/-- The rule instances in a derivation, in order (pre-order), before `acc`. -/
+def Deriv.rulesOnto : Deriv → List Rule → List Rule
+  | .node r body, acc => r :: Item.rulesOnto body acc
+
+def Item.rulesOnto : List Item → List Rule → List Rule
+  | [], acc => acc
+  | .log _ :: rest, acc => Item.rulesOnto rest acc
+  | .sub d :: rest, acc => d.rulesOnto (Item.rulesOnto rest acc)
+end
+
+/-- The rule instances in a derivation, in order (pre-order). -/
+def Deriv.rules (d : Deriv) : List Rule := d.rulesOnto []
+
 /-! ## The counts within a span
 
 What adapton-ml counts (its `Engine.stats`), as instances of the graphical rules. Each counter is incremented in one
@@ -126,19 +143,14 @@ def Rule.count (c : Counts) : Rule → Counts
   | .forceHit _ | .repairAligned _ => { c with reuses := c.reuses + 1 }
   | _ => c
 
-mutual
-/-- The counts of a derivation's rule instances, added to `c`. -/
-def Deriv.countsOnto : Deriv → Counts → Counts
-  | .node r body, c => Item.countsOnto body (r.count c)
-
-def Item.countsOnto : List Item → Counts → Counts
-  | [], c => c
-  | .log _ :: rest, c => Item.countsOnto rest c
-  | .sub d :: rest, c => Item.countsOnto rest (d.countsOnto c)
-end
-
 /-- The counts of the rule instances in a derivation. -/
-def Deriv.counts (d : Deriv) : Counts := d.countsOnto {}
+def Deriv.counts (d : Deriv) : Counts := d.rules.foldl Rule.count {}
+
+/-- The counts of the rule instances in a rule instance's body. -/
+def Item.counts (body : List Item) : Counts := (Item.rulesOnto body []).foldl Rule.count {}
+
+/-- A span's `timeEnd` event: its label, and the counts of its body (the derivation of the expression timed). -/
+def spanEnd (label : String) (body : List Item) : Event := .timeEnd label (Item.counts body).toList
 
 /-! ## The history read off a derivation -/
 
@@ -147,7 +159,7 @@ mutual
 `timeEnd` with its body's counts. -/
 def Deriv.entriesOnto : Deriv → List Entry → List Entry
   | .node (.span l m₀ m₁) body, acc =>
-    .event m₀ (.timeBegin l) :: Item.entriesOnto body (.event m₁ (.timeEnd l (Item.countsOnto body {}).toList) :: acc)
+    .event m₀ (.timeBegin l) :: Item.entriesOnto body (.event m₁ (spanEnd l body) :: acc)
   | .node _ body, acc => Item.entriesOnto body acc
 
 def Item.entriesOnto : List Item → List Entry → List Entry
@@ -158,20 +170,6 @@ end
 
 /-- A derivation's entries, in order. -/
 def Deriv.entries (d : Deriv) : List Entry := d.entriesOnto []
-
-mutual
-/-- The rule instances in a derivation, in order (pre-order), before `acc`. -/
-def Deriv.rulesOnto : Deriv → List Rule → List Rule
-  | .node r body, acc => r :: Item.rulesOnto body acc
-
-def Item.rulesOnto : List Item → List Rule → List Rule
-  | [], acc => acc
-  | .log _ :: rest, acc => Item.rulesOnto rest acc
-  | .sub d :: rest, acc => d.rulesOnto (Item.rulesOnto rest acc)
-end
-
-/-- The rule instances in a derivation, in order (pre-order). -/
-def Deriv.rules (d : Deriv) : List Rule := d.rulesOnto []
 
 mutual
 /-- A derivation's size: its rule instances and their entries. -/
@@ -248,8 +246,7 @@ the nearest engine rule), indented by engine depth, before `acc`. -/
 def Deriv.engineOutlineOnto (depth : Nat) : Deriv → List String → List String
   | .node (.span l m₀ m₁) body, acc =>
     ("".pushn ' ' (2 * depth) ++ (Rule.span l m₀ m₁).print) :: Item.engineOutlineOnto (depth + 1) body
-      (("".pushn ' ' (2 * depth + 2) ++ "· " ++ toString m₁ ++ " " ++
-        (Event.timeEnd l (Item.countsOnto body {}).toList).print) :: acc)
+      (("".pushn ' ' (2 * depth + 2) ++ "· " ++ toString m₁ ++ " " ++ (spanEnd l body).print) :: acc)
   | .node r body, acc =>
     if r.isExp then Item.engineOutlineOnto depth body acc
     else ("".pushn ' ' (2 * depth) ++ r.print) :: Item.engineOutlineOnto (depth + 1) body acc
