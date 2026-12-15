@@ -504,34 +504,31 @@ def eval : Nat → Env → Exp → M σ Value
     | .timed l e => withSpan l (eval f env e)
 
 /-- Force the thunk named `id`: by a new edge from the running thunk (or the top level), or, for a repair checking one
-of its edges, by that edge (`repairing`). A cached result whose trace holds no signaled edge is the answer; one whose
-trace does is repaired first; no result, the thunk is evaluated. -/
+of its edges, by that edge (`repairing`). A cached result whose trace holds no signaled edge is the answer
+(Force-hit); one whose trace does is repaired first (Force-repair); no result, the thunk is evaluated (Force-miss). -/
 def forceNamed : Nat → Option Nat → Value → Sym → M σ Value
   | 0, _, _, _ => throw "out of fuel"
   | f + 1, repairing, proj, id => do
     tick
     let t ← thunkNode id
     let m := (← get).metaTime
-    let dirty := thunkDirty (← get) id
-    let rule : Rule := match t.result with
-      | some _ => if dirty then .forceRepair id else .forceHit id
-      | none => .forceMiss id
-    withRule rule <|
     match t.result with
-    | some (rm, r) => do
-      -- (the edge of a force that finds a result is made with no AddEdge event, as Fumola's)
-      let eid ← match repairing with
-        | some x => pure x
-        | none => newEdge id m (.force (some (Value.part proj r |>.getD r)) proj)
-      ev (.forceBegin eid (some rm))
-      if !thunkDirty (← get) id then
-        ev (.forceEnd eid)
-        pure r
-      else
-        let nid := nodeId (← get) id
-        ev (.repairBegin nid)
-        repair f id nid eid t.trace
-    | none => do
+    | some (rm, r) =>
+      let dirty := thunkDirty (← get) id
+      withRule (if dirty then .forceRepair id else .forceHit id) do
+        -- (the edge of a force that finds a result is made with no AddEdge event, as Fumola's)
+        let eid ← match repairing with
+          | some x => pure x
+          | none => newEdge id m (.force (some (Value.part proj r |>.getD r)) proj)
+        ev (.forceBegin eid (some rm))
+        if dirty then
+          let nid := nodeId (← get) id
+          ev (.repairBegin nid)
+          repair f id nid eid t.trace
+        else
+          ev (.forceEnd eid)
+          pure r
+    | none => withRule (.forceMiss id) do
       let eid ← match repairing with
         | some x => pure x
         | none => do
