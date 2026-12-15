@@ -197,12 +197,6 @@ def allocSame : Alloc → Node → Bool
   | .thunk env body sp, .thunk t => sp == t.space && env == t.env && body == t.body
   | _, _ => false
 
-/-- Whether a put of `new` over `old` is a matched put (the same cell value, or the same thunk). -/
-def sameNode : Node → Node → Bool
-  | .cell a, .cell b => a == b
-  | .thunk a, .thunk b => a.space == b.space && a.env == b.env && a.body == b.body
-  | _, _ => false
-
 def edgeSignaled (s : State σ) (id : Nat) : Bool := match getEdge s.g id with | some x => x.signaled | none => false
 def anySignaled (s : State σ) (trace : List Nat) : Bool := trace.any (edgeSignaled s)
 
@@ -288,9 +282,10 @@ else a new version, its AddNode event and allocation edge, and its readers signa
 allocation edge, and a PokeNode event for its version. -/
 def putNode (poke : Bool) (id : Sym) (node : Node) : M σ Unit := do
   let s ← get
-  let (existed, same) := match getNode s.g id with
-    | none => (false, false)
-    | some old => (true, sameNode old node)
+  let old := getNode s.g id
+  let existed := old.isSome
+  -- a matched put: the name holds what this put would record on its allocation edge
+  let same := old.any (allocSame (allocOf node))
   let rule : Rule := match poke, same with
     | false, false => .putNew id
     | false, true => .putMatch id
