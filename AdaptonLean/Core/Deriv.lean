@@ -221,6 +221,9 @@ def Rule.print : Rule → String
 def Event.print : Event → String
   | e => String.ofList ((Event.json (0, e)).toList.drop 16 |>.dropLast)
 
+/-- An event's line in an outline: `· meta-time event`. -/
+def eventLine (indent : String) (m : Nat) (e : Event) : String := indent ++ "· " ++ toString m ++ " " ++ e.print
+
 mutual
 /-- A derivation as an indented outline: each rule instance, then its body (events only; node and edge records are
 left out), one level in. -/
@@ -229,7 +232,7 @@ def Deriv.outline (indent : String) : Deriv → List String
 
 def Item.outline (indent : String) : List Item → List String
   | [] => []
-  | .log (.event m e) :: rest => (indent ++ "· " ++ toString m ++ " " ++ e.print) :: Item.outline indent rest
+  | .log (.event m e) :: rest => eventLine indent m e :: Item.outline indent rest
   | .log _ :: rest => Item.outline indent rest
   | .sub d :: rest => Deriv.outline indent d ++ Item.outline indent rest
 end
@@ -239,22 +242,24 @@ def Rule.isExp : Rule → Bool
   | .exp _ => true
   | _ => false
 
+/-- An outline's indentation at `depth`: two spaces a level. -/
+def pad (depth : Nat) : String := "".pushn ' ' (2 * depth)
+
 mutual
 /-- The graphical part of a derivation as an outline: the engine's rule instances (puts, pokes, signals, forces,
 repairs, evaluations) and their events, with the expression rules between them left out (their bodies flattened into
-the nearest engine rule), indented by engine depth, before `acc`. -/
+the nearest engine rule), indented by engine depth, before `acc`. A span's `timeEnd` is its body's last line. -/
 def Deriv.engineOutlineOnto (depth : Nat) : Deriv → List String → List String
   | .node (.span l m₀ m₁) body, acc =>
-    ("".pushn ' ' (2 * depth) ++ (Rule.span l m₀ m₁).print) :: Item.engineOutlineOnto (depth + 1) body
-      (("".pushn ' ' (2 * depth + 2) ++ "· " ++ toString m₁ ++ " " ++ (spanEnd l body).print) :: acc)
+    (pad depth ++ (Rule.span l m₀ m₁).print) ::
+      Item.engineOutlineOnto (depth + 1) body (eventLine (pad (depth + 1)) m₁ (spanEnd l body) :: acc)
   | .node r body, acc =>
     if r.isExp then Item.engineOutlineOnto depth body acc
-    else ("".pushn ' ' (2 * depth) ++ r.print) :: Item.engineOutlineOnto (depth + 1) body acc
+    else (pad depth ++ r.print) :: Item.engineOutlineOnto (depth + 1) body acc
 
 def Item.engineOutlineOnto (depth : Nat) : List Item → List String → List String
   | [], acc => acc
-  | .log (.event m e) :: rest, acc =>
-    ("".pushn ' ' (2 * depth) ++ "· " ++ toString m ++ " " ++ e.print) :: Item.engineOutlineOnto depth rest acc
+  | .log (.event m e) :: rest, acc => eventLine (pad depth) m e :: Item.engineOutlineOnto depth rest acc
   | .log _ :: rest, acc => Item.engineOutlineOnto depth rest acc
   | .sub d :: rest, acc => d.engineOutlineOnto depth (Item.engineOutlineOnto depth rest acc)
 end
