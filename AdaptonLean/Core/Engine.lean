@@ -104,6 +104,15 @@ def setRule (r : Rule) : M σ Unit := modify fun s =>
   | (_, items) :: rest => { s with open_ := (r, items) :: rest }
   | [] => s
 
+/-- Run `act` as a timed span labelled `l`: a `Span` rule instance whose premise is what `act` derives, closed with
+the meta-time it ends at. No meta-time passes at either end; its events are read off the rule (Deriv.lean). -/
+def withSpan (l : String) (act : M σ α) : M σ α := do
+  let m₀ := (← get).metaTime
+  withRule (.span l m₀ m₀) do
+    let a ← act
+    setRule (.span l m₀ (← get).metaTime)
+    pure a
+
 /-! ## History entries -/
 
 /-- An event, at the current meta-time. -/
@@ -351,7 +360,7 @@ def expRule : Exp → ExpRule
   | .app _ _ => .app | .fix _ _ _ => .fix | .pair _ _ => .pair | .fst _ => .fst | .snd _ => .snd | .nil => .nil
   | .cons _ _ => .cons | .caseList _ _ _ _ _ => .caseNil | .none => .none | .some _ => .some
   | .caseOpt _ _ _ _ => .caseNone | .symTag _ _ => .symTag | .symLevel _ => .symLevel | .peek _ _ => .peek | .symOf _ => .symOf
-  | .getAt _ _ => .getAt | .forceAt _ _ => .forceAt | .pointer _ => .pointer
+  | .getAt _ _ => .getAt | .forceAt _ _ => .forceAt | .pointer _ => .pointer | .timed _ _ => .timed
 
 /-- The thunk node under `id`, or an error. -/
 def thunkNode (id : Sym) : M σ ThunkNode := do
@@ -497,6 +506,7 @@ def eval : Nat → Env → Exp → M σ Value
       match getNode (← get).g id with
       | some (.cell v) => pure v
       | _ => pure dv
+    | .timed l e => withSpan l (eval f env e)
 
 /-- Force the thunk named `id`: by a new edge from the running thunk (or the top level), or, for a repair checking one
 of its edges, by that edge (`repairing`). A cached result whose trace holds no signaled edge is the answer; one whose

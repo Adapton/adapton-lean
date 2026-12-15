@@ -15,9 +15,10 @@ import AdaptonLean.Lib.Lists
 import AdaptonLean.Lib.HashTrie
 import AdaptonLean.Lib.Loop
 
--- Experiments: adapton-consensus's two, and a timing probe.
+-- Experiments: adapton-consensus's, and a timing probe.
 import AdaptonLean.Experiments.MergeSort
 import AdaptonLean.Experiments.Typecheck
+import AdaptonLean.Experiments.ListTree
 import AdaptonLean.Experiments.Stress
 
 -- Tests: theorems the kernel checks (by `lake build`), and tests run compiled (by `adapton-lean test`).

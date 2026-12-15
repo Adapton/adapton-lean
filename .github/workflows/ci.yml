@@ -14,7 +14,7 @@ jobs:
       - uses: leanprover/lean-action@v1
       - name: The executable's histories are JSON
         run: |
-          for p in test_events test_poke_events test_poke_signals test_poke_signals_repair; do
+          for p in test_events test_poke_events test_poke_signals test_poke_signals_repair test_timed; do
             lake exe adapton-lean history "$p" | python3 -m json.tool > /dev/null
             lake exe adapton-lean derivation "$p" > /dev/null
           done
@@ -24,6 +24,16 @@ jobs:
           lake exe adapton-lean mergesort mergesort 300 3 3 10 190,162,203,106,50,175,24,12,86,209,45,131,174,183,142,68,259,6,296,245 history.json > out.txt
           python3 -m json.tool history.json > /dev/null
           test "$(grep -c '^OUT ' out.txt)" = 21
+      - name: The list-tree experiments run, 25 outputs each, with their timed spans
+        run: |
+          ulimit -s unlimited
+          E=0:remove,107:753,19:244,9:824,76:remove,190:346,240:remove,145:remove,179:878,107:remove,164:947,266:remove,237:remove,256:578,188:remove,165:remove,236:remove,34:remove,10:546,91:remove,9:506,80:remove,53:remove,212:479
+          for m in list tree; do
+            lake exe adapton-lean listtree history listtree-$m $m 300 2 10 $E history.json > out.txt
+            python3 -m json.tool history.json > /dev/null
+            test "$(grep -c '^OUT ' out.txt)" = 25
+            test "$(grep -c '"timeEnd"' history.json)" = 50
+          done
       - name: The tests of the hash trie, the loop and the typecheck experiment
         run: |
           ulimit -s unlimited

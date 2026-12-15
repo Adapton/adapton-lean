@@ -30,6 +30,7 @@ AdaptonLean/
   Experiments/   programs in the calculus
     MergeSort.lean   adapton-consensus's merge sort
     Typecheck.lean   adapton-consensus's typecheck
+    ListTree.lean    adapton-consensus's list-tree experiments (listtree-list, listtree-tree)
     Stress.lean      a timing probe
   Tests/
     Kernel.lean      theorems: pinned histories, checked by the kernel when `lake build` builds them
@@ -41,7 +42,7 @@ examples/        what the executable writes for each experiment, and the command
 **Reading order.** For the semantics:
 
 1. `Core/Syntax.lean`: the four types. `Exp` is the language; Adapton's primitives (`put`, `get`, `force`, `thunk`,
-   `poke`, `within`, and the projected `getAt`, `forceAt`) are among its constructors.
+   `poke`, `within`, the projected `getAt`, `forceAt`, and `timed`, a timed span) are among its constructors.
 2. `Core/Graph.lean`: what the graph holds while a program runs: `Node` (a cell, or a thunk with its cached result and
    trace) and `Edge` (a get, force or allocation, and whether it is signaled), and the `Store` interface they are kept
    behind.
@@ -70,6 +71,7 @@ For the experiments: `Core/Notation.lean` (how a calculus program is written in 
 | the derivation | `Rule`, `Deriv`, `Item`, `Entry` in `Core/Deriv.lean`; built by `withRule` and `logEntry` in `Core/Engine.lean` |
 | the history | `History`, `Event`, `HNode`, `HEdge` in `Core/History.lean`; read off a derivation by `Deriv.history` |
 | the history's JSON | `History.json` in `Core/History.lean` |
+| timed spans and their counts | `Rule.span`, `Counts`, `Deriv.entriesOnto` in `Core/Deriv.lean`; `withSpan` in `Core/Engine.lean` |
 | the theorems | `Tests/Kernel.lean` |
 
 Two names to know: the `H` in `HNode`, `HEdge` and `HAction` is for "history" (they are the engine's `Node`, `Edge` and
@@ -88,11 +90,17 @@ every recursive call spends, so that every function is total and the kernel can 
   `Force-repair`, `Repair-reevaluated`, `Evaluate`, one rule per expression form, and so on). Each rule's body is the
   entries its own step logs, interleaved in order with its premises' derivations. The evaluator builds the derivation
   as it runs and keeps no other log, so a history is `Deriv.history` of a derivation, by definition.
+- **Timed spans and their counts** (standard version 3's second and third parts): `timed l e` runs `e` as a `Span`
+  rule instance whose premise is `e`'s derivation. The history reads its `timeBegin` and `timeEnd` events off the rule,
+  at the meta-times it began and ended (a span takes none), and the `timeEnd` carries the span's counts: the instances
+  of the graphical rules in its premise (`Counts` in `Core/Deriv.lean`), the same six adapton-ml counts. puts are
+  `Put-new` and `Put-match`; gets `E-get` and `E-getAt`; forces `E-force` and `E-forceAt` (the program's own, not a
+  repair's); misses `Force-miss`; re-evaluations `Repair-reevaluated`; reuses `Force-hit` and `Repair-aligned`.
 - **The history** (`Core/History.lean`): events, node versions and edges, with Fumola's identities (meta-times, node
   ids, edge ids from 1001). It also writes Fumola's `IntoJSON` shape, character for character as adapton-ml writes it.
 - **Symbols' levels** (`Core/Symbol.lean`): SipHash-1-3 over a symbol's printed form, as the other implementations
   compute it.
-- **The two experiments** (`Experiments/`, below), and the hash trie and loop the second needs (`Lib/`).
+- **The experiments** (`Experiments/`, below), and the hash trie and loop the second needs (`Lib/`).
 - **Theorems** (`Tests/Kernel.lean`): Fumola's pinned histories, checked by the kernel (`decide +kernel`, with no
   compiled-code axiom). They come from `crates/fumola/tests/test_adapton_graphical.rs` and the poke tests adapton-rs
   and adapton-ml share.
@@ -146,7 +154,7 @@ Force-repair 8
 ```
 
 The small programs are `AdaptonLean/Tests/Kernel.lean`'s: `test_events`, `test_poke_events`, `test_poke_signals`,
-`test_poke_signals_repair` and `sum_doubles`. The runs below need a big stack (`ulimit -s unlimited`).
+`test_poke_signals_repair`, `sum_doubles` and `test_timed`. The runs below need a big stack (`ulimit -s unlimited`).
 
 ## The experiments
 
@@ -198,6 +206,31 @@ lake exe adapton-lean typecheck history typecheck small 8 0 0:same,0:new,0:orig,
 
 Its history agrees with `standard/typecheck.json` item for item (2,439 events, 290 nodes, 1,582 edges), and with
 adapton-ml's, statuses included, with all 8 outputs right. Its derivation has 102,286 rule instances.
+
+### The list-tree isomorphism (proposed, standard version 3)
+
+adapton-consensus's proposal Adapton/adapton-consensus#9 adds two experiments, `listtree-list` and `listtree-tree`
+(adapton-ml's `List_tree`, the merge sort's treeFromList preparation step), and timed spans with their counts.
+`AdaptonLean/Experiments/ListTree.lean` is the program, as the OCaml driver (`drivers/ocaml/listtree.ml`) runs it:
+a list of named cells becomes a chunked level tree by a DCG, reduceUp makes the tree a chunk stream (each node
+appending its left stream to its right one, lazily), and the stream becomes the merge sort's output tree; then 24
+edits, to the list (`list`) or to the tree itself (`tree`), each in a span `edit`, each followed by a span `repair`.
+The driver's bookkeeping stays outside the semantics: the cell before each edited element is worked out in Lean before
+the program runs, and positions by symbol are a table given to the program, read by a pure function.
+
+```
+lake exe adapton-lean listtree history listtree-list list 300 2 10 0:remove,107:753,... history.json [derivation.txt]
+```
+
+| | events | nodes | edges | rule instances | graphical ones |
+|---|---|---|---|---|---|
+| `listtree-list` | 21,008 | 3,406 | 9,372 | 670,723 | 8,207 |
+| `listtree-tree` | 18,810 | 3,307 | 8,733 | 1,013,446 | 7,471 |
+
+Both agree with the proposed standards (`standard/listtree-*.json`) item for item, the spans and their counts
+included, with all 25 outputs right; the merge sort and `typecheck` still agree with theirs. (`listtree-tree` has more
+expression rules for its position lookups, a linear scan of the table.) This repository's `consensus-ref` names the
+proposal's branch, `list-tree-proposal`, until it merges.
 `examples/typecheck/derivation-engine.txt` is the graphical part: the 620 put, poke, signal, force, repair and evaluate
 instances with their events, nested up to 20 deep. `lake exe adapton-lean test` runs the tests of the trie, the loop and
 the experiment's outputs (ported from adapton-ml's, in `AdaptonLean/Tests/Compiled.lean`); they hash symbols, so they
