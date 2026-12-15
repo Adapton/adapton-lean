@@ -79,18 +79,23 @@ def writeDerivation (d : Deriv) (path : String) : IO Unit := do
   IO.eprintln s!"derivation: {names.length} rule instances, {d.entries.length} entries"
   for (r, c) in counts.toList do IO.eprintln s!"  {r} {c}"
 
-/-- Run an experiment with the tree storage: print its outputs, write its history to `out` and, unless `derivOut` is
+/-- Run an experiment with storage `σ`: print its outputs, write its history to `out` and, unless `derivOut` is
 empty, the graphical part of its derivation to `derivOut`. -/
-def runExperiment (prog : Exp) (out derivOut : String) : IO UInt32 := do
+def runExperimentWith (σ : Type) [Store σ] (storage : String) (prog : Exp) (out derivOut : String) : IO UInt32 := do
   let t0 ← IO.monoMsNow
-  match runWith TreeGraph 1000000000 prog with
+  match runWith σ 1000000000 prog with
   | .error msg => IO.eprintln s!"error: {msg}"; pure 1
   | .ok (v, s) =>
-    IO.eprintln s!"tree storage: run_ms={(← IO.monoMsNow) - t0}"
+    IO.eprintln s!"{storage} storage: run_ms={(← IO.monoMsNow) - t0}"
     printOutputs v
     IO.FS.writeFile out s.history.json
     if derivOut != "" then writeDerivation s.deriv derivOut
     pure 0
+
+/-- Run an experiment with the tree storage; `ADAPTON_LEAN_STORE=list` runs it with the specification's, to compare. -/
+def runExperiment (prog : Exp) (out derivOut : String) : IO UInt32 := do
+  if (← IO.getEnv "ADAPTON_LEAN_STORE") == some "list" then runExperimentWith ListGraph "list" prog out derivOut
+  else runExperimentWith TreeGraph "tree" prog out derivOut
 
 /-- adapton-consensus's experiment: `mergesort NAME N K STICKY_ABOVE SEED p,q,... history.json [derivation.txt]`, as
 its other drivers take it. Prints one line per force of the output and writes the history. -/
@@ -99,18 +104,7 @@ partial def mergesortTo (args : List String) : IO UInt32 := do
   | [name, size, k, sticky, seed, removals, out] => mergesortTo [name, size, k, sticky, seed, removals, out, ""]
   | [_name, size, k, sticky, seed, removals, out, derivOut] =>
     let rs := (removals.splitOn ",").filterMap String.toNat?
-    let prog := MergeSort.prog size.toNat! k.toNat! sticky.toNat! seed.toNat! rs
-    -- (ADAPTON_LEAN_STORE=list runs it with the specification's storage, to compare)
-    if (← IO.getEnv "ADAPTON_LEAN_STORE") == some "list" then
-      let t0 ← IO.monoMsNow
-      match runWith ListGraph 1000000000 prog with
-      | .error msg => IO.eprintln s!"error: {msg}"; return 1
-      | .ok (v, s) =>
-        IO.eprintln s!"list storage: run_ms={(← IO.monoMsNow) - t0}"
-        printOutputs v
-        IO.FS.writeFile out s.history.json
-        return 0
-    runExperiment prog out derivOut
+    runExperiment (MergeSort.prog size.toNat! k.toNat! sticky.toNat! seed.toNat! rs) out derivOut
   | _ => IO.eprintln "usage: adapton-lean mergesort NAME N K STICKY_ABOVE SEED p,q,... history.json"; pure 2
 
 /-- adapton-consensus's `typecheck` experiment: `typecheck [history] NAME SHAPE N K i:kind,... history.json
