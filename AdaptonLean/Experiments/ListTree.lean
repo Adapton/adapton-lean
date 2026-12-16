@@ -1,7 +1,8 @@
 /-
 adapton-consensus's list-tree experiments, `listtree-list` and `listtree-tree`, in the core calculus: the list-tree
-incremental isomorphism (adapton-ml's src/list_tree.ml), the merge sort's treeFromList preparation step. It follows
-adapton-consensus's drivers/ocaml/listtree.ml effect for effect, with the same names for every cell and thunk.
+incremental isomorphism (adapton-ml's src/list_tree.ml), the merge sort's treeFromList preparation step; and the merge
+sort on the list tree, `mergesort-tree` and `mergesort-list`. It follows adapton-consensus's drivers/ocaml/listtree.ml
+effect for effect, with the same names for every cell and thunk.
 
 - **list to tree** (`fromList`): the list cut into chunks before each element of whole level K or above; a leaf
   `head-leaf` per chunk; a node `head-binary` per later chunk; the thunks `head-rec1` and `head-rec2`;
@@ -9,6 +10,11 @@ adapton-consensus's drivers/ocaml/listtree.ml effect for effect, with the same n
   stream lazily appended to its right one within the space `append(symbol)`, the rest after each chunk a thunk named by
   the chunk;
 - **stream to tree**: the merge sort's own output tree (MergeSort.lean's `chunkStreamTree`);
+- **the merge sort** (`sortedStream`, the modes `sort-tree` and `sort-list`): the same treeFromList preparation step,
+  then the same shape as tree to stream with a merge where the append was: reduceUp over the input tree, each leaf's
+  chunk sorted by the thunk `chunkSort(head)` (MergeSort.lean's `leafSort`), each node its sides' sorted streams merged
+  lazily within the space `cmerge(symbol)` (MergeSort.lean's `cmb`), the merged stream re-cut into chunks at whole
+  level K;
 - **edits**: in `list` mode, to the input list (the cell before the element put); in `tree` mode, to the tree itself
   (`treeRemove`, `treeReplace`), descending from the root by comparing positions.
 
@@ -40,6 +46,39 @@ def isTag (nd : Exp) (k : Nat) : Exp := eq (fst nd) (n k)
 /-- MergeSort.lean's functions this program shares: the input list, and the output tree. -/
 def shared : List (String × Exp) :=
   (inputFns ++ outputFns).filter fun (x, _) => ["gen", "ofArray", "outLeaf", "ctr", "chunkStreamTree"].contains x
+
+/-- MergeSort.lean's functions the merge sort on the list tree shares besides: a leaf's sort, and the lazy merge. -/
+def sortShared : List (String × Exp) :=
+  sortFns.filter fun (x, _) => ["leafSort", "cmb"].contains x
+
+/-- The merge sort on the list tree (List_tree.sorted_stream and the driver's thunk bodies): tree to sorted stream to
+tree. An environment `env` is `(k, le)`, passed inside each node's memo argument. -/
+def sortTreeFns : List (String × Exp) :=
+  [ -- (List_tree.sort_leaf: Level_tree.leaf_sorted_by, the thunk chunkSort(head), its end the thunk (nilChunks))
+    ("sortLeaf", fn ["env", "head", "chunk"]
+        (memo (symCall (txt "chunkSort") (v "head")) "leafSort" (tup [v "head", v "chunk", pointer (txt "(nilChunks)"), snd (v "env")]))),
+    -- (List_tree.sort_binary: Level_tree.chunk_merge_by on the sides' streams, within the space cmerge(symbol))
+    ("sortBinary", fn ["env", "s", "xs", "ys"] (within (symCall (txt "cmerge") (v "s"))
+        (ap (v "cmb") [tup [v "xs", n 0, v "ys", n 0, fst (v "env"), pointer (txt "(nilChunks)"), snd (v "env")]]))),
+    -- (List_tree.reduce_env, or, flagged, its reduce_env_gap: each node a thunk named by its symbol, holding the node
+    -- and the environment; the left side first)
+    ("reduceEnv", rfn "reduceEnv" ["a"] (destr ["t", "env"] (snd (v "a")) (ite (fst (v "a"))
+        (lets [("b", snd (v "t")),
+               ("l", ap (v "reduceEnv") [pair (bool false) (pair (get (bLeft (v "b"))) (v "env"))]),
+               ("r", ap (v "reduceEnv") [pair (bool false) (pair (get (bRight (v "b"))) (v "env"))])]
+          (ap (v "sortBinary") [v "env", bSym (v "b"), v "l", v "r"]))
+        (ite (isTag (v "t") 0) none
+          (ite (isTag (v "t") 1) (ap (v "sortLeaf") [v "env", fst (snd (v "t")), snd (snd (v "t"))])
+            (memo (bSym (snd (v "t"))) "reduceEnv" (pair (bool true) (pair (v "t") (v "env"))))))))),
+    ("sortedStream", fn ["k", "le", "t"] (caseOpt (v "t") none "r"
+        (ap (v "reduceEnv") [pair (bool false) (pair (get (v "r")) (pair (v "k") (v "le")))]))),
+    -- (the thunk OutTree's body, its argument (k, le, InTree) in sort-list mode or (k, le, treeRoot) in sort-tree mode.
+    -- The OCaml driver's `nat_le` is a constant of its thunk's function; here it rides in the argument, the same
+    -- value at every put)
+    ("sortBodyList", fn ["a"] (destr ["k", "le", "t"] (v "a")
+        (within (txt "outputTree") (ap (v "chunkStreamTree") [ap (v "sortedStream") [v "k", v "le", force (v "t")]])))),
+    ("sortBodyTree", fn ["a"] (destr ["k", "le", "root"] (v "a")
+        (within (txt "outputTree") (ap (v "chunkStreamTree") [ap (v "sortedStream") [v "k", v "le", get (v "root")]])))) ]
 
 /-- List to tree, tree to stream, stream to tree. -/
 def fns : List (String × Exp) :=
@@ -178,8 +217,9 @@ def listCell (i : Int) : Exp :=
   if i < 0 then pointer (symCall (txt "inputList") (txt "inputHead")) else pointer (symCall (txt "inputList") (n (i.toNat + 1)))
 
 /-- The experiment, as drivers/ocaml/listtree.ml's `program` runs it (`tree` the mode; `edits` as (position, none for a
-removal or the new value)). Its value is the output tree's values after the first run and after each repair. -/
-def prog (tree : Bool) (size k seed : Nat) (edits : List (Nat × Option Nat)) : Exp :=
+removal or the new value); `sort` for the merge sort on the list tree, the modes `sort-tree` and `sort-list`). Its
+value is the output tree's values after the first run and after each repair. -/
+def prog (tree : Bool) (size k seed : Nat) (edits : List (Nat × Option Nat)) (sort : Bool := false) : Exp :=
   -- (the driver's record of the list, outside the semantics: each position's neighbours, kept as removals go)
   let (_, _, editExps) := edits.foldl (fun (prev, next, acc) (p, e) =>
     let s := symOf (n (p + 1))
@@ -200,17 +240,20 @@ def prog (tree : Bool) (size k seed : Nat) (edits : List (Nat × Option Nat)) : 
     ((Array.range size).map (fun (i : Nat) => (i : Int) - 1),
      (Array.range size).map (fun (i : Nat) => if i + 1 < size then (i : Int) + 1 else -1), ([] : List Exp))
   let posTab := (List.range size).foldr (fun i acc => cons (pair (symOf (n (i + 1))) (n i)) acc) nil
-  lets (Lists.fns ++ shared ++ fns ++ editFns) <|
+  lets (Lists.fns ++ shared ++ fns ++ editFns ++ (if sort then sortShared ++ sortTreeFns else [])) <|
   lets
-    [ ("posTab", posTab),
-      ("raw", ap (v "gen") [n seed, n 0, n size, n (size * 137)]),
+    ([ ("posTab", posTab) ] ++ (if sort then [("le", fn ["x", "y"] (le (v "x") (v "y")))] else []) ++
+    [ ("raw", ap (v "gen") [n seed, n 0, n size, n (size * 137)]),
       ("head", within (txt "inputList") (put (txt "inputHead") (ap (v "ofArray") [v "raw"]))),
       ("_", put (txt "(nilChunks)") (thunk none)),
       ("tree", thunkPut (txt "InTree") "inTree" (pair (n k) (v "head"))),
       ("root", timed "inputTree" (if tree then put (txt "treeRoot") (force (v "tree")) else force (v "tree"))),
-      ("out", if tree then thunkPut (txt "OutTree") "outBodyTree" (v "root")
-        else thunkPut (txt "OutTree") "outBodyList" (v "tree")),
-      ("o0", ap (v "peekVals") [timed "outputTree" (force (v "out"))]) ] <|
+      ("out", match tree, sort with
+        | true, false => thunkPut (txt "OutTree") "outBodyTree" (v "root")
+        | false, false => thunkPut (txt "OutTree") "outBodyList" (v "tree")
+        | true, true => thunkPut (txt "OutTree") "sortBodyTree" (tup [n k, v "le", v "root"])
+        | false, true => thunkPut (txt "OutTree") "sortBodyList" (tup [n k, v "le", v "tree"])),
+      ("o0", ap (v "peekVals") [timed "outputTree" (force (v "out"))]) ]) <|
   cons (v "o0") (editExps.foldr (fun ex rest =>
     lets [("_", timed "edit" ex), ("o", ap (v "peekVals") [timed "repair" (force (v "out"))])] (cons (v "o") rest)) nil)
 

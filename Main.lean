@@ -6,8 +6,8 @@ The executable, `adapton-lean`. Its commands (adapton-consensus's tools/run.py a
 - `typecheck [history] NAME SHAPE N K i:kind,... history.json [derivation.txt]`: the second experiment
   (Experiments/Typecheck.lean);
 - `listtree history NAME MODE N K SEED p:remove,p:VALUE,... history.json [derivation.txt]`: the list-tree experiments
-  (Experiments/ListTree.lean), MODE `list` or `tree`, as adapton-consensus's OCaml driver (drivers/ocaml/listtree.ml)
-  takes them;
+  (Experiments/ListTree.lean), MODE `list` or `tree`, or `sort-list` or `sort-tree` for the merge sort on the list
+  tree, as adapton-consensus's OCaml driver (drivers/ocaml/listtree.ml) takes them;
 - `test`: the tests run compiled (Tests/Compiled.lean);
 - `stress N EDITS MODE`: the timing probe (Experiments/Stress.lean);
 - `history`, `derivation` or `derivation-engine` `PROGRAM`: a small program's history as JSON, its derivation as an
@@ -136,9 +136,10 @@ partial def listtreeTo (args : List String) : IO UInt32 := do
       | [p, "remove"] => p.toNat?.map (·, none)
       | [p, x] => p.toNat?.bind fun p => x.toNat?.map fun x => (p, some x)
       | _ => none
-    if parsed.length != items.length || !(mode == "list" || mode == "tree") then
+    if parsed.length != items.length || !(["list", "tree", "sort-list", "sort-tree"].contains mode) then
       IO.eprintln s!"listtree: bad mode {mode} or edits {edits}"; return 2
-    runExperiment (ListTree.prog (mode == "tree") size.toNat! k.toNat! seed.toNat! parsed) out derivOut
+    let sort := mode.startsWith "sort-"
+    runExperiment (ListTree.prog (mode == "tree" || mode == "sort-tree") size.toNat! k.toNat! seed.toNat! parsed sort) out derivOut
   | _ => IO.eprintln "usage: adapton-lean listtree history NAME MODE N K SEED p:remove,p:VALUE,... history.json [derivation.txt]"; pure 2
 
 /-! ## The command line -/

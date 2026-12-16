@@ -34,6 +34,13 @@ jobs:
             test "$(grep -c '^OUT ' out.txt)" = 25
             test "$(grep -c '"timeEnd"' history.json)" = 50
           done
+          # (the merge sort on the list tree: the same edits, the same spans)
+          for m in tree list; do
+            lake exe adapton-lean listtree history mergesort-$m sort-$m 300 2 10 $E history.json > out.txt
+            python3 -m json.tool history.json > /dev/null
+            test "$(grep -c '^OUT ' out.txt)" = 25
+            test "$(grep -c '"timeEnd"' history.json)" = 50
+          done
       - name: The tests of the hash trie, the loop and the typecheck experiment
         run: |
           ulimit -s unlimited
