@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580">
+<title>Time through each edit checkpoint for 256 values</title>
+<style>
+svg { --paper:#ffffff; --ink:#1f2328; --line:#e3e0d8; }
+@media (prefers-color-scheme:dark) {
+svg { --paper:#0d1117; --ink:#e6edf3; --line:#30363d; }
+.s1 { stroke:#889aff } .s0 { stroke:#ff8d4d }
+}
+text {font:18px system-ui,sans-serif;fill:var(--ink)}
+.grid {stroke:var(--line)} .axis {stroke:var(--ink)}
+</style>
+<rect width="960" height="580" fill="var(--paper)"/>
+<text x="92" y="34" style="font-size:23px;font-weight:600">256 values</text>
+<text x="931" y="34" text-anchor="end">Median of 5 runs</text>
+<path class="grid" d="M92 506H930"/><text x="79" y="512" text-anchor="end">0</text>
+<path class="grid" d="M92 426H930"/><text x="79" y="432" text-anchor="end">40</text>
+<path class="grid" d="M92 346H930"/><text x="79" y="352" text-anchor="end">80</text>
+<path class="grid" d="M92 266H930"/><text x="79" y="272" text-anchor="end">120</text>
+<path class="grid" d="M92 186H930"/><text x="79" y="192" text-anchor="end">160</text>
+<path class="grid" d="M92 106H930"/><text x="79" y="112" text-anchor="end">200</text>
+<path class="grid" d="M92 106V506"/><text x="92" y="533" text-anchor="middle">0</text>
+<path class="grid" d="M144 106V506"/><text x="144" y="533" text-anchor="middle">1</text>
+<path class="grid" d="M196 106V506"/><text x="196" y="533" text-anchor="middle">2</text>
+<path class="grid" d="M300 106V506"/><text x="300" y="533" text-anchor="middle">4</text>
+<path class="grid" d="M508 106V506"/><text x="508" y="533" text-anchor="middle">8</text>
+<path class="grid" d="M924 106V506"/><text x="924" y="533" text-anchor="middle">16</text>
+<path class="axis" fill="none" d="M92 106V506H930"/>
+<text transform="translate(23 306) rotate(-90)" text-anchor="middle">Total time (ms)</text>
+<text x="508" y="565" text-anchor="middle">Edits after initial demand</text>
+<path class="s0" stroke="#c2410c" stroke-width="3.5" stroke-dasharray="9 6" d="M92 70h40"/><text x="140" y="76">Fresh merge sort</text>
+<polyline class="s0" stroke="#c2410c" stroke-width="3.5" stroke-dasharray="9 6" points="92,485.60 144,467.66 196,446.70 300,407.21 508,330.72 924,143.55" fill="none"/>
+<circle class="s0" stroke="#c2410c" stroke-width="3.5" cx="92" cy="485.60" r="3" fill="var(--paper)"/>
+<circle class="s0" stroke="#c2410c" stroke-width="3.5" cx="144" cy="467.66" r="3" fill="var(--paper)"/>
+<circle class="s0" stroke="#c2410c" stroke-width="3.5" cx="196" cy="446.70" r="3" fill="var(--paper)"/>
+<circle class="s0" stroke="#c2410c" stroke-width="3.5" cx="300" cy="407.21" r="3" fill="var(--paper)"/>
+<circle class="s0" stroke="#c2410c" stroke-width="3.5" cx="508" cy="330.72" r="3" fill="var(--paper)"/>
+<circle class="s0" stroke="#c2410c" stroke-width="3.5" cx="924" cy="143.55" r="3" fill="var(--paper)"/>
+<path class="s1" stroke="#173a80" stroke-width="3.5" d="M520 70h40"/><text x="568" y="76">DCG · full output</text>
+<polyline class="s1" stroke="#173a80" stroke-width="3.5" points="92,481.99 144,475.58 196,469.98 300,457.86 508,434.47 924,382.28" fill="none"/>
+<circle class="s1" stroke="#173a80" stroke-width="3.5" cx="92" cy="481.99" r="3" fill="var(--paper)"/>
+<circle class="s1" stroke="#173a80" stroke-width="3.5" cx="144" cy="475.58" r="3" fill="var(--paper)"/>
+<circle class="s1" stroke="#173a80" stroke-width="3.5" cx="196" cy="469.98" r="3" fill="var(--paper)"/>
+<circle class="s1" stroke="#173a80" stroke-width="3.5" cx="300" cy="457.86" r="3" fill="var(--paper)"/>
+<circle class="s1" stroke="#173a80" stroke-width="3.5" cx="508" cy="434.47" r="3" fill="var(--paper)"/>
+<circle class="s1" stroke="#173a80" stroke-width="3.5" cx="924" cy="382.28" r="3" fill="var(--paper)"/>
+</svg>
