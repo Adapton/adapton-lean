@@ -128,6 +128,57 @@ The standard's run is 21.5k events. The derivation runs about 6 items per event.
 size because the chain is 10,000 forces deep, and each force checks the stack for itself. Merge sort's stack is
 logarithmic.
 
+## Crossover plots
+
+How soon does reuse pay inside the evaluator? With 256 values and 16 edits,
+the graph took **61.86 ms** against **181.22 ms** for fresh merge sorts.
+Both sides run the same full-output merge in the core calculus under
+`TreeGraph`, including construction of the derivation. The dashed line
+recomputes every result. The solid line builds once and repairs after edits.
+
+| 32 values | 64 values |
+|---|---|
+| ![32 values](bench/32.svg) | ![64 values](bench/64.svg) |
+| **128 values** | **256 values** |
+| ![128 values](bench/128.svg) | ![256 values](bench/256.svg) |
+
+The crossover is the earliest sampled edit count at which the graph wins
+and stays ahead through the final checkpoint. Times include the initial
+demand and all 16 edits in the last two columns.
+
+| Values | Crossover (edits) | Fresh (ms) | DCG (ms) |
+|---:|---:|---:|---:|
+| 32 | 2 | 13.23 | 7.31 |
+| 64 | 1 | 26.91 | 14.75 |
+| 128 | 1 | 65.85 | 28.86 |
+| 256 | 1 | 181.22 | 61.86 |
+
+<details>
+<summary>Workload, samples and reproduction</summary>
+
+[The probe](Crossover.lean) generates a balanced merge expression. The DCG
+reads named cells and memoizes subtrees of eight or more elements. Edit i
+pokes position (11 + 37i) modulo the size with a new minimum, 15 − i.
+The fresh program receives each edited input as literals. Each checkpoint
+starts a new evaluator run. Program generation, reference sorting, output
+verification and history serialization are outside the timer. Every output
+is checked against Lean’s `List.mergeSort` afterward.
+
+The [samples](bench/samples.csv) record elapsed nanoseconds on a shared Linux
+Xeon Platinum 8573C with Lean 4.36.0. Each point shows the median for seeds
+11–15 after warm-up with seed 10. Checkpoint order rotates and strategy
+order alternates. These measurements concern evaluator costs, separate
+from native sorting and the v4 history checks.
+
+```sh
+lake build crossover
+ulimit -s unlimited
+.lake/build/bin/crossover > bench/samples.csv
+python3 bench/plot.py
+```
+
+</details>
+
 ## Running it
 
 ```

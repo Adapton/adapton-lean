@@ -8,3 +8,7 @@ name = "AdaptonLean"
 [[lean_exe]]
 name = "adapton-lean"
 root = "Main"
+
+[[lean_exe]]
+name = "crossover"
+root = "Crossover"
