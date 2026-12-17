@@ -210,8 +210,13 @@ The small programs are `AdaptonLean/Tests/Kernel.lean`'s: `test_events`, `test_p
 
 ## The experiments
 
-adapton-consensus's standard is version 2: two experiments, `mergesort` and `typecheck`. adapton-lean agrees with it
-on both, item for item, in adapton-consensus's CI (and this repository's `consensus` job). Each experiment's folder in
+[Standard v6](https://github.com/Adapton/adapton-consensus/pull/25) checks the eight manifest histories,
+including two rename cases and a scope edit that changes the target of a use without changing its type.
+The [general chunking suite](https://github.com/Adapton/adapton-consensus/blob/main/standard/general-chunking.md)
+adds 155 bounded histories and 4,499 demands. Each output must agree with a fresh checker. The suite compares
+normalized graph histories including edge status. Timing and crossover positions are experimental results.
+
+The original version 2 experiments were `mergesort` and `typecheck`. Each experiment's folder in
 `examples/` holds its outputs and the graphical part of its derivation, with a README naming the command that made
 them.
 
@@ -259,7 +264,7 @@ lake exe adapton-lean typecheck history typecheck small 8 0 0:same,0:new,0:orig,
 Its history agrees with `standard/typecheck.json` item for item (2,439 events, 290 nodes, 1,582 edges), and with
 adapton-ml's, statuses included, with all 8 outputs right. Its derivation has 102,286 rule instances.
 
-### The list-tree isomorphism (proposed, standard version 3)
+### The list-tree isomorphism (standard version 3)
 
 adapton-consensus's proposal Adapton/adapton-consensus#9 adds two experiments, `listtree-list` and `listtree-tree`
 (adapton-ml's `List_tree`, the merge sort's treeFromList preparation step), and timed spans with their counts.
@@ -279,12 +284,12 @@ lake exe adapton-lean listtree history listtree-list list 300 2 10 0:remove,107:
 | `listtree-list` | 21,008 | 3,406 | 9,372 | 670,723 | 8,207 |
 | `listtree-tree` | 18,810 | 3,307 | 8,733 | 1,013,446 | 7,471 |
 
-Both agree with the proposed standards (`standard/listtree-*.json`) item for item, the spans and their counts
+Both agree with the standards (`standard/listtree-*.json`) item for item, the spans and their counts
 included, with all 25 outputs right; the merge sort and `typecheck` still agree with theirs. (`listtree-tree` has more
 expression rules for its position lookups, a linear scan of the table.) This repository's `consensus-ref` names the
 proposal's branch, `list-tree-proposal`, until it merges.
 
-### The merge sort on the list tree (proposed)
+### The merge sort on the list tree (standard version 4)
 
 adapton-consensus's proposal Adapton/adapton-consensus#10 adds two experiments, `mergesort-tree` and `mergesort-list`:
 the same treeFromList preparation step, then a sort of the same shape as the tree-to-stream reduction, with a merge
@@ -304,10 +309,10 @@ lake exe adapton-lean listtree history mergesort-tree sort-tree 300 2 10 0:remov
 | `mergesort-tree` | 33,624 | 6,330 | 14,144 | 3,200,300 | 14,145 |
 | `mergesort-list` | 35,831 | 6,429 | 14,782 | 2,857,587 | 14,891 |
 
-Both agree with the proposed standards (`standard/mergesort-tree.json`, `standard/mergesort-list.json`) item for item,
+Both agree with the standards (`standard/mergesort-tree.json`, `standard/mergesort-list.json`) item for item,
 the 100 span events and the 50 spans' counts included, with all 25 outputs right (the sort of the list as edited so
-far); the four earlier experiments still agree with theirs. This repository's `consensus-ref` names the proposal's
-branch, `mergesort-tree-proposal`, until the proposal is adopted; then it goes back to `main`.
+far); the four earlier experiments still agree with theirs.
+
 `examples/typecheck/derivation-engine.txt` is the graphical part: the 620 put, poke, signal, force, repair and evaluate
 instances with their events, nested up to 20 deep. `lake exe adapton-lean test` runs the tests of the trie, the loop and
 the experiment's outputs (ported from adapton-ml's, in `AdaptonLean/Tests/Compiled.lean`); they hash symbols, so they
