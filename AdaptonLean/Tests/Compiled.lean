@@ -197,9 +197,29 @@ def typecheckRight (large : Bool) (count k : Nat) (_ : Unit) : Except String Boo
   let checks := evaluations s (fun nm => match nm with | .text t => t.startsWith "check-" | _ => false)
   pure (outs == wants && checks ≤ 2 * count + 2 * parsed.length)
 
+/-- A top-level force has no body to repair. Its nested reads still need edges. -/
+def liveGraph (_ : Unit) : Except String Bool := do
+  let x := txt "input"
+  let t := txt "reader"
+  let root := txt "root"
+  let mut st : State TreeGraph := State.performance
+  for op in [put x (n 0), put t (thunk (get x)), put root (thunk (force t))] do
+    let (_, next) ← (eval 100000 [] op).run st
+    st := next
+  for i in [:101] do
+    let (_, changed) ← (eval 100000 [] (poke x (n i))).run st
+    let (got, checked) ← (eval 100000 [] (get x)).run changed
+    let (v, next) ← (eval 100000 [] (force root)).run checked
+    unless got == .nat i && v == .nat i && next.open_.isEmpty && next.g.edges.size == 2 &&
+        next.g.edges.toList.all (fun e => e.2.source.isSome) do return false
+    st := next
+  let (_, recorded) ← runWith TreeGraph 100000 (put x (n 0))
+  return recorded.g.edges.size == 1 && !recorded.history.events.isEmpty
+
 /-- Every test, with its name. -/
 def all : List (String × (Unit → Except String Bool)) :=
-  [ ("a hash trie agrees with an association list over versions of adds and removes", trieAgrees),
+  [ ("performance keeps only thunk dependencies", liveGraph),
+    ("a hash trie agrees with an association list over versions of adds and removes", trieAgrees),
     ("a hash trie's shape is its keys', whatever the order", trieShape),
     ("a hash trie's depth: at most two keys a leaf", fun u => .ok (trieDepth u)),
     ("a hash trie: a remove keeps the path", trieRemove),

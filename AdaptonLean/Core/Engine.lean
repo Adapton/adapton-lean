@@ -59,7 +59,7 @@ structure State (σ : Type) [Store σ] where
   /-- counts the engine's steps; every history item carries the meta-time it was made at -/
   metaTime : Nat := 0
   /-- The derivation in progress: the rule instances open now, innermost first, each with its body so far (newest
-  item first). The whole run's (`Rule.top`) is last. The state keeps no other log. -/
+  item first). The whole run's (`Rule.top`) is last. The state keeps no other log. An empty stack disables derivation recording. -/
   open_ : List (Rule × List Item) := [(.top, [])]
 
 /-- Close `d` into the open rule instances around it, innermost first. -/
@@ -91,6 +91,7 @@ def logEntry (e : Entry) : M σ Unit := modify fun s =>
 
 /-- Run `act` as the derivation of a premise: a rule instance of its own, its body what `act` logs. -/
 def withRule (r : Rule) (act : M σ α) : M σ α := do
+  if (← get).open_.isEmpty then return ← act
   modify fun s => { s with open_ := (r, []) :: s.open_ }
   let a ← act
   modify fun s => match s.open_ with
@@ -144,6 +145,7 @@ def edgeRecord (s : State σ) (x : Edge) : HEdge :=
 
 /-- The edge `id` as it stands now, as a history entry. -/
 def logEdge (id : Nat) : M σ Unit := do
+  if (← get).open_.isEmpty then return
   let s ← get
   match getEdge s.g id with
   | some x => logEntry (.edge s.metaTime id (edgeRecord s x))
@@ -151,6 +153,7 @@ def logEdge (id : Nat) : M σ Unit := do
 
 /-- The node `n` as it stands now, as a history entry for its version `ver`. -/
 def logNode (n : Sym) (ver : Nat) : M σ Unit := do
+  if (← get).open_.isEmpty then return
   let s ← get
   let node : Option HNode := match (getNode s.g n : Option Node) with
     | some (.cell v) => some (.nonThunk v.show)
@@ -177,6 +180,8 @@ def removeEdge (id : Nat) : M σ Unit := do
 
 /-- A new edge from the running thunk (or the top level) to `target`, logged as made. -/
 def newEdge (target : Sym) (targetMeta : Nat) (action : Action) : M σ Nat := do
+  -- Edge IDs start at 1001. Zero pairs an external force with its return only.
+  if (← get).open_.isEmpty && (← get).stack.isEmpty then return 0
   let s ← get
   let id := s.nextEdge
   let (source, sourceMeta) := match s.stack with | f :: _ => (some f.node, f.version) | [] => (none, 0)
@@ -646,6 +651,14 @@ end
 
 /-- Run a program from the empty graph, with storage `τ`. -/
 def runWith (τ : Type) [Store τ] (fuel : Nat) (e : Exp) : Except String (Value × State τ) := (eval fuel [] e).run {}
+
+/-- Start a performance session. Keep dependencies made by running thunks,
+but no derivation or edges from the external caller. -/
+def State.performance : State σ := { open_ := [] }
+
+/-- Run without collecting a history. Use runWith for consensus output. -/
+def runPerformanceWith (τ : Type) [Store τ] (fuel : Nat) (e : Exp) : Except String (Value × State τ) :=
+  (eval fuel [] e).run State.performance
 
 /-- Run a program with the specification's storage. -/
 def run (fuel : Nat) (e : Exp) : Except String (Value × State ListGraph) := runWith ListGraph fuel e
