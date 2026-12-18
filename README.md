@@ -322,3 +322,11 @@ For four smaller programs (Fumola's pinned tests), the histories also agree with
 statuses included.
 
 [consensus]: https://github.com/Adapton/adapton-consensus
+
+### Performance mode
+
+Use `runPerformanceWith TreeGraph fuel program` for a timed run. For a sequence of edits,
+start with `State.performance` and thread the returned state through the calls to `eval`.
+Only running thunks register dependencies. The external caller has no body to repair.
+The crossover benchmark uses this mode. The default `runWith` still records derivations
+and edges from Here for histories and illustrations.
