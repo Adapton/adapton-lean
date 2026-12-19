@@ -4,8 +4,8 @@ Adapton's graphical semantics in Lean 4: a small language with Adapton's primiti
 demanded computation graph (DCG), and the history it logs, in the shape [adapton-consensus][consensus] standardizes.
 Every history comes from a derivation tree.
 
-The aim is for this to become the standard itself. adapton-consensus compares histories from Fumola, adapton-rs and
-adapton-ml. A Lean version can do the same and also prove things about them.
+The executable semantics lets Lean participate in the same checks as the other ports.
+The derivations also support proofs about individual runs.
 
 ## How to read this code
 
@@ -91,7 +91,7 @@ every recursive call spends, so that every function is total and the kernel can 
   `Force-repair`, `Repair-reevaluated`, `Evaluate`, one rule per expression form, and so on). Each rule's body is the
   entries its own step logs, interleaved in order with its premises' derivations. The evaluator builds the derivation
   as it runs and keeps no other log, so a history is `Deriv.history` of a derivation, by definition.
-- **Timed spans and their counts** (standard version 3's second and third parts): `timed l e` runs `e` as a `Span`
+- **Timed spans and their counts**: `timed l e` runs `e` as a `Span`
   rule instance whose premise is `e`'s derivation. The history reads its `timeBegin` and `timeEnd` events off the rule,
   at the meta-times it began and ended (a span takes none), and the `timeEnd` carries the span's counts: the instances
   of the graphical rules in its premise (`Counts` in `Core/Deriv.lean`), the same six adapton-ml counts. puts are
@@ -124,7 +124,7 @@ the chain. Times are the compiled executable on 2 cores, with `TreeGraph`:
 | 1,000 × 200 | 311k | 1.1M | 0.60 s | 0.10 s | | 173 MB |
 | 10,000 × 20 | 95k | 597k | 2.2 s | 35 ms | | 128 MB |
 
-The standard's run is 21.5k events. The derivation runs about 6 items per event. The last row grows faster than its
+The example run is 21.5k events. The derivation runs about 6 items per event. The last row grows faster than its
 size because the chain is 10,000 forces deep, and each force checks the stack for itself. Merge sort's stack is
 logarithmic.
 
@@ -168,7 +168,7 @@ The [samples](bench/samples.csv) record elapsed nanoseconds on a shared Linux
 Xeon Platinum 8573C with Lean 4.36.0. Each point shows the median for seeds
 11–15 after warm-up with seed 10. Checkpoint order rotates and strategy
 order alternates. These measurements concern evaluator costs, separate
-from native sorting and the v4 history checks.
+from native sorting and the consensus history checks.
 
 ```sh
 lake build crossover
@@ -210,13 +210,16 @@ The small programs are `AdaptonLean/Tests/Kernel.lean`'s: `test_events`, `test_p
 
 ## The experiments
 
-[Standard v6](https://github.com/Adapton/adapton-consensus/pull/25) checks the eight manifest histories,
-including two rename cases and a scope edit that changes the target of a use without changing its type.
-The [general chunking suite](https://github.com/Adapton/adapton-consensus/blob/main/standard/general-chunking.md)
-adds 155 bounded histories and 4,499 demands. Each output must agree with a fresh checker. The suite compares
-normalized graph histories including edge status. Timing and crossover positions are experimental results.
+CI uses [`consensus-ref`](consensus-ref) to select the [adapton-consensus](https://github.com/Adapton/adapton-consensus) checkout.
+Run the shared experiments with that checkout to reproduce the check. The checker compares
+outputs with fresh computations and normalized DCG histories with the standard.
+Timing and crossover points are measured separately.
 
-The original version 2 experiments were `mergesort` and `typecheck`. Each experiment's folder in
+This port is a **Core** member. Propose changes to the expected history in adapton-consensus.
+Adoption requires every Core implementation to reproduce the proposal.
+See the [adoption process](https://github.com/Adapton/adapton-consensus/blob/main/WORKFLOW.md) and [member status](https://github.com/Adapton/adapton-consensus/blob/main/members.json).
+
+The examples include `mergesort` and `typecheck`. Each experiment's folder in
 `examples/` holds its outputs and the graphical part of its derivation, with a README naming the command that made
 them.
 
@@ -231,15 +234,14 @@ and its argument.
 lake exe adapton-lean mergesort mergesort 300 3 3 10 190,162,203,... history.json [derivation.txt]
 ```
 
-Its history agrees with `standard/mergesort.json` item for item: 21,536 events, 2,772 nodes and 10,957 edges, with all
-21 outputs right. Its derivation has 4.1 million rule instances, most of them expression rules (1.6 million `E-var`).
+The example records 21,536 events, 2,772 nodes, 10,957 edges and 21 outputs.
+Its derivation has 4.1 million rule instances, most of them expression rules (1.6 million `E-var`).
 `examples/mergesort/derivation-engine.txt` is the graphical part: the 6,479 put, poke, signal, force, repair and
 evaluate instances with their events, nested up to 36 deep, and the expression rules between them flattened.
 
 ### Type checking
 
-adapton-consensus's `typecheck` experiment (adopted in standard version 2, agreed 4 of 4 by Fumola, adapton-rs,
-adapton-ml and adapton-lean: Adapton/adapton-consensus#2 and #3) keeps the statics of a toy program of top-level
+The `typecheck` experiment keeps the statics of a toy program of top-level
 definitions up to date across edits to one definition at a time. It needs three things the merge sort does not, each
 ported from adapton-ml (Adapton/adapton-ml#3) effect for effect:
 
@@ -261,12 +263,12 @@ ported from adapton-ml (Adapton/adapton-ml#3) effect for effect:
 lake exe adapton-lean typecheck history typecheck small 8 0 0:same,0:new,0:orig,4:new,4:orig,7:same,7:new history.json [derivation.txt]
 ```
 
-Its history agrees with `standard/typecheck.json` item for item (2,439 events, 290 nodes, 1,582 edges), and with
-adapton-ml's, statuses included, with all 8 outputs right. Its derivation has 102,286 rule instances.
+The example derivation has 102,286 rule instances. The checker compares its history
+with `standard/typecheck.json` and checks each output against a fresh computation.
 
-### The list-tree isomorphism (standard version 3)
+### The list-tree isomorphism
 
-adapton-consensus's proposal Adapton/adapton-consensus#9 adds two experiments, `listtree-list` and `listtree-tree`
+The standard includes `listtree-list` and `listtree-tree`
 (adapton-ml's `List_tree`, the merge sort's treeFromList preparation step), and timed spans with their counts.
 `AdaptonLean/Experiments/ListTree.lean` is the program, as the OCaml driver (`drivers/ocaml/listtree.ml`) runs it:
 a list of named cells becomes a chunked level tree by a DCG, reduceUp makes the tree a chunk stream (each node
@@ -284,14 +286,12 @@ lake exe adapton-lean listtree history listtree-list list 300 2 10 0:remove,107:
 | `listtree-list` | 21,008 | 3,406 | 9,372 | 670,723 | 8,207 |
 | `listtree-tree` | 18,810 | 3,307 | 8,733 | 1,013,446 | 7,471 |
 
-Both agree with the standards (`standard/listtree-*.json`) item for item, the spans and their counts
-included, with all 25 outputs right; the merge sort and `typecheck` still agree with theirs. (`listtree-tree` has more
-expression rules for its position lookups, a linear scan of the table.) This repository's `consensus-ref` names the
-proposal's branch, `list-tree-proposal`, until it merges.
+The checker compares histories, span boundaries and operation counts with `standard/listtree-*.json`.
+The tree input uses more expression rules for position lookups because it scans the table.
 
-### The merge sort on the list tree (standard version 4)
+### The merge sort on the list tree
 
-adapton-consensus's proposal Adapton/adapton-consensus#10 adds two experiments, `mergesort-tree` and `mergesort-list`:
+The standard includes `mergesort-tree` and `mergesort-list`:
 the same treeFromList preparation step, then a sort of the same shape as the tree-to-stream reduction, with a merge
 where the append was (adapton-ml's `List_tree.sorted_stream`). `ListTree.lean`'s `sortTreeFns` is the port: reduceUp
 over the input tree with an environment (K and the order) inside each node's memo argument (`reduceEnv`, each node a
@@ -309,9 +309,8 @@ lake exe adapton-lean listtree history mergesort-tree sort-tree 300 2 10 0:remov
 | `mergesort-tree` | 33,624 | 6,330 | 14,144 | 3,200,300 | 14,145 |
 | `mergesort-list` | 35,831 | 6,429 | 14,782 | 2,857,587 | 14,891 |
 
-Both agree with the standards (`standard/mergesort-tree.json`, `standard/mergesort-list.json`) item for item,
-the 100 span events and the 50 spans' counts included, with all 25 outputs right (the sort of the list as edited so
-far); the four earlier experiments still agree with theirs.
+The checker compares both histories with their corresponding files in `standard/`,
+including span boundaries and counts. Each output must equal a fresh sort of the edited list.
 
 `examples/typecheck/derivation-engine.txt` is the graphical part: the 620 put, poke, signal, force, repair and evaluate
 instances with their events, nested up to 20 deep. `lake exe adapton-lean test` runs the tests of the trie, the loop and
