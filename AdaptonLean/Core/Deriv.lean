@@ -186,7 +186,7 @@ end
 def historyOfEntries (es : List Entry) : History :=
   ⟨es.filterMap (fun | .event m e => some (m, e) | _ => none),
    es.filterMap (fun | .node m id n => some (m, id, n) | _ => none),
-   es.filterMap (fun | .edge m id e => some (m, id, e) | _ => none)⟩
+   es.filterMap (fun | .edge m id e => some (m, id, e) | _ => none), []⟩
 
 /-- The history a derivation records. -/
 def Deriv.history (d : Deriv) : History := historyOfEntries d.entries

@@ -46,10 +46,28 @@ structure Frame where
   savedSpace : Option Sym
   deriving Repr
 
+inductive RunMode where
+  | timing | performance | history
+  deriving BEq, Repr
+
+/-- Direct statistics, independent of the derivation and the six-entry span format. -/
+structure DirectCounts extends Counts where
+  edgeSignals : Nat := 0
+  edgeAlignments : Nat := 0
+  alignedRepairs : Nat := 0
+  repairChecks : Nat := 0
+
+def DirectCounts.snapshot (c : DirectCounts) : List Nat :=
+  c.toCounts.toList ++ [c.edgeSignals, c.edgeAlignments, c.alignedRepairs, c.repairChecks]
+
 /-- The engine's whole state, over storage `σ` (`ListGraph` or `TreeGraph`). -/
 structure State (σ : Type) [Store σ] where
   /-- the graph -/
   g : σ := Store.empty
+  mode : RunMode := .history
+  direct : DirectCounts := {}
+  checkpoints : List Checkpoint := []
+  baselines : List (Sym × Nat × σ) := []
   /-- the next edge's id -/
   nextEdge : Nat := 1001
   /-- the thunk evaluations under way, innermost first -/
@@ -78,23 +96,32 @@ variable {σ : Type} [Store σ]
 def State.deriv (s : State σ) : Deriv := closeAll s.open_
 
 /-- The history: the derivation's. -/
-def State.history (s : State σ) : History := s.deriv.history
+def State.history (s : State σ) : History := { s.deriv.history with checkpoints := s.checkpoints.reverse }
 
 /-- The engine's monad: a state change that may fail (out of fuel, a type error, a double use of a name). -/
 abbrev M (σ : Type) [Store σ] := StateT (State σ) (Except String)
 
+def resetStats : M σ Unit := modify fun s => {s with direct := {}}
+
+def countDirect (f : DirectCounts → DirectCounts) : M σ Unit := modify fun s =>
+  if s.mode == .timing then s else {s with direct := f s.direct}
+
 /-- An entry in the body of the innermost open rule instance. -/
 def logEntry (e : Entry) : M σ Unit := modify fun s =>
-  match s.open_ with
+  if s.mode != .history then s else match s.open_ with
   | (r, items) :: rest => { s with open_ := (r, .log e :: items) :: rest }
   | [] => s
 
 /-- Run `act` as the derivation of a premise: a rule instance of its own, its body what `act` logs. -/
 def withRule (r : Rule) (act : M σ α) : M σ α := do
+  if (← get).mode == .timing then return ← act
   modify fun s => { s with open_ := (r, []) :: s.open_ }
   let a ← act
   modify fun s => match s.open_ with
-    | (r', items) :: (pr, pitems) :: rest => { s with open_ := (pr, .sub (.node r' items.reverse) :: pitems) :: rest }
+    | (r', items) :: (pr, pitems) :: rest =>
+      let body := if s.mode == .history then .sub (.node r' items.reverse) :: pitems else pitems
+      let direct := {s.direct with toCounts := Rule.count s.direct.toCounts r'}
+      {s with direct, open_ := (pr, body) :: rest}
     | _ => s
   pure a
 
@@ -144,6 +171,7 @@ def edgeRecord (s : State σ) (x : Edge) : HEdge :=
 
 /-- The edge `id` as it stands now, as a history entry. -/
 def logEdge (id : Nat) : M σ Unit := do
+  if (← get).mode != .history then return
   let s ← get
   match getEdge s.g id with
   | some x => logEntry (.edge s.metaTime id (edgeRecord s x))
@@ -151,6 +179,7 @@ def logEdge (id : Nat) : M σ Unit := do
 
 /-- The node `n` as it stands now, as a history entry for its version `ver`. -/
 def logNode (n : Sym) (ver : Nat) : M σ Unit := do
+  if (← get).mode != .history then return
   let s ← get
   let node : Option HNode := match (getNode s.g n : Option Node) with
     | some (.cell v) => some (.nonThunk v.show)
@@ -178,6 +207,7 @@ def removeEdge (id : Nat) : M σ Unit := do
 /-- A new edge from the running thunk (or the top level) to `target`, logged as made. -/
 def newEdge (target : Sym) (targetMeta : Nat) (action : Action) : M σ Nat := do
   let s ← get
+  if s.mode != .history && s.stack.isEmpty then return 0
   let id := s.nextEdge
   let (source, sourceMeta) := match s.stack with | f :: _ => (some f.node, f.version) | [] => (none, 0)
   let stack := match s.stack with | f :: rest => { f with ftrace := id :: f.ftrace } :: rest | [] => []
@@ -216,6 +246,9 @@ def setSignaled (id : Nat) (b : Bool) : M σ Unit := do
   match getEdge s.g id with
   | some x =>
     set { s with g := setEdge s.g id { x with signaled := b } }
+    if x.source.isSome then
+      countDirect fun c => if b then {c with edgeSignals := c.edgeSignals + 1}
+        else {c with edgeAlignments := c.edgeAlignments + 1}
     ev (if b then .edgeSignaled id else .edgeAligned id)
     logEdge id
   | none => pure ()
@@ -548,6 +581,7 @@ def repair : Nat → Sym → NodeId → Nat → List Nat → M σ Value
   | 0, _, _, _, _ => throw "out of fuel"
   | f + 1, id, nid, demand, trace => withRule (.repairAligned id) do
     if ← repairLoop f trace then
+      countDirect fun c => {c with alignedRepairs := c.alignedRepairs + 1}
       ev (.repairEnd nid .aligned)
       ev (.forceEnd demand)
       match (← thunkNode id).result with
@@ -586,6 +620,7 @@ def walk : Nat → List Nat → M σ Bool
     | some edge =>
       if !edge.signaled then walk f rest
       else
+        countDirect fun c => {c with repairChecks := c.repairChecks + 1}
         let holds ← match edge.action with
           | .put a => pure (match getNode s.g edge.target with | some n => allocSame a n | none => false)
           | .get seen p => pure (match getNode s.g edge.target with
@@ -641,6 +676,46 @@ def evaluate : Nat → Sym → Nat → M σ Value
       logEdge demand
       pure v
 end
+
+private def observation (g : σ) (k : Sym) : Option (NodeId × String × Option Value) := do
+  let id : NodeId := ⟨some k, (getVersion g k).getD 0⟩
+  match ← getNode g k with
+  | .cell v => return (id, "cell", some v)
+  | .thunk t => return (id, "result", t.result.map Prod.snd)
+
+private def compareSite (old : Option σ) (g : σ) (k : Sym) : Option SiteComparison :=
+  let a := old.bind (observation · k)
+  match observation g k with
+  | none => a.map fun x => ⟨some x.1, none, x.2.1, "absent"⟩
+  | some (id, kind, v) =>
+    let rel := match a, v with
+      | _, none => "unevaluated"
+      | none, _ => "new"
+      | some (_, kind', some u), some w =>
+        if kind != kind' then "unknown" else if u == w then "same" else "changed"
+      | _, _ => "unknown"
+    some ⟨a.map Prod.fst, some id, kind, rel⟩
+
+/-- Save the persistent graph for this output without evaluating any further expressions. -/
+def checkpoint (root : Sym) : M σ Unit := do
+  let s ← get
+  if s.mode != .history then return
+  unless s.stack.isEmpty && s.open_.length == 1 do throw "checkpoint during evaluation"
+  let h := s.history
+  let some (_, ev) := h.events.getLast? | throw "missing demand"
+  let eid ← match ev with
+    | .forceEnd id | .updateEdge id => pure id
+    | _ => throw "checkpoint requires completed force"
+  let some edge := getEdge s.g eid | throw "missing force"
+  unless edge.source.isNone && edge.target == root do throw "wrong checkpoint root"
+  let old := alookup s.baselines root
+  let count := h.events.length
+  let previous := old.map Prod.fst
+  if previous == some count then throw "duplicate checkpoint"
+  let keys := (h.nodes.filterMap fun x => x.2.1.space).eraseDups
+  let rows := keys.filterMap (compareSite (old.map Prod.snd) s.g)
+  let cp : Checkpoint := ⟨count, previous, nodeId s root, rows⟩
+  set {s with checkpoints := cp :: s.checkpoints, baselines := aset s.baselines root (count, s.g)}
 
 /-! ## Running a program -/
 
