@@ -87,7 +87,21 @@ structure HEdge where
   signaled : Bool
   deriving Repr, BEq, DecidableEq, Inhabited
 
-/-- A history: the standard's three lists. -/
+structure SiteComparison where
+  prior : Option NodeId
+  current : Option NodeId
+  kind : String
+  relation : String
+  deriving Repr, BEq, DecidableEq, Inhabited
+
+structure Checkpoint where
+  count : Nat
+  previous : Option Nat
+  root : NodeId
+  comparisons : List SiteComparison
+  deriving Repr, BEq, DecidableEq, Inhabited
+
+/-- Checkpoints are optional side data, outside the derivation. -/
 structure History where
   /-- (meta-time, event), in order -/
   events : List (Nat × Event)
@@ -95,6 +109,7 @@ structure History where
   nodes : List (Nat × NodeId × HNode)
   /-- (meta-time, edge id, edge as it stood), in order -/
   edges : List (Nat × Nat × HEdge)
+  checkpoints : List Checkpoint := []
   deriving Repr, BEq, DecidableEq, Inhabited
 
 /-! ## JSON, as Fumola's IntoJSON writes it (and adapton-ml's `History.to_json`, character for character) -/
@@ -169,6 +184,16 @@ def HEdge.json (e : HEdge) : String :=
   e.action.json ++ ", \"metaTimes\": " ++ (if a == z then toString a else "[" ++ toString a ++ ", " ++ toString z ++ "]") ++
   ", \"status\": " ++ (if e.signaled then "\"signaled\"" else "\"aligned\"") ++ "}"
 
+private def comparisonJson (c : SiteComparison) : String :=
+  "{\"before\":" ++ ((c.prior.map nodeIdJson).getD "null") ++
+  ",\"after\":" ++ ((c.current.map nodeIdJson).getD "null") ++
+  ",\"kind\":" ++ jsonString c.kind ++ ",\"relation\":" ++ jsonString c.relation ++ "}"
+
+private def checkpointJson (c : Checkpoint) : String :=
+  "{\"eventCount\":" ++ toString c.count ++ ",\"previousEventCount\":" ++
+  ((c.previous.map toString).getD "null") ++ ",\"root\":" ++ nodeIdJson c.root ++
+  ",\"comparisons\":" ++ jarray (c.comparisons.map comparisonJson) ++ "}"
+
 /-- The whole history: `{ "events": [...], "nodes": [...], "edges": [...] }`. -/
 def History.json (h : History) : String :=
   "{ \"events\": \n" ++ jarray (h.events.map Event.json) ++ "\n,\n\"nodes\": \n" ++
@@ -177,6 +202,7 @@ def History.json (h : History) : String :=
   "\n,\n\"edges\": \n" ++
   jarray (h.edges.map fun (m, id, e) =>
     "{ \"metaTime\":" ++ toString m ++ ", \"edgeId\": " ++ edgeIdJson id ++ ", \"edge\": " ++ e.json ++ "}") ++
+  (if h.checkpoints.isEmpty then "" else ",\"checkpoints\":" ++ jarray (h.checkpoints.map checkpointJson)) ++
   "\n\n}"
 
 end Adapton

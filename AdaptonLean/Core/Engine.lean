@@ -66,6 +66,8 @@ structure State (σ : Type) [Store σ] where
   g : σ := Store.empty
   mode : RunMode := .history
   direct : DirectCounts := {}
+  checkpoints : List Checkpoint := []
+  baselines : List (Sym × Nat × σ) := []
   /-- the next edge's id -/
   nextEdge : Nat := 1001
   /-- the thunk evaluations under way, innermost first -/
@@ -94,7 +96,7 @@ variable {σ : Type} [Store σ]
 def State.deriv (s : State σ) : Deriv := closeAll s.open_
 
 /-- The history: the derivation's. -/
-def State.history (s : State σ) : History := s.deriv.history
+def State.history (s : State σ) : History := { s.deriv.history with checkpoints := s.checkpoints.reverse }
 
 /-- The engine's monad: a state change that may fail (out of fuel, a type error, a double use of a name). -/
 abbrev M (σ : Type) [Store σ] := StateT (State σ) (Except String)
@@ -674,6 +676,46 @@ def evaluate : Nat → Sym → Nat → M σ Value
       logEdge demand
       pure v
 end
+
+private def observation (g : σ) (k : Sym) : Option (NodeId × String × Option Value) := do
+  let id : NodeId := ⟨some k, (getVersion g k).getD 0⟩
+  match ← getNode g k with
+  | .cell v => return (id, "cell", some v)
+  | .thunk t => return (id, "result", t.result.map Prod.snd)
+
+private def compareSite (old : Option σ) (g : σ) (k : Sym) : Option SiteComparison :=
+  let a := old.bind (observation · k)
+  match observation g k with
+  | none => a.map fun x => ⟨some x.1, none, x.2.1, "absent"⟩
+  | some (id, kind, v) =>
+    let rel := match a, v with
+      | _, none => "unevaluated"
+      | none, _ => "new"
+      | some (_, kind', some u), some w =>
+        if kind != kind' then "unknown" else if u == w then "same" else "changed"
+      | _, _ => "unknown"
+    some ⟨a.map Prod.fst, some id, kind, rel⟩
+
+/-- Save the persistent graph for this output without evaluating any further expressions. -/
+def checkpoint (root : Sym) : M σ Unit := do
+  let s ← get
+  if s.mode != .history then return
+  unless s.stack.isEmpty && s.open_.length == 1 do throw "checkpoint during evaluation"
+  let h := s.history
+  let some (_, ev) := h.events.getLast? | throw "missing demand"
+  let eid ← match ev with
+    | .forceEnd id | .updateEdge id => pure id
+    | _ => throw "checkpoint requires completed force"
+  let some edge := getEdge s.g eid | throw "missing force"
+  unless edge.source.isNone && edge.target == root do throw "wrong checkpoint root"
+  let old := alookup s.baselines root
+  let count := h.events.length
+  let previous := old.map Prod.fst
+  if previous == some count then throw "duplicate checkpoint"
+  let keys := (h.nodes.filterMap fun x => x.2.1.space).eraseDups
+  let rows := keys.filterMap (compareSite (old.map Prod.snd) s.g)
+  let cp : Checkpoint := ⟨count, previous, nodeId s root, rows⟩
+  set {s with checkpoints := cp :: s.checkpoints, baselines := aset s.baselines root (count, s.g)}
 
 /-! ## Running a program -/
 

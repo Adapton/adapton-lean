@@ -24,6 +24,7 @@ private def probe (mode : RunMode) : M ListGraph Bool := do
   for (term, answer, row) in windows do
     resetStats
     let result ← eval 200 [] term
+    if index != 1 then Adapton.checkpoint (.nat 3)
     let s ← getThe (State ListGraph)
     let expected := if mode == .timing then List.replicate 10 0 else row
     if result != answer || s.direct.snapshot != expected then
@@ -53,7 +54,8 @@ private def probe (mode : RunMode) : M ListGraph Bool := do
 
 private def checkModes : Except String Bool := do
   for mode in [RunMode.timing, .performance, .history] do
-    let _ ← (probe mode).run {mode}
+    let (_, s) ← (probe mode).run {mode}
+    if s.history.checkpoints.length != (if mode == .history then 5 else 0) then throw "bad checkpoint count"
   return true
 
 #guard match checkModes with | .ok true => true | _ => false
