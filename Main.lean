@@ -7,7 +7,7 @@ The executable, `adapton-lean`. Its commands (adapton-consensus's tools/run.py a
   (Experiments/Typecheck.lean);
 - `listtree history NAME MODE N K SEED p:remove,p:VALUE,... history.json [derivation.txt]`: the list-tree experiments
   (Experiments/ListTree.lean), MODE `list` or `tree`, or `sort-list` or `sort-tree` for the merge sort on the list
-  tree, as adapton-consensus's OCaml driver (drivers/ocaml/listtree.ml) takes them;
+  tree, as the OCaml driver (adapton-ml/experiments/listtree.ml) takes them;
 - `test`: the tests run compiled (Tests/Compiled.lean);
 - `stress N EDITS MODE`: the timing probe (Experiments/Stress.lean);
 - `history`, `derivation` or `derivation-engine` `PROGRAM`: a small program's history as JSON, its derivation as an
@@ -108,7 +108,7 @@ partial def mergesortTo (args : List String) : IO UInt32 := do
   | _ => IO.eprintln "usage: adapton-lean mergesort NAME N K STICKY_ABOVE SEED p,q,... history.json"; pure 2
 
 /-- adapton-consensus's `typecheck` experiment: `typecheck [history] NAME SHAPE N K i:kind,... history.json
-[derivation.txt]`, as its OCaml driver (drivers/ocaml/typecheck.ml) takes it. Prints one line per force of the
+[derivation.txt]`, as its OCaml driver (adapton-ml/experiments/typecheck.ml) takes it. Prints one line per force of the
 program's statics and writes the history. -/
 partial def typecheckTo (args : List String) : IO UInt32 := do
   match args with

@@ -1,7 +1,7 @@
 /-
 adapton-consensus's second experiment, `typecheck`, in the core calculus: a toy version of Hazel report 98's (the
 statics of a program of top-level definitions kept up to date across edits to one definition at a time), following
-adapton-consensus's drivers/ocaml/typecheck.ml effect for effect.
+adapton-ml/experiments/typecheck.ml effect for effect.
 
 The language: definitions `x = e`, in order, each seeing the ones before it.
 

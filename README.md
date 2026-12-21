@@ -1,5 +1,7 @@
 # adapton-lean
 
+[Run the type checker and explore the experiment drivers](EXAMPLES.md)
+
 Adapton's graphical semantics in Lean 4: a small language with Adapton's primitives, an evaluator that runs it over a
 demanded computation graph (DCG), and the history it logs, in the shape [adapton-consensus][consensus] standardizes.
 Every history comes from a derivation tree.

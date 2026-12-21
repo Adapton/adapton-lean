@@ -76,6 +76,7 @@ jobs:
       - name: Against the standard
         run: |
           ulimit -s unlimited
+          (cd self && for f in experiments/*.lean; do lake env lean "$f" || exit 1; done)
           python3 consensus/tools/run.py --standard --out out --lean self/.lake/build/bin/adapton-lean
       - name: The report
         if: always()
