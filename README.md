@@ -130,9 +130,14 @@ logarithmic.
 
 ## Crossover plots
 
+The published plots and samples below used the original history-recording evaluator.
+The current probe runs both strategies in v8 timing mode. It omits the derivation,
+direct counters and caller edges. Run both strategies again when comparing timings
+under this mode. For the historical setup, use the [original probe](https://github.com/Adapton/adapton-lean/blob/cc168cfd5364d4043b3031268f83f8a57d720a2f/Crossover.lean).
+
 How soon does reuse pay inside the evaluator? With 256 values and 16 edits,
 the graph took **61.86 ms** against **181.22 ms** for fresh merge sorts.
-Both sides run the same full-output merge in the core calculus under
+In the published measurements both sides ran the same full-output merge under
 `TreeGraph`, including construction of the derivation. The dashed line
 recomputes every result. The solid line builds once and repairs after edits.
 
