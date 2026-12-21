@@ -57,7 +57,7 @@ where
 def measureSort (depth seed edits : Nat) (dcg : Bool) : IO Nat := do
   let (program, expected) := trial depth seed edits dcg
   let start ← IO.monoNanosNow
-  match runWith TreeGraph 1000000000 program with
+  match (eval 1000000000 [] program).run ({mode := .timing} : State TreeGraph) with
   | .error msg => throw (IO.userError msg)
   | .ok (value, _) =>
     let elapsed := (← IO.monoNanosNow) - start
