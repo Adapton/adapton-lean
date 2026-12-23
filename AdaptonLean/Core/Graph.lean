@@ -5,10 +5,10 @@ them. Read after Syntax.lean and before Engine.lean, which changes the graph ste
 - A node, under its name (a `Sym`), is a cell holding a value, or a thunk holding its body, its cached result and its
   trace (the edges its last evaluation made, in order).
 - An edge, under its id (a natural, from 1001), goes from the thunk whose evaluation made it (or the top level) to the
-  node it acts on, and records what it saw there: a get, a force, or an allocation (a put). It is `signaled` when a
+  node it acts on, and records what it saw there: a get, a force, an allocation (a put), or an immediate put and force. It is `signaled` when a
   change upstream may have made what it saw stale.
 
-These are the engine's own records, with values as values. A history records the same nodes and edges as text, in the
+These are the engine's own records, with values as values. History mode keeps puts and forces separate and records the nodes and edges as text, in the
 types History.lean defines (`HNode`, `HEdge`, `HAction`).
 -/
 import AdaptonLean.Core.Syntax
@@ -35,6 +35,8 @@ inductive Action where
   | force (seen : Option Value) (proj : Value)
   /-- an allocation: a put under this name, with what it put -/
   | put (a : Alloc)
+  /-- Internal record for an immediately forced allocation. History uses the two original actions. -/
+  | putForce (a : Alloc) (seen : Option Value)
   deriving Repr, BEq
 
 /-- An edge, from a thunk's version (or the top level) to a node. -/

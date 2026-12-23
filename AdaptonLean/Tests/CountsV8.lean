@@ -59,4 +59,46 @@ private def checkModes : Except String Bool := do
   return true
 
 #guard match checkModes with | .ok true => true | _ => false
+-- An immediately forced put still has both obligations. Overwriting the
+-- child with a constant that returns the same answer must restore its read.
+private def paired (mode : RunMode) : M ListGraph Bool := do
+  let child := put (nat 2) (thunk (prim .mod (get (pointer (nat 1))) (nat 2)))
+  let body := force child
+  let parent := put (nat 3) (thunk body)
+  let _ ← eval 300 [] (putX 2)
+  -- Prewarm the child to exercise completion of an already clean force.
+  let _ ← eval 300 [] body
+  let _ ← eval 300 [] parent
+  for (op, want) in [(unit,0), (putX 4,0), (putX 5,1),
+                     (put (nat 2) (thunk (nat 1)),1), (putX 6,0)] do
+    let _ ← eval 300 [] op
+    let answer ← eval 300 [] demand
+    if answer != .nat want then throw "wrong memo result"
+    let s ← getThe (State ListGraph)
+    let Option.some (.thunk t) := Store.getNode s.g (.nat 3) | throw "missing parent"
+    let actions : List Action := t.trace.filterMap fun i => (Store.getEdge s.g i).map (·.action)
+    match mode, actions with
+    | .history, [.put _, .force (Option.some v) .nil] =>
+      if v != answer then throw "stale history observation"
+    | .timing, [.putForce _ (Option.some v)]
+    | .performance, [.putForce _ (Option.some v)] =>
+      if v != answer || !s.history.events.isEmpty then throw "stale fast observation"
+    | _, _ => throw "unexpected trace"
+  return true
+
+private def pairedModes : Except String Bool := do
+  for mode in [RunMode.timing, .performance, .history] do
+    let _ ← (paired mode).run {mode}
+    -- A later different allocation in the same running parent is still
+    -- double use even when the earlier put and force share one edge.
+    let conflict := lett "_" (force (put (nat 2) (thunk (nat 1))))
+      (put (nat 2) (thunk (nat 2)))
+    let bad := force (put (nat 3) (thunk conflict))
+    let start : State ListGraph := {mode}
+    match (eval 300 [] bad).run start with
+    | .error msg => if !msg.startsWith "double use" then throw msg
+    | .ok _ => throw "double use accepted"
+  return true
+
+#guard match pairedModes with | .ok true => true | _ => false
 end Adapton.Tests

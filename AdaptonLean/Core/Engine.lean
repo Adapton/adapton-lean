@@ -165,6 +165,7 @@ def edgeRecord (s : State σ) (x : Edge) : HEdge :=
     | .get v p => .get v.show (projText p)
     | .force none p => .forceBegin (bodyOf s x.target) (projText p)
     | .force (some v) p => .force (bodyOf s x.target) v.show (projText p)
+    | .putForce .. => unreachable! -- never constructed in history mode
     | .put (Alloc.cell v) => .put v.show
     | .put (Alloc.thunk env body _) => .put (showBody env body)
   ⟨⟨x.source, x.sourceMeta⟩, ⟨some x.target, x.targetMeta⟩, action, x.metaTimes, x.signaled⟩
@@ -270,7 +271,7 @@ def signalReaders (forcesOnly : Bool) (fresh : Option Value) (now : Option Node)
     | some edge =>
       let misaligned := !edge.signaled && match edge.action with
         | .get seen p => !forcesOnly && !fresh.any (stillSees p seen)
-        | .force _ _ => true
+        | .force _ _ | .putForce .. => true
         | .put a => !forcesOnly && edge.source.isSome && (match now with | some n => !allocSame a n | none => false)
       if misaligned then
         setSignaled id true
@@ -309,7 +310,8 @@ def checkDoubleUse (id : Sym) (node : Node) : M σ Unit := do
   if s.stack.isEmpty then return
   for eid in readers s id do
     match getEdge s.g eid with
-    | some { action := .put a, source := some src, sourceMeta, .. } =>
+    | some { action := .put a, source := some src, sourceMeta, .. }
+    | some { action := .putForce a _, source := some src, sourceMeta, .. } =>
       if !allocSame a node && s.stack.any (fun f => f.node == src && f.version == sourceMeta) then
         throw s!"double use of `{id.print}`: `{src.print}`, still running, allocated something else under it (edge {eid})"
     | _ => pure ()
@@ -417,6 +419,21 @@ def getPart (id : Sym) (proj : Value) : M σ Value := do
   | some (.thunk _) => throw s!"get of `{id.print}`, a thunk; force it"
   | none => throw s!"get of `{id.print}`, which no cell is named"
 
+/-- Only the literal force-of-thunk-put form used by memo can share a slot.
+The ordinary evaluator has just appended the allocation. Keep its position
+and reader registration. No lookback through unrelated actions. -/
+def memoEdge (p : Exp) (id : Sym) : M σ (Option Nat) := do
+  let s ← get
+  if s.mode == .history then return none
+  let .put _ (.thunk _) := p | return none
+  let fr :: _ := s.stack | return none
+  let eid :: _ := fr.ftrace | return none
+  let some edge := getEdge s.g eid | return none
+  let .put a := edge.action | return none
+  if edge.target != id then return none
+  set {s with g := setEdge s.g eid { edge with action := .putForce a none }}
+  return some eid
+
 mutual
 def eval : Nat → Env → Exp → M σ Value
   | 0, _, _ => throw "out of fuel"
@@ -466,7 +483,16 @@ def eval : Nat → Env → Exp → M σ Value
       getPart id (← eval f env proj)
     | .force p => do
       let id ← toPtr (← eval f env p)
-      forceNamed f none .nil id
+      let shared ← memoEdge p id
+      let v ← forceNamed f shared .nil id
+      -- Complete even a clean cache hit, which never enters evaluate.
+      if let some eid := shared then
+        modify fun s => match getEdge s.g eid with
+          | some e => match e.action with
+            | .putForce a _ => {s with g := setEdge s.g eid {e with action := .putForce a (some v)}}
+            | _ => s
+          | none => s
+      pure v
     | .forceAt p proj => do
       let id ← toPtr (← eval f env p)
       let pr ← eval f env proj
@@ -632,7 +658,14 @@ def walk : Nat → List Nat → M σ Bool
               let v ← forceNamed f (some eid) p edge.target
               pure (stillSees p seen v && !thunkDirty (← get) edge.target)
             | _ => pure false
-          | .force none _ => pure false
+          | .putForce a (some seen) => do
+            if !(getNode s.g edge.target).any (allocSame a) then pure false
+            else
+              let v ← forceNamed f (some eid) .nil edge.target
+              let after ← get
+              pure (seen == v && !thunkDirty after edge.target &&
+                (getNode after.g edge.target).any (allocSame a))
+          | .force none _ | .putForce _ none => pure false
         if holds then
           setSignaled eid false
           walk f rest
