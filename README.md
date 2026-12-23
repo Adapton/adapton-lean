@@ -326,3 +326,18 @@ For four smaller programs (Fumola's pinned tests), the histories also agree with
 statuses included.
 
 [consensus]: https://github.com/Adapton/adapton-consensus
+
+## Immediate thunk demands
+
+Timing and performance runs recognize the literal expression used by
+`memo`, a force whose operand puts a thunk. Within a running parent the
+two obligations share a trace position and reader entry. The allocation
+is checked before and after child repair, including the naming space.
+An equal result from a different body does not validate the old allocation.
+Projected forces, separate handles and top-level observations keep their
+existing behavior. History uses the original evaluator path, with separate
+put and force actions, events and checkpoints. No change to standard v8.
+
+Run `lake build` to check the three modes, warm-cache observation, body
+replacement and active-name conflict in `AdaptonLean/Tests/CountsV8.lean`.
+This is a representation experiment. It does not establish a Lean speedup.
