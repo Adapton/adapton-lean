@@ -3,7 +3,7 @@ adapton-consensus's standard experiment in the core calculus: report 92's lazy, 
 balanced cut, over a list of named cells, the whole output demanded as a level tree, then removals, each repaired.
 
 It follows Fumola's program as adapton-ml ports it (src/level_tree.ml, src/list.ml, src/random.ml, src/counters.ml and
-adapton-consensus's drivers/ocaml/consensus.ml): the same names for every cell and thunk, the same effects in the same
+adapton-ml/experiments/consensus.ml): the same names for every cell and thunk, the same effects in the same
 order. Chunks are lists; a merge accumulates its chunk as cons cells and reverses it. A thunk's identity is its body
 and the variables it names, so every memoized call here is `f(arg)`, naming just the function and its argument, as
 adapton-ml's thunks are (function, argument).

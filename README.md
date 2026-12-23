@@ -1,5 +1,7 @@
 # adapton-lean
 
+[Run the type checker and explore the experiment drivers](EXAMPLES.md)
+
 Adapton's graphical semantics in Lean 4: a small language with Adapton's primitives, an evaluator that runs it over a
 demanded computation graph (DCG), and the history it logs, in the shape [adapton-consensus][consensus] standardizes.
 Every history comes from a derivation tree.
@@ -262,7 +264,7 @@ ported from adapton-ml (Adapton/adapton-ml#3) effect for effect:
 - **A loop** (`AdaptonLean/Lib/Loop.lean`): a level tree of thunks over the steps, chunked at whole level K, each step
   putting its value in a destination cell.
 
-`AdaptonLean/Experiments/Typecheck.lean` is the experiment, as adapton-consensus's OCaml driver runs it:
+`AdaptonLean/Experiments/Typecheck.lean` is the experiment, as [the OCaml checker](https://github.com/Adapton/adapton-ml/blob/main/experiments/typecheck.ml) runs it:
 
 ```
 lake exe adapton-lean typecheck history typecheck small 8 0 0:same,0:new,0:orig,4:new,4:orig,7:same,7:new history.json [derivation.txt]
@@ -275,7 +277,7 @@ with `standard/typecheck.json` and checks each output against a fresh computatio
 
 The standard includes `listtree-list` and `listtree-tree`
 (adapton-ml's `List_tree`, the merge sort's treeFromList preparation step), and timed spans with their counts.
-`AdaptonLean/Experiments/ListTree.lean` is the program, as the OCaml driver (`drivers/ocaml/listtree.ml`) runs it:
+`AdaptonLean/Experiments/ListTree.lean` is the program, as [the OCaml driver](https://github.com/Adapton/adapton-ml/blob/main/experiments/listtree.ml) runs it:
 a list of named cells becomes a chunked level tree by a DCG, reduceUp makes the tree a chunk stream (each node
 appending its left stream to its right one, lazily), and the stream becomes the merge sort's output tree; then 24
 edits, to the list (`list`) or to the tree itself (`tree`), each in a span `edit`, each followed by a span `repair`.

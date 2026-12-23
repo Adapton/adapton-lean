@@ -1,7 +1,7 @@
 /-
 adapton-consensus's list-tree experiments, `listtree-list` and `listtree-tree`, in the core calculus: the list-tree
 incremental isomorphism (adapton-ml's src/list_tree.ml), the merge sort's treeFromList preparation step; and the merge
-sort on the list tree, `mergesort-tree` and `mergesort-list`. It follows adapton-consensus's drivers/ocaml/listtree.ml
+sort on the list tree, `mergesort-tree` and `mergesort-list`. It follows adapton-ml/experiments/listtree.ml
 effect for effect, with the same names for every cell and thunk.
 
 - **list to tree** (`fromList`): the list cut into chunks before each element of whole level K or above; a leaf
@@ -216,7 +216,7 @@ def editFns : List (String × Exp) :=
 def listCell (i : Int) : Exp :=
   if i < 0 then pointer (symCall (txt "inputList") (txt "inputHead")) else pointer (symCall (txt "inputList") (n (i.toNat + 1)))
 
-/-- The experiment, as drivers/ocaml/listtree.ml's `program` runs it (`tree` the mode; `edits` as (position, none for a
+/-- The experiment, as adapton-ml/experiments/listtree.ml's `program` runs it (`tree` the mode; `edits` as (position, none for a
 removal or the new value); `sort` for the merge sort on the list tree, the modes `sort-tree` and `sort-list`). Its
 value is the output tree's values after the first run and after each repair. -/
 def prog (tree : Bool) (size k seed : Nat) (edits : List (Nat × Option Nat)) (sort : Bool := false) : Exp :=
