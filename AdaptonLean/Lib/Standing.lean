@@ -29,7 +29,12 @@ variable {σ s α : Type} [Store σ]
 
 private def outside : M σ Unit := do
   let st ← get
-  unless st.stack.isEmpty && st.open_.length == 1 do
+  -- Measuring a batch opens a span, but does not enter the evaluator.
+  let editorOnly := st.open_.all fun entry =>
+    match entry.1 with
+    | .top | .span _ _ _ => true
+    | _ => false
+  unless st.stack.isEmpty && editorOnly do
     throw "standing operation outside editor"
 
 /-- Run an editor script with fresh registration identities. -/
