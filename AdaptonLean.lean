@@ -14,6 +14,7 @@ import AdaptonLean.Core.Notation
 import AdaptonLean.Lib.Lists
 import AdaptonLean.Lib.HashTrie
 import AdaptonLean.Lib.Loop
+import AdaptonLean.Lib.Standing
 
 -- Experiments: adapton-consensus's, and a timing probe.
 import AdaptonLean.Experiments.MergeSort
