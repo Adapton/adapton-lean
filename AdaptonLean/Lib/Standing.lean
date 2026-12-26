@@ -41,8 +41,8 @@ def run (program : ∀ tag : Type, Editor σ tag α) : M σ α := do
 /-- Create an empty group. -/
 def group : Editor σ s (Group s) := do
   liftM (outside (σ := σ))
-  let r ← get
-  set {r with next := r.next + 1}
+  let r : Registry s ← get
+  set ({r with next := r.next + 1} : Registry s)
   return ⟨r.next⟩
 
 private def demand (fuel : Nat) (root : Sym) : M σ Value := do
@@ -52,14 +52,14 @@ private def demand (fuel : Nat) (root : Sym) : M σ Value := do
 /-- Force now and append a registration only after success. -/
 def observe (g : Group s) (root : Sym) (fuel := 100000) : Editor σ s (Observer s) := do
   let _ ← liftM (demand (σ := σ) fuel root)
-  let r ← get
-  set {next := r.next + 1, live := r.live ++ [(g.id, r.next, root)]}
+  let r : Registry s ← get
+  set ({next := r.next + 1, live := r.live ++ [(g.id, r.next, root)]} : Registry s)
   return ⟨r.next⟩
 
 /-- Run the group's live demands in registration order. -/
 def stabilize (g : Group s) (fuel := 100000) : Editor σ s Unit := do
   liftM (outside (σ := σ))
-  let r ← get
+  let r : Registry s ← get
   for (gid, _, root) in r.live do
     if gid == g.id then
       let _ ← liftM (demand (σ := σ) fuel root)
@@ -68,7 +68,7 @@ def stabilize (g : Group s) (fuel := 100000) : Editor σ s Unit := do
 /-- Force immediately, even before stabilization. -/
 def value (o : Observer s) (fuel := 100000) : Editor σ s (Option Value) := do
   liftM (outside (σ := σ))
-  let r ← get
+  let r : Registry s ← get
   match r.live.find? (fun t => t.2.1 == o.id) with
   | some (_, _, root) => return some (← liftM (demand (σ := σ) fuel root))
   | none => return none
