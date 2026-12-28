@@ -7,6 +7,31 @@ Every history comes from a derivation tree.
 The executable semantics lets Lean participate in the same checks as the other ports.
 The derivations also support proofs about individual runs.
 
+## Install with Lake
+
+Version 0.2.0 implements [Adapton standard v9](https://github.com/Adapton/adapton-consensus/tree/v9).
+Use `leanprover/lean4:v4.36.0` in `lean-toolchain` and add this dependency to `lakefile.toml`.
+
+```toml
+[[require]]
+name = "adapton-lean"
+git = "https://github.com/Adapton/adapton-lean.git"
+rev = "v0.2.0"
+```
+
+Run `lake update`. In a Lean file, import the Standing Demand module.
+
+```lean
+import AdaptonLean.Lib.Standing
+#check Adapton.Standing.observe
+#check Adapton.Standing.stabilize
+```
+
+Within `Adapton.Standing.run`, create a group with `group` and register roots
+with `observe`. After editing inputs, `stabilize` demands live roots in
+registration order. Use `value` to read a registration and `release` to
+retire it. Reading a released registration returns `none`.
+
 ## How to read this code
 
 The Lean source is in `AdaptonLean/`, in four folders by role. `AdaptonLean.lean` imports every module in the order

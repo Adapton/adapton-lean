@@ -1,5 +1,7 @@
 name = "adapton-lean"
-version = "0.1.0"
+version = "0.2.0"
+description = "Executable semantics and derivations for demand-driven incremental computation"
+license = "Apache-2.0"
 defaultTargets = ["AdaptonLean", "adapton-lean"]
 
 [[lean_lib]]
