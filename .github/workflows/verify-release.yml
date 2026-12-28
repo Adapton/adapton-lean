@@ -1,0 +1,119 @@
+name: Release
+on:
+  push:
+    branches: [release/verify-v0.2.0]
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    env:
+      TARGET: 843b5828f2675c7932da006871b32c02e501faca
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 843b5828f2675c7932da006871b32c02e501faca
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install elan
+        run: |
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Test package resolution and public API
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir client
+          test "$(git -C source rev-parse HEAD)" = "$TARGET"
+          if [[ "$GITHUB_JOB" == "candidate" ]]; then
+            git -C source tag v0.2.0
+            git config --global url."file://$PWD/source".insteadOf https://github.com/Adapton/adapton-lean.git
+          fi
+          cp source/lean-toolchain client/
+          cd client
+          cat > lakefile.toml <<'TOML'
+          name = "client"
+          
+          [[require]]
+          name = "adapton-lean"
+          git = "https://github.com/Adapton/adapton-lean.git"
+          rev = "v0.2.0"
+          TOML
+          cat > Main.lean <<'LEAN'
+          import AdaptonLean.Lib.Standing
+          #check Adapton.Standing.observe
+          #check Adapton.Standing.stabilize
+          #check Adapton.Standing.value
+          #check Adapton.Standing.release
+          LEAN
+          lake update
+          lake build AdaptonLean.Lib.Standing
+          lake env lean Main.lean
+          test "$(jq -r '.packages[0].rev' lake-manifest.json)" = "$TARGET"
+          echo "Verified $TARGET"
+
+  publish:
+    needs: candidate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Adapton/adapton-lean
+        run: |
+          set -eu
+          test "$(gh api repos/$GH_REPO/commits/main --jq .sha)" = "843b5828f2675c7932da006871b32c02e501faca"
+          gh release create v0.2.0 --target 843b5828f2675c7932da006871b32c02e501faca --title 'v0.2.0 — Standing Demand (Adapton v9)' --notes 'Use Lake with revision v0.2.0 and Lean 4.36.0. Import AdaptonLean.Lib.Standing to observe roots and stabilize active registrations in order over the ordinary evaluator. Includes the executable semantics and checked derivations.'
+          test "$(gh api repos/$GH_REPO/commits/v0.2.0 --jq .sha)" = "843b5828f2675c7932da006871b32c02e501faca"
+          echo "stars=$(gh api repos/$GH_REPO --jq .stargazers_count)"
+
+  remote:
+    needs: publish
+    runs-on: ubuntu-latest
+    env:
+      TARGET: 843b5828f2675c7932da006871b32c02e501faca
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 843b5828f2675c7932da006871b32c02e501faca
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install elan
+        run: |
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Test package resolution and public API
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir client
+          test "$(git -C source rev-parse HEAD)" = "$TARGET"
+          if [[ "$GITHUB_JOB" == "candidate" ]]; then
+            git -C source tag v0.2.0
+            git config --global url."file://$PWD/source".insteadOf https://github.com/Adapton/adapton-lean.git
+          fi
+          cp source/lean-toolchain client/
+          cd client
+          cat > lakefile.toml <<'TOML'
+          name = "client"
+          
+          [[require]]
+          name = "adapton-lean"
+          git = "https://github.com/Adapton/adapton-lean.git"
+          rev = "v0.2.0"
+          TOML
+          cat > Main.lean <<'LEAN'
+          import AdaptonLean.Lib.Standing
+          #check Adapton.Standing.observe
+          #check Adapton.Standing.stabilize
+          #check Adapton.Standing.value
+          #check Adapton.Standing.release
+          LEAN
+          lake update
+          lake build AdaptonLean.Lib.Standing
+          lake env lean Main.lean
+          test "$(jq -r '.packages[0].rev' lake-manifest.json)" = "$TARGET"
+          echo "Verified $TARGET"
