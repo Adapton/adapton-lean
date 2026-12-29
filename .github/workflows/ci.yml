@@ -73,6 +73,11 @@ jobs:
         with:
           lake-package-directory: self
           test: false
+      - name: Check the v10 binding-view histories
+        run: |
+          views=consensus/experiments/binding-views
+          bin="$RUNNER_TEMP/binding-views"
+          python3 "$views/agreement.py" --lean self
       - name: Against the standard
         run: |
           ulimit -s unlimited
