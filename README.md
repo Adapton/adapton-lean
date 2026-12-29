@@ -7,6 +7,12 @@ Every history comes from a derivation tree.
 The executable semantics lets Lean participate in the same checks as the other ports.
 The derivations also support proofs about individual runs.
 
+## Binding views in the Core evaluator
+
+[The binding-view experiment](https://github.com/Adapton/adapton-consensus/pull/60) follows a type change through a program of shadowing definitions. The Lean driver runs the recursive expression checker in the Core calculus. Each edit updates one revision and forces one root. Agreement covers answers, graph events, node versions, edges and span counters. Wall-clock performance is outside this check.
+
+After building this checkout, run the [history replay](https://github.com/Adapton/adapton-consensus/blob/9c6610bb0e1de876ef4d776e1021910b018c7808/standard/release-v10.md) with the `--lean` flag pointing here.
+
 ## Install with Lake
 
 Version 0.2.0 implements [Adapton standard v9](https://github.com/Adapton/adapton-consensus/tree/v9).
