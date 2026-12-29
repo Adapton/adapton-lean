@@ -27,7 +27,7 @@ The rules then read as the graphical semantics, on paper: the recipe's figures, 
 The calculus has grown functions, recursion, pairs, lists, options, symbol levels, `peek` and projected gets and
 forces. Merge sort (`AdaptonLean/Experiments/MergeSort.lean`) and typecheck (`AdaptonLean/Experiments/Typecheck.lean`,
 on `AdaptonLean/Lib/HashTrie.lean` and `AdaptonLean/Lib/Loop.lean`) run in it, and their histories agree with the
-standard. adapton-consensus runs this executable as its fourth implementation (its `drivers/lean`); typecheck was adopted
+standard. adapton-consensus runs this executable as its fourth implementation (see [the drivers](EXAMPLES.md)); typecheck was adopted
 as standard version 2, agreed 4 of 4 (Adapton/adapton-consensus#2 and #3). Next:
 
 - propose making the standard the Lean evaluator's output, with the JSON file kept as a cache.
